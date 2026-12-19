@@ -1,0 +1,44 @@
+﻿[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uilds/
+[Ll]ogs/
+[Uu]serSettings/
+*.csproj
+*.sln
+*.suo
+*.tmp
+*.user
+*.userprefs
+.vs/
+.plastic/
+
+# Local playtest archives and editor diagnostics
+/LocalArchive~/
+/batchmode*.log
+/VivoxDump.txt
+/FixerFinished.txt
+
+# Editor output, local backups and playtest exports
+/Build/
+/Previews/
+/Assets/Scenes/OrganizerBackups*/
+/Assets/Scenes/OrganizerBackups*.meta
+*.blend1
+*.blend1.meta
+*.bak
+*.bak.meta
+/*.zip
+/*.log
+/.vsconfig
+/ignore.conf
+/README.txt
+
+# Local service configuration
+/Assets/Photon/Fusion/Resources/PhotonAppSettings.asset
+/Assets/Photon/Fusion/Resources/PhotonAppSettings.asset.meta
+/ProjectSettings/Packages/com.unity.services.vivox/
+.env
+.env.*
+*.keystore
+*.pfx

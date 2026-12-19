@@ -1,0 +1,17 @@
+* text=auto
+*.cs text eol=lf
+*.meta text eol=lf
+*.unity text eol=lf
+*.prefab text eol=lf
+*.fbx binary
+*.blend binary
+*.unitypackage binary
+*.dll binary
+*.so binary
+*.a binary
+*.pdb binary
+*.png binary
+*.jpg binary
+*.psd binary
+*.ttf binary
+*.wav binary
