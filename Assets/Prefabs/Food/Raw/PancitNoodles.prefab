@@ -1,0 +1,79 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &5831606590492721214
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 902275962808189248, guid: 27ee5c46debd0c643949910850bd9154, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 9b114554e6b5c7e40ad7ead6876f30f3, type: 2}
+    - target: {fileID: 3040705404551818513, guid: 27ee5c46debd0c643949910850bd9154, type: 3}
+      propertyPath: itemName
+      value: Pancit Noodles
+      objectReference: {fileID: 0}
+    - target: {fileID: 3040705404551818513, guid: 27ee5c46debd0c643949910850bd9154, type: 3}
+      propertyPath: burntPrefab
+      value: 
+      objectReference: {fileID: 5407146676875127843, guid: 37c66a418ddf5a045a7b6d6c4e603510, type: 3}
+    - target: {fileID: 3040705404551818513, guid: 27ee5c46debd0c643949910850bd9154, type: 3}
+      propertyPath: cookedPrefab
+      value: 
+      objectReference: {fileID: 5720507515014461881, guid: 03aab92ca0a87e249af8721dc9974c3e, type: 3}
+    - target: {fileID: 6362123779078595593, guid: 27ee5c46debd0c643949910850bd9154, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 10.19572
+      objectReference: {fileID: 0}
+    - target: {fileID: 6362123779078595593, guid: 27ee5c46debd0c643949910850bd9154, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6362123779078595593, guid: 27ee5c46debd0c643949910850bd9154, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -9.93848
+      objectReference: {fileID: 0}
+    - target: {fileID: 6362123779078595593, guid: 27ee5c46debd0c643949910850bd9154, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6362123779078595593, guid: 27ee5c46debd0c643949910850bd9154, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6362123779078595593, guid: 27ee5c46debd0c643949910850bd9154, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6362123779078595593, guid: 27ee5c46debd0c643949910850bd9154, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6362123779078595593, guid: 27ee5c46debd0c643949910850bd9154, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6362123779078595593, guid: 27ee5c46debd0c643949910850bd9154, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6362123779078595593, guid: 27ee5c46debd0c643949910850bd9154, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7888813248501444527, guid: 27ee5c46debd0c643949910850bd9154, type: 3}
+      propertyPath: m_Name
+      value: PancitNoodles
+      objectReference: {fileID: 0}
+    - target: {fileID: 8758436630745652674, guid: 27ee5c46debd0c643949910850bd9154, type: 3}
+      propertyPath: SortKey
+      value: 1032825792
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 27ee5c46debd0c643949910850bd9154, type: 3}

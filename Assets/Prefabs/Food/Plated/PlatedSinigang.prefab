@@ -1,0 +1,71 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &1197079429400831707
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 1698145963388149743, guid: 95edb2ec5fba91d40956139a2f31d2b4, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: c02cbf550b274bb4a9420c2bf3ee43f9, type: 2}
+    - target: {fileID: 2794878326719085467, guid: 95edb2ec5fba91d40956139a2f31d2b4, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 10.16975
+      objectReference: {fileID: 0}
+    - target: {fileID: 2794878326719085467, guid: 95edb2ec5fba91d40956139a2f31d2b4, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2794878326719085467, guid: 95edb2ec5fba91d40956139a2f31d2b4, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -10.06491
+      objectReference: {fileID: 0}
+    - target: {fileID: 2794878326719085467, guid: 95edb2ec5fba91d40956139a2f31d2b4, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2794878326719085467, guid: 95edb2ec5fba91d40956139a2f31d2b4, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2794878326719085467, guid: 95edb2ec5fba91d40956139a2f31d2b4, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2794878326719085467, guid: 95edb2ec5fba91d40956139a2f31d2b4, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2794878326719085467, guid: 95edb2ec5fba91d40956139a2f31d2b4, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2794878326719085467, guid: 95edb2ec5fba91d40956139a2f31d2b4, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2794878326719085467, guid: 95edb2ec5fba91d40956139a2f31d2b4, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3382124522460248958, guid: 95edb2ec5fba91d40956139a2f31d2b4, type: 3}
+      propertyPath: m_Name
+      value: PlatedSinigang
+      objectReference: {fileID: 0}
+    - target: {fileID: 8119920560239093399, guid: 95edb2ec5fba91d40956139a2f31d2b4, type: 3}
+      propertyPath: itemName
+      value: Plated Pork Sinigang
+      objectReference: {fileID: 0}
+    - target: {fileID: 8456324794801868341, guid: 95edb2ec5fba91d40956139a2f31d2b4, type: 3}
+      propertyPath: SortKey
+      value: 888246465
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 95edb2ec5fba91d40956139a2f31d2b4, type: 3}

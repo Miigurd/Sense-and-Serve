@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b5a536d101f747447b20cab8f3250589, type: 3}
+  m_Name: BeefTapa_Recipe
+  m_EditorClassIdentifier: Assembly-CSharp::RecipeData
+  recipeName: Beef Tapa
+  displayName: Beef Tapa
+  price: 40
+  dishSprite: {fileID: 21300000, guid: 150ed0d36f4986644b707b63c50ee445, type: 3}
+  rawPrefab: {fileID: 7888813248501444527, guid: 27ee5c46debd0c643949910850bd9154, type: 3}
+  cookedPrefab: {fileID: 7192444642568910028, guid: fca87621623ab394c91ae760c0c3297c, type: 3}
+  platedPrefab: {fileID: 3382124522460248958, guid: 95edb2ec5fba91d40956139a2f31d2b4, type: 3}
+  cookTime: 5
+  burnTime: 5

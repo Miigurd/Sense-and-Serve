@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b5a536d101f747447b20cab8f3250589, type: 3}
+  m_Name: Pancit_Recipe
+  m_EditorClassIdentifier: Assembly-CSharp::RecipeData
+  recipeName: Pancit
+  displayName: Pancit
+  price: 35
+  dishSprite: {fileID: 21300000, guid: ecee231a31239f54bab6ec6bbd3e1a10, type: 3}
+  rawPrefab: {fileID: 4437372289578151825, guid: 7327c2339a08f7e4fa1c46a7bc24bdd8, type: 3}
+  cookedPrefab: {fileID: 5720507515014461881, guid: 03aab92ca0a87e249af8721dc9974c3e, type: 3}
+  platedPrefab: {fileID: 2786773287613651100, guid: 058882911d3d09f49b38df2d2f7295c5, type: 3}
+  cookTime: 5
+  burnTime: 4
