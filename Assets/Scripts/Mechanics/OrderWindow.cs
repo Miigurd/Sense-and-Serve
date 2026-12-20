@@ -28,6 +28,7 @@ public class OrderWindow : NetworkBehaviour, IInteractable
     /// </summary>
     public void ManualRing()
     {
+        if (!GameManager.ActionsAllowed) return;
         if (Object != null && Object.IsValid)
         {
             RPC_SpawnPing(transform.position + Vector3.up * 1.0f);
@@ -40,7 +41,7 @@ public class OrderWindow : NetworkBehaviour, IInteractable
 
     public bool TryAssignCustomer(Customer customer)
     {
-        if (currentCustomer == null)
+        if (GameManager.ActionsAllowed && currentCustomer == null)
         {
             currentCustomer = customer;
             return true;
@@ -53,6 +54,7 @@ public class OrderWindow : NetworkBehaviour, IInteractable
     /// </summary>
     public Customer GetWaitingCustomer()
     {
+        if (!GameManager.ActionsAllowed) return currentCustomer;
         if (currentCustomer != null && (currentCustomer.CurrentState == Customer.CustomerState.WaitingToOrder || currentCustomer.CurrentState == Customer.CustomerState.WalkingToWindow))
         {
             return currentCustomer;
@@ -89,10 +91,11 @@ public class OrderWindow : NetworkBehaviour, IInteractable
 
     public void Interact(PlayerInteract player)
     {
+        if (!GameManager.ActionsAllowed) return;
         Debug.Log("[OrderWindow] Waiter interacted with Order Window.");
         if (Object != null && Object.IsValid)
         {
-            RPC_TakeOrder();
+            RPC_TakeOrder(GameManager.CurrentShift);
         }
         else
         {
@@ -111,8 +114,9 @@ public class OrderWindow : NetworkBehaviour, IInteractable
 
     // MIGRATION NOTE: Unified RPC attribute targets StateAuthority
     [Rpc(RpcSources.All, RpcTargets.StateAuthority)]
-    private void RPC_TakeOrder()
+    private void RPC_TakeOrder(int shift)
     {
+        if (!GameManager.Accepts(shift)) return;
         Customer target = GetWaitingCustomer();
         if (target != null)
         {

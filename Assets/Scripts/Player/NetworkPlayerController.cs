@@ -224,6 +224,13 @@ public class NetworkPlayerController : NetworkBehaviour, INetworkRunnerCallbacks
 
     public override void FixedUpdateNetwork()
     {
+        if (!GameManager.ActionsAllowed)
+        {
+            moveInput = Vector3.zero;
+            if (rb && !rb.isKinematic) rb.linearVelocity = Vector3.zero;
+            return;
+        }
+
         if (GetInput(out PlayerInputData inputData))
         {
             moveInput = new Vector3(inputData.moveX, 0f, inputData.moveZ).normalized;

@@ -17,7 +17,7 @@ public class EmoteSystem : NetworkBehaviour
     private void Update()
     {
         // MIGRATION NOTE: IsOwner -> HasInputAuthority for reading local inputs
-        if (!HasInputAuthority) return; if (PauseMenuUI.IsPaused) { if (EmoteWheelUI.Instance != null && EmoteWheelUI.Instance.gameObject.activeSelf) CloseWheel(); return; }
+        if (!HasInputAuthority) return; if (!GameManager.ActionsAllowed || PauseMenuUI.IsPaused) { if (EmoteWheelUI.Instance != null && EmoteWheelUI.Instance.gameObject.activeSelf) CloseWheel(); return; }
 
         // Only the Mute Manager can use the Emote Wheel
         if (playerController != null && playerController.Role != PlayerRole.Mute) return;
@@ -66,6 +66,7 @@ public class EmoteSystem : NetworkBehaviour
     [Rpc(RpcSources.All, RpcTargets.StateAuthority)]
     private void RPC_TriggerEmoteServer(int emoteIndex)
     {
+        if (!GameManager.ActionsAllowed) return;
         // Tell everyone in the kitchen to play this animation!
         RPC_TriggerEmoteClient(emoteIndex);
     }

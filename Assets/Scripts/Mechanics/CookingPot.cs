@@ -83,6 +83,7 @@ public class CookingPot : Appliance
 
     public override void FixedUpdateNetwork()
     {
+        if (!GameManager.ActionsAllowed) return;
         if (!HasStateAuthority) return;
 
         if (isCooking)

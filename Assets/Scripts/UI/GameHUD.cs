@@ -189,7 +189,7 @@ public class GameHUD : MonoBehaviour
             }
             else
             {
-                GameManager.Instance.RPC_RequestRestart();
+                GameManager.Instance.RPC_RequestRestart(GameManager.Instance.ShiftNumber);
             }
         }
     }

@@ -65,6 +65,7 @@ public class Hob : Appliance
     // MIGRATION NOTE: FixedUpdateNetwork for strict simulation accuracy
     public override void FixedUpdateNetwork()
     {
+        if (!GameManager.ActionsAllowed) return;
         if (!HasStateAuthority) return;
 
         if (currentItem != null)

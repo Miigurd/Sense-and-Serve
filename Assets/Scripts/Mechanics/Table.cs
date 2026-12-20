@@ -88,6 +88,7 @@ public class Table : Appliance
 
     public Customer GetCurrentOccupant()
     {
+        if (!GameManager.ActionsAllowed) return currentOccupant;
         // 1. If an occupant is already assigned, validate that it is still active and assigned to this table
         Customer occ = currentOccupant;
         if (occ != null)
@@ -138,6 +139,7 @@ public class Table : Appliance
 
     public void DesignateOrder(string dishName)
     {
+        if (!GameManager.ActionsAllowed) return;
         string safeDish = dishName ?? "";
         designatedOrder = safeDish;
 
@@ -155,14 +157,15 @@ public class Table : Appliance
             }
             else
             {
-                RPC_DesignateTableOrder(safeDish);
+                RPC_DesignateTableOrder(safeDish, GameManager.CurrentShift);
             }
         }
     }
 
     [Rpc(RpcSources.All, RpcTargets.StateAuthority)]
-    public void RPC_DesignateTableOrder(string dishName)
+    public void RPC_DesignateTableOrder(string dishName, int shift)
     {
+        if (!GameManager.Accepts(shift)) return;
         string safeDish = dishName ?? "";
         designatedOrder = safeDish;
         RPC_BroadcastDesignatedTableOrder(safeDish);
@@ -184,6 +187,13 @@ public class Table : Appliance
     public bool IsAvailable()
     {
         return seatPosition != null && GetCurrentOccupant() == null;
+    }
+
+    internal override void ResetForShift()
+    {
+        base.ResetForShift();
+        currentOccupant = null;
+        designatedOrder = "";
     }
 
     protected override void OnItemPlaced(HoldableItem item)

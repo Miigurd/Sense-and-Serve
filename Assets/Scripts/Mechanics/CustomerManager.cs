@@ -1,6 +1,5 @@
 using Fusion;
 using UnityEngine;
-using System.Collections;
 
 public class CustomerManager : NetworkBehaviour
 {
@@ -16,26 +15,22 @@ public class CustomerManager : NetworkBehaviour
     [Tooltip("Time between customer spawns.")]
     public float spawnInterval = 15f;
 
-    public override void Spawned()
-    {
-        if (HasStateAuthority)
-        {
-            StartCoroutine(SpawnRoutine());
-        }
-    }
+    private int scheduledShift;
+    private TickTimer nextArrival;
 
-    private IEnumerator SpawnRoutine()
+    public override void FixedUpdateNetwork()
     {
-        while (true)
+        if (!HasStateAuthority || !GameManager.ActionsAllowed) return;
+        int shift = GameManager.CurrentShift;
+        if (scheduledShift != shift || !nextArrival.IsRunning)
         {
-            yield return new WaitForSeconds(spawnInterval);
-
-            // Only spawn if the OrderWindow is free AND there's an available table
-            if (orderWindow != null && orderWindow.currentCustomer == null && HasAvailableTable())
-            {
-                SpawnCustomer();
-            }
+            scheduledShift = shift;
+            nextArrival = TickTimer.CreateFromSeconds(Runner, spawnInterval);
+            return;
         }
+        if (!nextArrival.Expired(Runner)) return;
+        nextArrival = TickTimer.CreateFromSeconds(Runner, spawnInterval);
+        if (orderWindow && !orderWindow.currentCustomer && HasAvailableTable()) SpawnCustomer();
     }
 
     private bool HasAvailableTable()

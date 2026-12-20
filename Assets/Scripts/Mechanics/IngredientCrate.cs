@@ -224,6 +224,7 @@ public class IngredientCrate : Appliance
 
     public override void Interact(PlayerInteract player)
     {
+        if (!GameManager.ActionsAllowed) return;
         // Stage 1: If box is closed, Space opens the box and displays the UI
         if (!isBoxOpen)
         {
@@ -250,6 +251,7 @@ public class IngredientCrate : Appliance
     {
         if (isBoxOpen)
         {
+            if (!GameManager.ActionsAllowed) { SetBoxOpen(false); return; }
             var billboard = GetComponentInChildren<BillboardUI>(true);
             if (billboard != null && !billboard.IsTargetPlayerNear())
             {

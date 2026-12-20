@@ -8,6 +8,7 @@ public class SignalButton : NetworkBehaviour
 
     public void PressButton()
     {
+        if (!GameManager.ActionsAllowed) return;
         // We allow anyone to press the button (though only Mute will physically see it)
         if (HasStateAuthority)
         {
@@ -23,6 +24,7 @@ public class SignalButton : NetworkBehaviour
     [Rpc(RpcSources.All, RpcTargets.StateAuthority)]
     private void RPC_SendSignalServer(Color color)
     {
+        if (!GameManager.ActionsAllowed) return;
         // Server receives the button press and tells all clients to flash the kitchen lights
         RPC_SendSignalClient(color);
     }

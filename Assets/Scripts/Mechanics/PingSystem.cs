@@ -38,6 +38,7 @@ public class PingSystem : NetworkBehaviour
     /// </summary>
     public void TriggerPing(Vector3 position)
     {
+        if (!GameManager.ActionsAllowed) return;
         if (Object != null && Object.IsValid)
         {
             if (HasStateAuthority)
@@ -64,6 +65,7 @@ public class PingSystem : NetworkBehaviour
     /// </summary>
     public void BroadcastSignal(Color color)
     {
+        if (!GameManager.ActionsAllowed) return;
         if (Object != null && Object.IsValid)
         {
             if (HasStateAuthority)
@@ -88,6 +90,7 @@ public class PingSystem : NetworkBehaviour
     [Rpc(RpcSources.All, RpcTargets.StateAuthority)]
     private void RPC_BroadcastKitchenSignal(Color color)
     {
+        if (!GameManager.ActionsAllowed) return;
         RPC_KitchenSignalClient(color);
     }
 
@@ -102,8 +105,9 @@ public class PingSystem : NetworkBehaviour
 
     private void Update()
     {
+        if (!GameManager.ActionsAllowed) return;
         // MIGRATION NOTE: IsOwner -> HasInputAuthority
-        if (!HasInputAuthority) return; if (PauseMenuUI.IsPaused) return;
+        if (!HasInputAuthority) return; if (!GameManager.ActionsAllowed || PauseMenuUI.IsPaused) return;
         
         // Only the MUTE player is allowed to use the ping system
         if (playerController.Role != PlayerRole.Mute) return;
@@ -151,6 +155,7 @@ public class PingSystem : NetworkBehaviour
     [Rpc(RpcSources.All, RpcTargets.StateAuthority)]
     private void RPC_SpawnPingServer(Vector3 position)
     {
+        if (!GameManager.ActionsAllowed) return;
         // The server receives the request, and tells EVERY connected client to play the visual effect
         RPC_SpawnPingClient(position);
     }

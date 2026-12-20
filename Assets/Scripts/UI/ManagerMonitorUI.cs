@@ -216,7 +216,12 @@ public class ManagerMonitorUI : MonoBehaviour
 
     private void Update()
     {
-        bool allowed = IsVisibleToLocalPlayer();
+        bool allowed = GameManager.ActionsAllowed && IsVisibleToLocalPlayer();
+        if (!allowed)
+        {
+            if (isOpen) CloseMonitor();
+            if (currentModalTable) CloseOrderDesignationModal();
+        }
         if (pullUpHandle != null && pullUpHandle.gameObject.activeSelf != allowed)
         {
             pullUpHandle.gameObject.SetActive(allowed);

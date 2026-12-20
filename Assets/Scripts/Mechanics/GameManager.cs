@@ -1,13 +1,24 @@
 using Fusion;
 using UnityEngine;
 
+public enum ShiftPhase { Preparing, Serving, Results, Transitioning }
+
 public class GameManager : NetworkBehaviour
 {
     public static GameManager Instance;
 
     [Networked] public float timeRemaining { get; set; }
     [Networked] public int teamScore { get; set; } // This is now 'Total Money'
-    [Networked] public NetworkBool isGameOver { get; set; }
+    [Networked] public ShiftPhase Phase { get; private set; }
+    [Networked] public int ShiftNumber { get; private set; }
+    public bool isGameOver => Phase == ShiftPhase.Results || Phase == ShiftPhase.Transitioning;
+    public bool IsServing => Phase == ShiftPhase.Serving && timeRemaining > 0f;
+
+    // Lobby movement and editor previews have no shift.
+    public static bool ActionsAllowed => !Application.isPlaying || !Instance ||
+        (Instance.Object && Instance.Object.IsValid && Instance.IsServing);
+    public static int CurrentShift => Instance && Instance.Object && Instance.Object.IsValid ? Instance.ShiftNumber : 0;
+    public static bool Accepts(int shift) => ActionsAllowed && shift == CurrentShift;
 
     // Quota System Variables
     [Networked] public int currentQuota { get; set; }
@@ -64,7 +75,7 @@ public class GameManager : NetworkBehaviour
 
             timeRemaining = 180f;
             daysRemaining = 3;
-            isGameOver = false;
+            ShiftNumber = 1;
             isFired = false;
             isLevelVictory = false;
             isGameVictory = false;
@@ -74,6 +85,7 @@ public class GameManager : NetworkBehaviour
             CarryoverProfit = 0;
 
             RollDailyEvents(isFullReset: true);
+            Phase = ShiftPhase.Serving;
             Debug.Log($"[GameManager] Spawned Level {currentLevel} | Target 3-Day Quota: ${currentQuota} | Starting Profit: ${teamScore}");
         }
     }
@@ -147,23 +159,16 @@ public class GameManager : NetworkBehaviour
 
     public override void FixedUpdateNetwork()
     {
-        if (!HasStateAuthority || isGameOver || isFired) return;
-
-        if (timeRemaining > 0)
-        {
-            timeRemaining -= Runner.DeltaTime;
-            if (timeRemaining <= 0)
-            {
-                timeRemaining = 0;
-                EndOfDayCheck();
-            }
-        }
+        if (!HasStateAuthority || Phase != ShiftPhase.Serving) return;
+        timeRemaining = Mathf.Max(0f, timeRemaining - Runner.DeltaTime);
+        if (timeRemaining <= 0f) EndOfDayCheck();
     }
 
     private void EndOfDayCheck()
     {
+        Phase = ShiftPhase.Results;
         daysRemaining--;
-        isGameOver = true;
+        foreach (var customer in Active<Customer>()) customer.StopForResults();
 
         if (daysRemaining <= 0)
         {
@@ -203,7 +208,7 @@ public class GameManager : NetworkBehaviour
 
     internal bool TryAddScore(int points)
     {
-        if (!HasStateAuthority || isGameOver || isFired) return false;
+        if (!HasStateAuthority || !IsServing) return false;
         teamScore = Mathf.Max(0, teamScore + points);
         Debug.Log($"Money changed by {points}! Total Money: {teamScore} / {currentQuota}");
         return true;
@@ -212,7 +217,7 @@ public class GameManager : NetworkBehaviour
     [Rpc(RpcSources.All, RpcTargets.StateAuthority)]
     public void RPC_ProceedToNextLevel()
     {
-        if (!HasStateAuthority || !isLevelVictory) return;
+        if (!HasStateAuthority || Phase != ShiftPhase.Results || !isLevelVictory) return;
 
         int nextSceneIndex = -1;
         if (currentLevel == 1) nextSceneIndex = 3; // Assets/Scenes/Level2.unity
@@ -221,8 +226,8 @@ public class GameManager : NetworkBehaviour
         if (nextSceneIndex != -1)
         {
             Debug.Log($"[GameManager] Advancing to workplace scene index {nextSceneIndex} (Level {currentLevel + 1})...");
-            isLevelVictory = false;
-            isGameOver = false;
+            Phase = ShiftPhase.Transitioning;
+            ClearKitchen();
             Runner.LoadScene(SceneRef.FromIndex(nextSceneIndex));
         }
     }
@@ -230,66 +235,43 @@ public class GameManager : NetworkBehaviour
     [Rpc(RpcSources.All, RpcTargets.StateAuthority)]
     public void RPC_ReturnToLobby()
     {
-        if (HasStateAuthority)
+        if (HasStateAuthority && Phase == ShiftPhase.Results && (isFired || isGameVictory))
         {
-            isFired = false;
-            isLevelVictory = false;
-            isGameVictory = false;
+            Phase = ShiftPhase.Transitioning;
+            ClearKitchen();
             CarryoverProfit = 0;
             Runner.LoadScene(SceneRef.FromIndex(1)); // Load Lobby
         }
     }
 
     [Rpc(RpcSources.All, RpcTargets.StateAuthority)]
-    public void RPC_RequestRestart()
+    public void RPC_RequestRestart(int completedShift)
     {
-        bool fullReset = isFired;
-        // If they were fired, they restart the current level from Day 1
-        if (isFired)
-        {
-            int quotaIdx = Mathf.Clamp(currentLevel - 1, 0, LevelTargetQuotas.Length - 1);
-            currentQuota = LevelTargetQuotas[quotaIdx];
-            daysRemaining = 3;
-            teamScore = 0;
-            isFired = false;
-            isLevelVictory = false;
-            isGameVictory = false;
-        }
+        if (!HasStateAuthority || Phase != ShiftPhase.Results || completedShift != ShiftNumber ||
+            daysRemaining <= 0 || isFired || isLevelVictory || isGameVictory) return;
 
-        // Soft Restart: Reset variables without reloading the scene!
-        timeRemaining = 180f; // Reset timer for the new day
-        isGameOver = false;
-        RollDailyEvents(isFullReset: fullReset);
+        Phase = ShiftPhase.Preparing;
+        ClearKitchen();
+        foreach (var player in Active<NetworkPlayerController>()) player.TeleportToSpawnPoint();
+        RollDailyEvents(isFullReset: false);
+        timeRemaining = 180f;
+        ShiftNumber++;
+        Phase = ShiftPhase.Serving;
+    }
 
-        // Clean up the restaurant
-        Customer[] customers = FindObjectsByType<Customer>(FindObjectsSortMode.None);
-        foreach (Customer c in customers)
-        {
-            if (c.Object != null && c.Object.IsValid) Runner.Despawn(c.Object);
-        }
+    private System.Collections.Generic.IEnumerable<T> Active<T>() where T : NetworkBehaviour
+    {
+        foreach (var entity in FindObjectsByType<T>(FindObjectsSortMode.None))
+            if (entity.Object && entity.Object.IsValid && entity.Runner == Runner && entity.HasStateAuthority)
+                yield return entity;
+    }
 
-        HoldableItem[] items = FindObjectsByType<HoldableItem>(FindObjectsSortMode.None);
-        foreach (HoldableItem item in items)
-        {
-            if (item.Object != null && item.Object.IsValid) Runner.Despawn(item.Object);
-        }
-
-        foreach (Table table in Table.allTables)
-        {
-            table.currentOccupant = null;
-            if (table.currentItem != null && table.currentItem.Object != null && table.currentItem.Object.IsValid)
-            {
-                Runner.Despawn(table.currentItem.Object);
-            }
-            table.currentItem = null;
-        }
-
-        NetworkPlayerController[] players = FindObjectsByType<NetworkPlayerController>(FindObjectsSortMode.None);
-        foreach (NetworkPlayerController player in players)
-        {
-            player.TeleportToSpawnPoint();
-        }
+    private void ClearKitchen()
+    {
+        foreach (var window in Active<OrderWindow>()) window.currentCustomer = null;
+        foreach (var player in Active<PlayerInteract>()) player.heldItem = null;
+        foreach (var appliance in Active<Appliance>()) appliance.ResetForShift();
+        foreach (var customer in Active<Customer>()) Runner.Despawn(customer.Object);
+        foreach (var item in Active<HoldableItem>()) Runner.Despawn(item.Object);
     }
 }
-
-

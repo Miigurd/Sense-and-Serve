@@ -23,6 +23,7 @@ public class PlayerInteract : NetworkBehaviour
 
     public void InteractWithClosest()
     {
+        if (!GameManager.ActionsAllowed) return;
         // Cast a sphere at waist height in front of the player to find interactables
         Vector3 searchCenter = transform.position + Vector3.up * 0.5f + transform.forward * 0.6f;
         Collider[] hits = Physics.OverlapSphere(searchCenter, 1.8f);

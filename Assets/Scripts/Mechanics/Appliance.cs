@@ -38,8 +38,17 @@ public class Appliance : NetworkBehaviour, IInteractable
 
     protected PlayerInteract lastInteractingPlayer;
 
+    internal virtual void ResetForShift()
+    {
+        currentItem = null;
+        lastInteractingPlayer = null;
+        // Also clears partially prepared food with no physical item (the pot).
+        OnItemRemoved();
+    }
+
     public virtual void Interact(PlayerInteract player)
     {
+        if (!GameManager.ActionsAllowed) return;
         // MIGRATION NOTE: IsServer -> HasStateAuthority
         if (HasStateAuthority)
         {
@@ -49,14 +58,15 @@ public class Appliance : NetworkBehaviour, IInteractable
         {
             // MIGRATION NOTE: Fusion RPCs can pass NetworkBehaviour references directly! 
             // We no longer need to pass IDs and look them up manually.
-            RPC_Interact(player);
+            RPC_Interact(player, GameManager.CurrentShift);
         }
     }
 
     // MIGRATION NOTE: Unified RPC attribute targets the StateAuthority (Server)
     [Rpc(RpcSources.All, RpcTargets.StateAuthority)]
-    private void RPC_Interact(PlayerInteract player)
+    private void RPC_Interact(PlayerInteract player, int shift)
     {
+        if (!GameManager.Accepts(shift)) return;
         ProcessInteraction(player);
     }
 

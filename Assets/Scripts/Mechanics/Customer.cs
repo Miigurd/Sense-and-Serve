@@ -129,6 +129,8 @@ public class Customer : NetworkBehaviour, IInteractable
 
     public override void Spawned()
     {
+        agent = GetComponent<NavMeshAgent>();
+        if (agent) agent.enabled = HasStateAuthority;
         if (HasStateAuthority)
         {
             ApplyCustomerTypeAttributes();
@@ -255,6 +257,7 @@ public class Customer : NetworkBehaviour, IInteractable
     // MIGRATION NOTE: Moved from Update to FixedUpdateNetwork for strict simulation accuracy
     public override void FixedUpdateNetwork()
     {
+        if (!GameManager.ActionsAllowed) return;
         if (HasStateAuthority)
         {
             UpdateServerState();
@@ -358,6 +361,7 @@ public class Customer : NetworkBehaviour, IInteractable
 
     public void Interact(PlayerInteract player)
     {
+        if (!GameManager.ActionsAllowed) return;
         Debug.Log($"[Customer] Direct Interact on customer {name} (State: {CurrentState})");
         if (CurrentState == CustomerState.WaitingToOrder || CurrentState == CustomerState.WalkingToWindow)
         {
@@ -374,8 +378,17 @@ public class Customer : NetworkBehaviour, IInteractable
         }
     }
 
+    internal void StopForResults()
+    {
+        StopAllCoroutines();
+        // A stopped agent can still be displaced by local avoidance. These
+        // customers are despawned at reset and never resume their paths.
+        if (agent) agent.enabled = false;
+    }
+
     public void OnOrderTaken()
     {
+        if (!GameManager.ActionsAllowed) return;
         if (CurrentState == CustomerState.WaitingToOrder || CurrentState == CustomerState.WalkingToWindow)
         {
             CurrentState = CustomerState.Ordering;
@@ -599,10 +612,11 @@ public class Customer : NetworkBehaviour, IInteractable
 
     public void DesignateOrder(string dishName)
     {
+        if (!GameManager.ActionsAllowed) return;
         designatedOrder = dishName;
         if (Runner != null && Object != null && Object.IsValid)
         {
-            RPC_DesignateOrder(dishName);
+            RPC_DesignateOrder(dishName, GameManager.CurrentShift);
         }
         else
         {
@@ -611,8 +625,9 @@ public class Customer : NetworkBehaviour, IInteractable
     }
 
     [Rpc(RpcSources.All, RpcTargets.StateAuthority)]
-    public void RPC_DesignateOrder(string dishName)
+    public void RPC_DesignateOrder(string dishName, int shift)
     {
+        if (!GameManager.Accepts(shift)) return;
         designatedOrder = dishName;
         RPC_BroadcastDesignatedOrder(dishName);
     }

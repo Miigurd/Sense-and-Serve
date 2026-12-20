@@ -42,6 +42,7 @@ public class RestockStation : NetworkBehaviour, IInteractable
 
     public void Interact(PlayerInteract player)
     {
+        if (!GameManager.ActionsAllowed) return;
         // Stage 1: Space opens the terminal UI
         if (!isTerminalOpen)
         {
@@ -58,7 +59,7 @@ public class RestockStation : NetworkBehaviour, IInteractable
         }
         else
         {
-            RPC_RequestOrder(player);
+            RPC_RequestOrder(player, GameManager.CurrentShift);
         }
     }
 
@@ -76,6 +77,7 @@ public class RestockStation : NetworkBehaviour, IInteractable
     {
         if (isTerminalOpen)
         {
+            if (!GameManager.ActionsAllowed) { SetTerminalOpen(false); return; }
             var billboard = GetComponentInChildren<BillboardUI>(true);
             if (billboard != null && !billboard.IsTargetPlayerNear())
             {
@@ -85,8 +87,9 @@ public class RestockStation : NetworkBehaviour, IInteractable
     }
 
     [Rpc(RpcSources.All, RpcTargets.StateAuthority)]
-    private void RPC_RequestOrder(PlayerInteract player)
+    private void RPC_RequestOrder(PlayerInteract player, int shift)
     {
+        if (!GameManager.Accepts(shift)) return;
         ProcessOrder(player);
     }
 
@@ -97,7 +100,7 @@ public class RestockStation : NetworkBehaviour, IInteractable
         // Check if team can afford the restock shipment
         if (GameManager.Instance.teamScore >= orderCost && restockBoxPrefab != null)
         {
-            GameManager.Instance.AddScore(-orderCost);
+            if (!GameManager.Instance.TryAddScore(-orderCost)) return;
 
             Vector3 spawnPos = deliveryPoint != null ? deliveryPoint.position : transform.position + Vector3.up * 0.8f;
             NetworkObject netObj = Runner.Spawn(restockBoxPrefab, spawnPos, Quaternion.identity);
