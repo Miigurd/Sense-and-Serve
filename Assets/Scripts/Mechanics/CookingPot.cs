@@ -232,7 +232,7 @@ public class CookingPot : Appliance
         }
 
         // 2. Scene IngredientCrate prefabs
-        var crates = FindObjectsOfType<IngredientCrate>();
+        var crates = FindObjectsByType<IngredientCrate>(FindObjectsSortMode.InstanceID);
         foreach (var c in crates)
         {
             if (c != null && c.ingredientPrefab != null)
