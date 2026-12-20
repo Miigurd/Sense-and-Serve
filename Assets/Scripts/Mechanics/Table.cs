@@ -190,41 +190,19 @@ public class Table : Appliance
     {
         base.OnItemPlaced(item);
 
-        // MIGRATION NOTE: Logic only runs on server
-        if (!HasStateAuthority) return;
+        if (!HasStateAuthority || !item || currentItem != item) return;
 
-        bool isPlate = HoldableItem.IsPlatedDish(item);
-
-        var occ = GetCurrentOccupant();
-        if (occ != null && currentItem != null)
+        // Only an explicit seat assignment can authorize service. Proximity is for UI lookup.
+        var customer = currentOccupant;
+        if (seatPosition && customer && customer.TryReceiveFood(this, item))
         {
-            // We check if the name of the plated food CONTAINS the name of the order (e.g. "Plated Beef Tapa" contains "Beef Tapa")
-            if (currentItem.itemName != null && occ.myOrder != null &&
-                currentItem.itemName.IndexOf(occ.myOrder, System.StringComparison.OrdinalIgnoreCase) >= 0)
-            {
-                // Correct dish! Trigger success audio feedback for Blind Waiter
-                if (isPlate)
-                {
-                    TriggerPlateAudio(PlateAudioAction.ServeSuccess, lastInteractingPlayer);
-                }
-
-                // Delicious!
-                occ.ReceiveFood();
-                
-                // The customer eats it, so it disappears!
-                Runner.Despawn(currentItem.Object);
-                currentItem = null;
-                return;
-            }
-            else
-            {
-                // Wrong food! They just stare at it angrily.
-                Debug.Log($"Customer wanted {occ.myOrder}, but got {currentItem.itemName}!");
-            }
+            currentItem = null;
+            Runner.Despawn(item.Object);
+            TriggerPlateAudio(PlateAudioAction.ServeSuccess, lastInteractingPlayer);
+            return;
         }
 
-        // Placed on a table (either ServingTable, wrong customer table, or empty table)
-        if (isPlate)
+        if (HoldableItem.IsPlatedDish(item))
         {
             TriggerPlateAudio(PlateAudioAction.Place, lastInteractingPlayer);
         }

@@ -469,53 +469,36 @@ public class Customer : NetworkBehaviour, IInteractable
         }
     }
 
-    public void ReceiveFood()
+    internal bool TryReceiveFood(Table table, HoldableItem item)
     {
-        if (CurrentState == CustomerState.WaitingForFood)
-        {
-            if (assignedTable != null)
-            {
-                assignedTable.designatedOrder = "";
-            }
+        if (!HasStateAuthority || CurrentState != CustomerState.WaitingForFood ||
+            !table || assignedTable != table || table.currentOccupant != this ||
+            !item || table.currentItem != item || item.isEmptyPlate || !item.HasStateAuthority)
+            return false;
 
-            if (GameManager.Instance != null)
-            {
-                int price = 25;
-                if (RecipeDatabase.Instance != null)
-                {
-                    RecipeData recipe = RecipeDatabase.Instance.GetRecipeByName(myOrder);
-                    if (recipe != null) price = recipe.price;
-                }
-                else
-                {
-                    if (myOrder == "Lumpia") price = 15;
-                    else if (myOrder == "Tocino") price = 25;
-                    else if (myOrder == "Beef Tapa") price = 40;
-                }
+        // Compare the spawned prefab to the recipe asset. Item labels also describe
+        // cooked ingredients and empty plates, and are not proof of plating.
+        var type = item.Object.NetworkTypeId;
+        if (!type.IsPrefab || !RecipeDatabase.Instance || string.IsNullOrEmpty(myOrder)) return false;
+        var recipe = RecipeDatabase.Instance.recipes.Find(r => r && r.recipeName == myOrder);
+        if (!recipe || !recipe.platedPrefab ||
+            Runner.Prefabs.Load(type.AsPrefabId, true) != recipe.platedPrefab.GetComponent<NetworkObject>())
+            return false;
 
-                // Event Multipliers & Receiving Dialogue
-                if (customerType == CustomerType.VIP)
-                {
-                    price *= 3; // VIP 3x payout!
-                    RPC_ShowOrderBubble("Magnificent! Keep the tip!");
-                }
-                else if (customerType == CustomerType.Karen)
-                {
-                    price += 20; // Fast service bonus for pleasing Karen!
-                    RPC_ShowOrderBubble("Acceptable. About time!");
-                }
-                else
-                {
-                    RPC_ShowOrderBubble("Delicious! Thank you!");
-                }
+        var game = GameManager.Instance;
+        if (!game || game.Runner != Runner) return false;
+        int price = recipe.price;
+        if (customerType == CustomerType.VIP) price *= 3;
+        else if (customerType == CustomerType.Karen) price += 20;
+        if (!game.TryAddScore(price)) return false;
 
-                GameManager.Instance.AddScore(price);
-            }
-            
-            CurrentState = CustomerState.Eating;
-            RPC_HideFoodImage();
-            StartCoroutine(EatingRoutine());
-        }
+        CurrentState = CustomerState.Eating;
+        table.designatedOrder = "";
+        RPC_ShowOrderBubble(customerType == CustomerType.VIP ? "Magnificent! Keep the tip!" :
+            customerType == CustomerType.Karen ? "Acceptable. About time!" : "Delicious! Thank you!");
+        RPC_HideFoodImage();
+        StartCoroutine(EatingRoutine());
+        return true;
     }
 
     private IEnumerator EatingRoutine()

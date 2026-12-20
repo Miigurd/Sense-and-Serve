@@ -18,34 +18,37 @@ public class PlayerInteract : NetworkBehaviour
 
         // Use Spacebar to interact with objects in the world
         if (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame)
-        {
-            // Cast a sphere at waist height in front of the player to find interactables
-            Vector3 searchCenter = transform.position + Vector3.up * 0.5f + transform.forward * 0.6f;
-            Collider[] hits = Physics.OverlapSphere(searchCenter, 1.8f);
-            
-            float closestDistance = float.MaxValue;
-            IInteractable closestInteractable = null;
+            InteractWithClosest();
+    }
 
-            // Find the closest one if there are multiple
-            foreach (var hit in hits)
+    public void InteractWithClosest()
+    {
+        // Cast a sphere at waist height in front of the player to find interactables
+        Vector3 searchCenter = transform.position + Vector3.up * 0.5f + transform.forward * 0.6f;
+        Collider[] hits = Physics.OverlapSphere(searchCenter, 1.8f);
+
+        float closestDistance = float.MaxValue;
+        IInteractable closestInteractable = null;
+
+        // Find the closest one if there are multiple
+        foreach (var hit in hits)
+        {
+            IInteractable interactable = hit.GetComponent<IInteractable>() ?? hit.GetComponentInParent<IInteractable>();
+            if (interactable != null)
             {
-                IInteractable interactable = hit.GetComponent<IInteractable>() ?? hit.GetComponentInParent<IInteractable>();
-                if (interactable != null)
+                float dist = Vector3.Distance(transform.position, hit.transform.position);
+                if (dist < closestDistance)
                 {
-                    float dist = Vector3.Distance(transform.position, hit.transform.position);
-                    if (dist < closestDistance)
-                    {
-                        closestDistance = dist;
-                        closestInteractable = interactable;
-                    }
+                    closestDistance = dist;
+                    closestInteractable = interactable;
                 }
             }
+        }
 
-            // Interact with the closest object found
-            if (closestInteractable != null)
-            {
-                closestInteractable.Interact(this);
-            }
+        // Interact with the closest object found
+        if (closestInteractable != null)
+        {
+            closestInteractable.Interact(this);
         }
     }
 }

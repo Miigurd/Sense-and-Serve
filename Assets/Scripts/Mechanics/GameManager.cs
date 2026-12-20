@@ -199,11 +199,14 @@ public class GameManager : NetworkBehaviour
         }
     }
 
-    public void AddScore(int points)
+    public void AddScore(int points) => TryAddScore(points);
+
+    internal bool TryAddScore(int points)
     {
-        if (!HasStateAuthority || isGameOver || isFired) return;
+        if (!HasStateAuthority || isGameOver || isFired) return false;
         teamScore = Mathf.Max(0, teamScore + points);
         Debug.Log($"Money changed by {points}! Total Money: {teamScore} / {currentQuota}");
+        return true;
     }
 
     [Rpc(RpcSources.All, RpcTargets.StateAuthority)]
