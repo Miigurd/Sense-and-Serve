@@ -6765,11 +6765,18 @@ namespace Fusion.Editor {
     }
 
     class PostProcessor : AssetPostprocessor {
-      static void OnPostprocessAllAssets(string[] importedAssets, string[] deletedAssets, string[] movedAssets, string[] movedFromAssetPaths) {
+      static void OnPostprocessAllAssets(string[] importedAssets, string[] deletedAssets, string[] movedAssets, string[] movedFromAssetPaths, bool didDomainReload) {
         // clean up the path mapping
         _cache.InvalidatePaths(importedAssets, true);
         _cache.InvalidatePaths(deletedAssets, false);
         _cache.InvalidatePaths(movedFromAssetPaths, false);
+
+        // On a cold import, InitializeOnLoadMethod runs before Unity indexes existing globals.
+        // Only check after a reload so creating a missing asset cannot repeat the check.
+        if (didDomainReload && UnityEditorInternal.InternalEditorUtility.inBatchMode) {
+          NetworkProjectConfigUtilities.EnsureNetworkProjectConfigAssetExists();
+          PhotonAppSettingsEditor.EnsurePhotonAppSettingsAssetExists();
+        }
       }
     }
   }
@@ -17881,7 +17888,6 @@ namespace Fusion.Editor {
     }
     
     // When running in Batch Mode, make sure the PhotonAppSettings asset exists.
-    [InitializeOnLoadMethod]
     public static void EnsurePhotonAppSettingsAssetExists() {
       if (UnityEditorInternal.InternalEditorUtility.inBatchMode) {
         FusionGlobalScriptableObjectUtils.EnsureAssetExists<PhotonAppSettings>();
@@ -19007,7 +19013,6 @@ namespace Fusion.Editor {
     }
     
     // When running in Batch Mode, make sure the NPC asset exists.
-    [InitializeOnLoadMethod]
     public static void EnsureNetworkProjectConfigAssetExists() {
       if (UnityEditorInternal.InternalEditorUtility.inBatchMode) {
         FusionGlobalScriptableObjectUtils.EnsureAssetExists<NetworkProjectConfigAsset>();
