@@ -82,7 +82,11 @@ public class NetworkManagerUI : MonoBehaviour
             var mainMenuScene = SceneManager.GetSceneByName("MainMenu");
             if (mainMenuScene.IsValid() && mainMenuScene.isLoaded)
             {
-                SceneManager.UnloadSceneAsync(mainMenuScene);
+                var unload = SceneManager.UnloadSceneAsync(mainMenuScene);
+                if (unload != null)
+                {
+                    await unload;
+                }
             }
             
             // Join voice chat immediately upon connecting to the lobby!
