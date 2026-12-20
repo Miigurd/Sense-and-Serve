@@ -6,7 +6,7 @@ using Unity.Services.Authentication;
 using Unity.Services.Vivox;
 using UnityEngine.SceneManagement;
 
-public class VivoxManager : MonoBehaviour
+public class VivoxManager : MonoBehaviour, IVoiceService
 {
     public static VivoxManager Instance { get; private set; }
 
@@ -23,12 +23,11 @@ public class VivoxManager : MonoBehaviour
     
     [Header("Voice Settings")]
     public string channelName = "KitchenChannel";
-    public bool IsMicActive => isJoined && !isMuted;
-
-    public bool IsInitialized => isInitialized; private bool isInitialized = false;
-    public bool IsJoined => isJoined; private bool isJoined = false;
-    public bool IsMuted => isMuted; private bool isMuted = false;
-
+    private VoiceSession session;
+    public bool IsInitialized => session?.Initialized == true;
+    public bool IsJoined => session?.Joined == true;
+    public bool IsMuted => session?.MicMuted == true;
+    public bool IsMicActive => IsJoined && !IsMuted;
     private void OnEnable()
     {
         SceneManager.sceneLoaded += OnSceneLoaded;
@@ -52,6 +51,7 @@ public class VivoxManager : MonoBehaviour
         if (Instance == null)
         {
             Instance = this;
+            session = new VoiceSession(this, message => Debug.LogWarning(message));
             DontDestroyOnLoad(gameObject);
         }
         else
@@ -61,125 +61,54 @@ public class VivoxManager : MonoBehaviour
         }
     }
 
-    private async void Start()
+    private void Start() => _ = session.InitializeAsync();
+
+    public void JoinPositionalChannel() => _ = session.JoinAsync(channelName);
+    public void LeavePositionalChannel() => _ = session.LeaveAsync();
+    public void MuteMicrophone(bool mute) => session.SetAudio(mute, session.SpeakersMuted);
+    public void MuteSpeakers(bool mute) => session.SetAudio(session.MicMuted, mute);
+
+    private float nextPositionUpdate;
+
+    public void Update3DPosition(Vector3 position, Vector3 forward, Vector3 up)
     {
-        await InitializeVivoxAsync();
+        // ActiveChannels creates a snapshot, so limit membership checks on this hot path.
+        if (Time.unscaledTime < nextPositionUpdate || session.State != VoiceState.Joined) return;
+        nextPositionUpdate = Time.unscaledTime + 0.1f;
+        if (IsJoined)
+            VivoxService.Instance.Set3DPosition(position, position, forward, up, session.Channel);
     }
 
-    private async Task InitializeVivoxAsync()
+    async Task IVoiceService.InitializeAsync()
     {
-        try
+        if (UnityServices.State != ServicesInitializationState.Initialized)
         {
             var options = new InitializationOptions();
             options.SetProfile(Guid.NewGuid().ToString().Substring(0, 8));
             await UnityServices.InitializeAsync(options);
-            
-            // Log in anonymously
-            if (!AuthenticationService.Instance.IsSignedIn)
-            {
-                await AuthenticationService.Instance.SignInAnonymouslyAsync();
-            }
-
-            // Initialize Vivox using the modern VivoxService API
-            await VivoxService.Instance.InitializeAsync();
-            
-
-            isInitialized = true;
-            Debug.Log("Vivox initialized and logged in as: " + AuthenticationService.Instance.PlayerId);
         }
-        catch (Exception e)
-        {
-            Debug.LogError("Failed to initialize Vivox: " + e.Message);
-        }
+        if (!AuthenticationService.Instance.IsSignedIn)
+            await AuthenticationService.Instance.SignInAnonymouslyAsync();
+
+        await VivoxService.Instance.InitializeAsync();
     }
 
-    
+    bool IVoiceService.Contains(string channel) =>
+        VivoxService.Instance.IsLoggedIn && VivoxService.Instance.ActiveChannels.ContainsKey(channel);
 
-    public async void JoinPositionalChannel()
+    Task IVoiceService.JoinAsync(string channel)
     {
-        // Wait for Vivox to initialize completely before joining
-        while (!isInitialized)
-        {
-            await Task.Delay(100);
-        }
-        
-        if (isJoined) return;
-        isJoined = true;
-
-        try
-        {
-            // Join a 3D Positional Channel
-            // In the modern Vivox package, we use Channel3DProperties to define how far voices carry!
-            // 32 units max distance, 5 units conversational distance
-            var channelProperties = new Channel3DProperties(32, 5, 1.0f, AudioFadeModel.InverseByDistance);
-            
-            // Connect to the specific 3D channel
-            await VivoxService.Instance.JoinPositionalChannelAsync(channelName, ChatCapability.AudioOnly, channelProperties);
-            
-            Debug.Log($"Successfully joined 3D Proximity Channel: {channelName}");
-        }
-        catch (Exception e)
-        {
-            Debug.LogError($"Failed to join channel {channelName}: {e.Message}");
-        }
+        var properties = new Channel3DProperties(32, 5, 1f, AudioFadeModel.InverseByDistance);
+        return VivoxService.Instance.JoinPositionalChannelAsync(channel, ChatCapability.AudioOnly, properties);
     }
 
-    public async void LeavePositionalChannel()
-    {
-        if (!isInitialized || !isJoined) return;
-        try
-        {
-            await VivoxService.Instance.LeaveChannelAsync(channelName);
-            isJoined = false;
-            Debug.Log($"Left channel {channelName}");
-        }
-        catch (Exception e)
-        {
-            Debug.LogError($"Failed to leave channel {channelName}: {e.Message}");
-        }
-    }
+    Task IVoiceService.LeaveAsync(string channel) => VivoxService.Instance.LeaveChannelAsync(channel);
 
-    // Call this from NetworkPlayerController's Update loop
-    public void Update3DPosition(Vector3 position, Vector3 forward, Vector3 up)
+    void IVoiceService.SetAudio(bool micMuted, bool speakersMuted)
     {
-        if (isInitialized)
-        {
-            // Updates Vivox's internal 3D listener to match the player's physical location
-            // Signature: speakerPosition, listenerPosition, listenerForward, listenerUp, channelName
-            VivoxService.Instance.Set3DPosition(position, position, forward, up, channelName);
-        }
-    }
-
-    // Role Mechanic: MUTE Player
-    public void MuteMicrophone(bool mute)
-    {
-        isMuted = mute;
-        if (isInitialized)
-        {
-            if (mute) VivoxService.Instance.MuteInputDevice(); 
-            else VivoxService.Instance.UnmuteInputDevice();
-            Debug.Log($"Vivox Microphone Muted: {mute}");
-        }
-    }
-
-    // Role Mechanic: DEAF Player
-    public void MuteSpeakers(bool mute)
-    {
-        if (isInitialized)
-        {
-            if (mute) VivoxService.Instance.MuteOutputDevice();
-            else VivoxService.Instance.UnmuteOutputDevice();
-            Debug.Log($"Vivox Speakers Muted: {mute}");
-        }
+        if (micMuted) VivoxService.Instance.MuteInputDevice();
+        else VivoxService.Instance.UnmuteInputDevice();
+        if (speakersMuted) VivoxService.Instance.MuteOutputDevice();
+        else VivoxService.Instance.UnmuteOutputDevice();
     }
 }
-
-
-
-
-
-
-
-
-
-
