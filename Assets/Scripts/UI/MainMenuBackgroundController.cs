@@ -21,7 +21,6 @@ public class MainMenuBackgroundController : MonoBehaviour
     [SerializeField] private Sprite[] ingredientSprites;
 
     [Header("Floating Items Settings")]
-    [SerializeField] private int totalFloatingItems = 16;
     [SerializeField] private Vector2 canvasBounds = new Vector2(1920, 1080);
 
     private Vector2 currentParallaxOffset = Vector2.zero;

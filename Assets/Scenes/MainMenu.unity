@@ -2303,7 +2303,6 @@ MonoBehaviour:
   - {fileID: 21300000, guid: c8e0768208632ba4e8bf05ea412b819b, type: 3}
   - {fileID: 21300000, guid: 150ed0d36f4986644b707b63c50ee445, type: 3}
   - {fileID: 21300000, guid: 64fdbf7513326ab4ca160207ae28028f, type: 3}
-  totalFloatingItems: 16
   canvasBounds: {x: 1920, y: 1080}
 --- !u!114 &724621115
 MonoBehaviour:
