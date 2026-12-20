@@ -15374,13 +15374,81 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 469325722761247473, guid: 88893911348c5774ab6f5731e5c77d97, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1296957738}
+    - targetCorrespondingSourceObject: {fileID: 469325722761247473, guid: 88893911348c5774ab6f5731e5c77d97, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1296957737}
+    - targetCorrespondingSourceObject: {fileID: 469325722761247473, guid: 88893911348c5774ab6f5731e5c77d97, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1296957736}
   m_SourcePrefab: {fileID: 100100000, guid: 88893911348c5774ab6f5731e5c77d97, type: 3}
 --- !u!4 &1296957734 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 993239355870109771, guid: 88893911348c5774ab6f5731e5c77d97, type: 3}
   m_PrefabInstance: {fileID: 1296957733}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1296957735 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 469325722761247473, guid: 88893911348c5774ab6f5731e5c77d97, type: 3}
+  m_PrefabInstance: {fileID: 1296957733}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1296957736
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1296957735}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9da82e4bee1dfc4c9e987c8ddc43a62, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::TrashCan
+  itemAnchor: {fileID: 0}
+--- !u!114 &1296957737
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1296957735}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: -1552182283, guid: e725a070cec140c4caffb81624c8c787, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Fusion.Runtime.dll::Fusion.NetworkObject
+  SortKey: 3844600773
+  SendPriority: 1
+  EnableInterpolation: 1
+  Flags: 262146
+  NestedObjects: []
+  NetworkedBehaviours:
+  - {fileID: 1296957736}
+  ForceRemoteRenderTimeframe: 0
+--- !u!65 &1296957738
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1296957735}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.8610421, y: 1.3727026, z: 0.92819977}
+  m_Center: {x: -0.0000017704006, y: 0.6863513, z: 0}
 --- !u!1 &1317392759
 GameObject:
   m_ObjectHideFlags: 0
