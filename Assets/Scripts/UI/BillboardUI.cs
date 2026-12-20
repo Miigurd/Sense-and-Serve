@@ -57,7 +57,7 @@ public class BillboardUI : MonoBehaviour
     private Canvas canvasComponent;
     private float animProgress = 0f; // 0 = fully hidden, 1 = fully open
     private bool isPlayerInRange = false;
-    private Transform cachedTargetTransform;
+    private NetworkPlayerController cachedTarget;
 
     private void Awake()
     {
@@ -219,24 +219,27 @@ public class BillboardUI : MonoBehaviour
     private Transform GetTargetPlayerTransform()
     {
         // 1. Local NetworkPlayerController
-        if (NetworkPlayerController.Local != null)
+        var local = NetworkPlayerController.Local;
+        if (local && local.Object && local.Object.IsValid)
         {
-            if (NetworkPlayerController.Local.Role == targetRole)
-                return NetworkPlayerController.Local.transform;
+            if (local.Role == targetRole)
+                return local.transform;
             return null; // Local player has a different role
         }
 
         // 2. Cached target
-        if (cachedTargetTransform != null) return cachedTargetTransform;
+        if (cachedTarget && cachedTarget.Object && cachedTarget.Object.IsValid && cachedTarget.Role == targetRole)
+            return cachedTarget.transform;
 
         // 3. Search all NetworkPlayerControllers
         var allPlayers = Object.FindObjectsByType<NetworkPlayerController>(FindObjectsSortMode.None);
         foreach (var p in allPlayers)
         {
-            if (p.Role == targetRole)
+            // Fusion can despawn a player before Unity destroys its GameObject.
+            if (p.Object && p.Object.IsValid && p.Role == targetRole)
             {
-                cachedTargetTransform = p.transform;
-                return cachedTargetTransform;
+                cachedTarget = p;
+                return p.transform;
             }
         }
         if (allPlayers.Length > 0)
