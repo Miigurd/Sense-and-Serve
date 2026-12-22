@@ -34,7 +34,7 @@
 /ignore.conf
 /README.txt
 
-# Local service configuration
+# Local service configuration and local editor preferences
 /Assets/Photon/Fusion/Resources/PhotonAppSettings.asset
 /Assets/Photon/Fusion/Resources/PhotonAppSettings.asset.meta
 /ProjectSettings/Packages/com.unity.services.vivox/

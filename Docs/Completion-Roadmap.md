@@ -58,7 +58,7 @@ Begin the safeguards in this section alongside milestone 1. Finish the release c
 
 - [ ] Guard scene restoration against empty backups and preserve all five build scenes. Replace automatic scene rewrites with explicit editor commands. Recheck the Photon import patch after SDK upgrades.
 - [ ] Convert the 15 editor checks into machine-readable tests with a failing exit status. Add Play Mode regressions for A1–A6 and a separate three-client smoke suite. Exercise clean imports both with and without local service files.
-- [ ] Generate the Windows player from a clean checkout. Check the scene list, local service setup, Unity version and commit identifier. Keep credentials, local configuration and builds out of Git.
+- [ ] Generate the Windows player from a clean checkout. Check the scene list, local service setup, Unity version and commit identifier. Keep credentials, local editor configuration and builds out of Git.
 - [ ] Profile a busy Level 3 on target hardware. Record frame times, allocations, network traffic and memory over three consecutive sessions. Investigate repeated object searches, UI construction and voice logging where measurements justify it. Agree on minimum hardware and performance targets before sign-off.
 - [ ] Verify clean-machine launch, controls, focus loss, supported resolutions, microphone permission denial, session teardown and restart. Document third-party credits, support steps and known limitations.
 
