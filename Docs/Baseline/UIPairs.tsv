@@ -1,0 +1,22 @@
+PNG	Sprite GUID	Resource GUID	Sprite scenes	Resource scenes	Resource path literals	Importer differences
+Badge_Ingredient_Wood.png	491a52ff722f4eb42b32460f9605c15a	cec2cca70c4e3f64d99fd09c3afa211f	-	Level1,Level2,Level3	CrateInventoryUI.cs	none except GUID
+Banner_Title_Header.png	72bfc0a54415c184c9d417090d6f280a	cf291642642d96f44a304347755721dd	Level1,Level2,Level3,Lobby,MainMenu	-	DisconnectHandler.cs	none except GUID
+Bubble_Customer_Speech.png	b679ebf65a8055b47bc186a8d7e5f49a	eccf9f473f03d9f40a0d452c75f2cd96	Level1,Level2,Level3	-	EmoteSystem.cs	none except GUID
+Button_Big_Hover.png	03c75f7c94eb84644a496727a7236b1a	c89c336059ec3a147974eb63f8d21687	MainMenu	-	-	none except GUID
+Button_Big_Normal.png	68969fd38cb320a49a76b852d3af1da2	84ad040455a947242b65b295f52282db	Level1,Level2,Level3,Lobby,MainMenu	-	-	none except GUID
+Button_Big_Pressed.png	096ccdf8329f56e4286b02f0d120a237	a6efd8d4d0a7ced4c80f50bf35bf76e2	Level1,Level2,Level3,Lobby,MainMenu	-	-	none except GUID
+Button_Close_Hover.png	e80811db42fdb894b8c6fb3eb1b16407	5d3700714ef47f444892a498081ba7c5	MainMenu	-	-	none except GUID
+Button_Close_Normal.png	03b0190f565e7184b9c3e82cbe157844	e12d19e1b464bd74d81264f8852fcad1	MainMenu	-	-	none except GUID
+Button_Close_Pressed.png	92925937772cb6a45ae38eaa1bd7021c	72bbfdfbe396f384689bfd7f8ab808e4	MainMenu	-	-	none except GUID
+Button_Medium_Hover.png	41a1fea4895f3a04ba891c32134e145b	f0fadacc51664d24789e188e3b435748	Lobby,MainMenu	-	DisconnectHandler.cs	none except GUID
+Button_Medium_Normal.png	93ab9ae61008e4f4ba59b628c6072512	9575ac24a625933408538870e1e08e27	Level1,Level2,Level3,Lobby,MainMenu	Level1,Level2,Level3	DisconnectHandler.cs,ManagerMonitorUI.cs	none except GUID
+Button_Medium_Pressed.png	4d3807c62f3ee87488cd4145179018f2	fb5d9e07c5ca64040ae623c5c46dc31c	Level1,Level2,Level3,Lobby,MainMenu	Level1,Level2,Level3	DisconnectHandler.cs,ManagerMonitorUI.cs	none except GUID
+Divider_Culinary_Wood.png	eb449a778a4c2a84fa8d35d5127c826d	03b559ae36f47ea41bd0f31e17542264	Level1,Level2,Level3,Lobby	-	DisconnectHandler.cs	none except GUID
+Panel_Board_Large.png	64af6fc4ddd449241935d4001f084cdd	a4a7c4e44f3cdd54696f3aca6e14948d	Level1,Level2,Level3,Lobby,MainMenu	-	-	none except GUID
+Panel_Board_Medium.png	cf059034957bf10409e13f261d6f6ed9	0c97e8476c774994aa4215861a941410	-	-	DisconnectHandler.cs	none except GUID
+Panel_Board_Small.png	d7f377b1f8bf5954db8b8a9a4d24e779	0261800f00b0cf044933bf6e68f9e86f	Level1,Level2,Level3	Level1,Level2,Level3	DisconnectHandler.cs,ManagerMonitorUI.cs	none except GUID
+Panel_HUD_Pill.png	871a693aa185fd34eb95118f470fbfbe	f2ecb4717b6d45d4c842d735cded4544	Lobby	Level1,Level2,Level3	ChefSignalGuideUI.cs,ManagerMonitorUI.cs	none except GUID
+Station_Supply_Plaque.png	184cd2726b4c8c64b99f3317d23db6b6	b8d988fde8abd7c43a9fa9f5c50e8adf	Level1,Level2,Level3	-	-	none except GUID
+Wheel_Center_Medallion.png	291ab1780c968184f99bf35b1dfed90d	88cf5152fa9022e44900ccb7b681bd14	Level1,Level2,Level3	-	-	none except GUID
+Wheel_Platter_Backing.png	2b947ec6bd2d89044b52fd40090d9282	5bcfae033ac6b86408d8ed882edce03a	Level1,Level2,Level3	-	-	none except GUID
+Wheel_Wedge_Wood.png	799182677d143d1498b5de76ff8731f5	9bde79afe50e29d48a0cbac98ade91a6	Level1,Level2,Level3	-	-	none except GUID

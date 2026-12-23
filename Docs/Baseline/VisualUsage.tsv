@@ -1,0 +1,274 @@
+Mesh, material, controller, font or sprite	MainMenu	Lobby	Level1	Level2	Level3	Prefab components
+Assets/Animations/Controllers/BlindAnimController.controller#BlindAnimController	0	1	0	0	0	1
+Assets/Animations/Controllers/DeafAnimController.controller#DeafAnimController	0	1	0	0	0	1
+Assets/Animations/Controllers/MuteAnimController.controller#MuteAnimController	0	1	0	0	0	1
+Assets/Characters/Blind.fbx#SnS_Bastian_Brown_Mat	0	2	0	0	0	2
+Assets/Characters/Blind.fbx#SnS_Bastian_Cream_Mat	0	6	0	0	0	6
+Assets/Characters/Blind.fbx#SnS_Bastian_DarkBrown_Mat	0	6	0	0	0	6
+Assets/Characters/Blind.fbx#SnS_Bastian_Mesh_Blindfold	0	1	0	0	0	1
+Assets/Characters/Blind.fbx#SnS_Bastian_Mesh_Collar	0	1	0	0	0	1
+Assets/Characters/Blind.fbx#SnS_Bastian_Mesh_Eye_L	0	1	0	0	0	1
+Assets/Characters/Blind.fbx#SnS_Bastian_Mesh_Eye_R	0	1	0	0	0	1
+Assets/Characters/Blind.fbx#SnS_Bastian_Mesh_Forearm_L	0	1	0	0	0	1
+Assets/Characters/Blind.fbx#SnS_Bastian_Mesh_Forearm_R	0	1	0	0	0	1
+Assets/Characters/Blind.fbx#SnS_Bastian_Mesh_Hat_Puff	0	1	0	0	0	1
+Assets/Characters/Blind.fbx#SnS_Bastian_Mesh_Head	0	1	0	0	0	1
+Assets/Characters/Blind.fbx#SnS_Bastian_Mesh_Leg_L	0	1	0	0	0	1
+Assets/Characters/Blind.fbx#SnS_Bastian_Mesh_Leg_R	0	1	0	0	0	1
+Assets/Characters/Blind.fbx#SnS_Bastian_Mesh_MittCuff_L	0	1	0	0	0	1
+Assets/Characters/Blind.fbx#SnS_Bastian_Mesh_MittCuff_R	0	1	0	0	0	1
+Assets/Characters/Blind.fbx#SnS_Bastian_Mesh_OvenMitt_L	0	1	0	0	0	1
+Assets/Characters/Blind.fbx#SnS_Bastian_Mesh_OvenMitt_R	0	1	0	0	0	1
+Assets/Characters/Blind.fbx#SnS_Bastian_Mesh_Shoe_L	0	1	0	0	0	1
+Assets/Characters/Blind.fbx#SnS_Bastian_Mesh_Shoe_R	0	1	0	0	0	1
+Assets/Characters/Blind.fbx#SnS_Bastian_Mesh_Torso	0	1	0	0	0	1
+Assets/Characters/Blind.fbx#SnS_Bastian_Mesh_UpperArm_L	0	1	0	0	0	1
+Assets/Characters/Blind.fbx#SnS_Bastian_Mesh_UpperArm_R	0	1	0	0	0	1
+Assets/Characters/Blind.fbx#SnS_Bastian_Orange_Mat	0	4	0	0	0	4
+Assets/Characters/Blind.fbx#SnS_Bastian_Skin_Mat	0	1	0	0	0	1
+Assets/Characters/Customer1.blend#SnS_NPC_BlackHat_Mat	0	0	0	0	0	8
+Assets/Characters/Customer1.blend#SnS_NPC_Gold_Mat	0	0	0	0	0	1
+Assets/Characters/Customer1.blend#SnS_NPC_Mesh_Bowtie_Center	0	0	0	0	0	1
+Assets/Characters/Customer1.blend#SnS_NPC_Mesh_Bowtie_L	0	0	0	0	0	1
+Assets/Characters/Customer1.blend#SnS_NPC_Mesh_Bowtie_R	0	0	0	0	0	1
+Assets/Characters/Customer1.blend#SnS_NPC_Mesh_Eye_L	0	0	0	0	0	1
+Assets/Characters/Customer1.blend#SnS_NPC_Mesh_Eye_R	0	0	0	0	0	1
+Assets/Characters/Customer1.blend#SnS_NPC_Mesh_Forearm_L	0	0	0	0	0	1
+Assets/Characters/Customer1.blend#SnS_NPC_Mesh_Forearm_R	0	0	0	0	0	1
+Assets/Characters/Customer1.blend#SnS_NPC_Mesh_Hand_L	0	0	0	0	0	1
+Assets/Characters/Customer1.blend#SnS_NPC_Mesh_Hand_R	0	0	0	0	0	1
+Assets/Characters/Customer1.blend#SnS_NPC_Mesh_Hat_Band	0	0	0	0	0	1
+Assets/Characters/Customer1.blend#SnS_NPC_Mesh_Hat_Brim	0	0	0	0	0	1
+Assets/Characters/Customer1.blend#SnS_NPC_Mesh_Hat_Top	0	0	0	0	0	1
+Assets/Characters/Customer1.blend#SnS_NPC_Mesh_Head	0	0	0	0	0	1
+Assets/Characters/Customer1.blend#SnS_NPC_Mesh_LowerLeg_L	0	0	0	0	0	1
+Assets/Characters/Customer1.blend#SnS_NPC_Mesh_LowerLeg_R	0	0	0	0	0	1
+Assets/Characters/Customer1.blend#SnS_NPC_Mesh_Monocle	0	0	0	0	0	1
+Assets/Characters/Customer1.blend#SnS_NPC_Mesh_ShirtBelly	0	0	0	0	0	1
+Assets/Characters/Customer1.blend#SnS_NPC_Mesh_Shoe_L	0	0	0	0	0	1
+Assets/Characters/Customer1.blend#SnS_NPC_Mesh_Shoe_R	0	0	0	0	0	1
+Assets/Characters/Customer1.blend#SnS_NPC_Mesh_Stache_L	0	0	0	0	0	1
+Assets/Characters/Customer1.blend#SnS_NPC_Mesh_Stache_R	0	0	0	0	0	1
+Assets/Characters/Customer1.blend#SnS_NPC_Mesh_Torso	0	0	0	0	0	1
+Assets/Characters/Customer1.blend#SnS_NPC_Mesh_UpperArm_L	0	0	0	0	0	1
+Assets/Characters/Customer1.blend#SnS_NPC_Mesh_UpperArm_R	0	0	0	0	0	1
+Assets/Characters/Customer1.blend#SnS_NPC_Mesh_UpperLeg_L	0	0	0	0	0	1
+Assets/Characters/Customer1.blend#SnS_NPC_Mesh_UpperLeg_R	0	0	0	0	0	1
+Assets/Characters/Customer1.blend#SnS_NPC_PaleSkin_Mat	0	0	0	0	0	3
+Assets/Characters/Customer1.blend#SnS_NPC_PurpleSuit_Mat	0	0	0	0	0	10
+Assets/Characters/Customer1.blend#SnS_NPC_RedBowtie_Mat	0	0	0	0	0	3
+Assets/Characters/Customer1.blend#SnS_NPC_WhiteShirt_Mat	0	0	0	0	0	1
+Assets/Characters/Customer2.blend#SnS_Chloe_BlackEyes_Mat	0	0	0	0	0	2
+Assets/Characters/Customer2.blend#SnS_Chloe_CyanLeggings_Mat	0	0	0	0	0	4
+Assets/Characters/Customer2.blend#SnS_Chloe_Mesh_Eye_L	0	0	0	0	0	1
+Assets/Characters/Customer2.blend#SnS_Chloe_Mesh_Eye_R	0	0	0	0	0	1
+Assets/Characters/Customer2.blend#SnS_Chloe_Mesh_Forearm_L	0	0	0	0	0	1
+Assets/Characters/Customer2.blend#SnS_Chloe_Mesh_Forearm_R	0	0	0	0	0	1
+Assets/Characters/Customer2.blend#SnS_Chloe_Mesh_HairBase	0	0	0	0	0	1
+Assets/Characters/Customer2.blend#SnS_Chloe_Mesh_HairBun	0	0	0	0	0	1
+Assets/Characters/Customer2.blend#SnS_Chloe_Mesh_Hand_L	0	0	0	0	0	1
+Assets/Characters/Customer2.blend#SnS_Chloe_Mesh_Hand_R	0	0	0	0	0	1
+Assets/Characters/Customer2.blend#SnS_Chloe_Mesh_Head	0	0	0	0	0	1
+Assets/Characters/Customer2.blend#SnS_Chloe_Mesh_LowerLeg_L	0	0	0	0	0	1
+Assets/Characters/Customer2.blend#SnS_Chloe_Mesh_LowerLeg_R	0	0	0	0	0	1
+Assets/Characters/Customer2.blend#SnS_Chloe_Mesh_Phone	0	0	0	0	0	1
+Assets/Characters/Customer2.blend#SnS_Chloe_Mesh_Shirt	0	0	0	0	0	1
+Assets/Characters/Customer2.blend#SnS_Chloe_Mesh_Shoe_L	0	0	0	0	0	1
+Assets/Characters/Customer2.blend#SnS_Chloe_Mesh_Shoe_R	0	0	0	0	0	1
+Assets/Characters/Customer2.blend#SnS_Chloe_Mesh_Torso	0	0	0	0	0	1
+Assets/Characters/Customer2.blend#SnS_Chloe_Mesh_UpperArm_L	0	0	0	0	0	1
+Assets/Characters/Customer2.blend#SnS_Chloe_Mesh_UpperArm_R	0	0	0	0	0	1
+Assets/Characters/Customer2.blend#SnS_Chloe_Mesh_UpperLeg_L	0	0	0	0	0	1
+Assets/Characters/Customer2.blend#SnS_Chloe_Mesh_UpperLeg_R	0	0	0	0	0	1
+Assets/Characters/Customer2.blend#SnS_Chloe_PinkJacket_Mat	0	0	0	0	0	5
+Assets/Characters/Customer2.blend#SnS_Chloe_Skin_Mat	0	0	0	0	0	5
+Assets/Characters/Customer2.blend#SnS_Chloe_WhiteShirtPhone_Mat	0	0	0	0	0	4
+Assets/Characters/Deaf.fbx#SnS_Pip_Black_Mat	0	3	0	0	0	3
+Assets/Characters/Deaf.fbx#SnS_Pip_Blue_Mat	0	2	0	0	0	2
+Assets/Characters/Deaf.fbx#SnS_Pip_Brown_Mat	0	2	0	0	0	2
+Assets/Characters/Deaf.fbx#SnS_Pip_Glow_Mat	0	2	0	0	0	2
+Assets/Characters/Deaf.fbx#SnS_Pip_Mesh_Apron	0	1	0	0	0	1
+Assets/Characters/Deaf.fbx#SnS_Pip_Mesh_Belly	0	1	0	0	0	1
+Assets/Characters/Deaf.fbx#SnS_Pip_Mesh_EarGuard_L	0	1	0	0	0	1
+Assets/Characters/Deaf.fbx#SnS_Pip_Mesh_EarGuard_R	0	1	0	0	0	1
+Assets/Characters/Deaf.fbx#SnS_Pip_Mesh_EyePupil_L	0	1	0	0	0	1
+Assets/Characters/Deaf.fbx#SnS_Pip_Mesh_EyePupil_R	0	1	0	0	0	1
+Assets/Characters/Deaf.fbx#SnS_Pip_Mesh_EyeWhite_L	0	1	0	0	0	1
+Assets/Characters/Deaf.fbx#SnS_Pip_Mesh_EyeWhite_R	0	1	0	0	0	1
+Assets/Characters/Deaf.fbx#SnS_Pip_Mesh_Forearm_L	0	1	0	0	0	1
+Assets/Characters/Deaf.fbx#SnS_Pip_Mesh_Forearm_R	0	1	0	0	0	1
+Assets/Characters/Deaf.fbx#SnS_Pip_Mesh_Hand_L	0	1	0	0	0	1
+Assets/Characters/Deaf.fbx#SnS_Pip_Mesh_Hand_R	0	1	0	0	0	1
+Assets/Characters/Deaf.fbx#SnS_Pip_Mesh_Hat_Base	0	1	0	0	0	1
+Assets/Characters/Deaf.fbx#SnS_Pip_Mesh_Hat_Top	0	1	0	0	0	1
+Assets/Characters/Deaf.fbx#SnS_Pip_Mesh_Head	0	1	0	0	0	1
+Assets/Characters/Deaf.fbx#SnS_Pip_Mesh_Headband	0	1	0	0	0	1
+Assets/Characters/Deaf.fbx#SnS_Pip_Mesh_Leg_L	0	1	0	0	0	1
+Assets/Characters/Deaf.fbx#SnS_Pip_Mesh_Leg_R	0	1	0	0	0	1
+Assets/Characters/Deaf.fbx#SnS_Pip_Mesh_Mouth	0	1	0	0	0	1
+Assets/Characters/Deaf.fbx#SnS_Pip_Mesh_Neckerchief	0	1	0	0	0	1
+Assets/Characters/Deaf.fbx#SnS_Pip_Mesh_Shoe_L	0	1	0	0	0	1
+Assets/Characters/Deaf.fbx#SnS_Pip_Mesh_Shoe_R	0	1	0	0	0	1
+Assets/Characters/Deaf.fbx#SnS_Pip_Mesh_Torso	0	1	0	0	0	1
+Assets/Characters/Deaf.fbx#SnS_Pip_Mesh_UpperArm_L	0	1	0	0	0	1
+Assets/Characters/Deaf.fbx#SnS_Pip_Mesh_UpperArm_R	0	1	0	0	0	1
+Assets/Characters/Deaf.fbx#SnS_Pip_Mesh_VibeBracelet_L	0	1	0	0	0	1
+Assets/Characters/Deaf.fbx#SnS_Pip_Mesh_VibeBracelet_R	0	1	0	0	0	1
+Assets/Characters/Deaf.fbx#SnS_Pip_Mesh_Whisk_Handle	0	1	0	0	0	1
+Assets/Characters/Deaf.fbx#SnS_Pip_Mesh_Whisk_Wire1	0	1	0	0	0	1
+Assets/Characters/Deaf.fbx#SnS_Pip_Mesh_Whisk_Wire2	0	1	0	0	0	1
+Assets/Characters/Deaf.fbx#SnS_Pip_Silver_Mat	0	6	0	0	0	6
+Assets/Characters/Deaf.fbx#SnS_Pip_Teal_Mat	0	1	0	0	0	1
+Assets/Characters/Deaf.fbx#SnS_Pip_White_Mat	0	13	0	0	0	13
+Assets/Characters/Deaf.fbx#SnS_Pip_Yellow_Mat	0	1	0	0	0	1
+Assets/Characters/Mute.fbx#SnS_Silas_Black_Mat	0	6	0	0	0	6
+Assets/Characters/Mute.fbx#SnS_Silas_DarkGrey_Mat	0	5	0	0	0	5
+Assets/Characters/Mute.fbx#SnS_Silas_Mesh_Belt	0	1	0	0	0	1
+Assets/Characters/Mute.fbx#SnS_Silas_Mesh_Eye_L	0	1	0	0	0	1
+Assets/Characters/Mute.fbx#SnS_Silas_Mesh_Eye_R	0	1	0	0	0	1
+Assets/Characters/Mute.fbx#SnS_Silas_Mesh_Forearm_L	0	1	0	0	0	1
+Assets/Characters/Mute.fbx#SnS_Silas_Mesh_Forearm_R	0	1	0	0	0	1
+Assets/Characters/Mute.fbx#SnS_Silas_Mesh_Hand_L	0	1	0	0	0	1
+Assets/Characters/Mute.fbx#SnS_Silas_Mesh_Hand_R	0	1	0	0	0	1
+Assets/Characters/Mute.fbx#SnS_Silas_Mesh_Hat_Base	0	1	0	0	0	1
+Assets/Characters/Mute.fbx#SnS_Silas_Mesh_Hat_Rim	0	1	0	0	0	1
+Assets/Characters/Mute.fbx#SnS_Silas_Mesh_Head	0	1	0	0	0	1
+Assets/Characters/Mute.fbx#SnS_Silas_Mesh_LowerLeg_L	0	1	0	0	0	1
+Assets/Characters/Mute.fbx#SnS_Silas_Mesh_LowerLeg_R	0	1	0	0	0	1
+Assets/Characters/Mute.fbx#SnS_Silas_Mesh_Mask	0	1	0	0	0	1
+Assets/Characters/Mute.fbx#SnS_Silas_Mesh_Pupil_L	0	1	0	0	0	1
+Assets/Characters/Mute.fbx#SnS_Silas_Mesh_Pupil_R	0	1	0	0	0	1
+Assets/Characters/Mute.fbx#SnS_Silas_Mesh_Shoe_L	0	1	0	0	0	1
+Assets/Characters/Mute.fbx#SnS_Silas_Mesh_Shoe_R	0	1	0	0	0	1
+Assets/Characters/Mute.fbx#SnS_Silas_Mesh_Spatula_Blade	0	1	0	0	0	1
+Assets/Characters/Mute.fbx#SnS_Silas_Mesh_Spatula_Handle	0	1	0	0	0	1
+Assets/Characters/Mute.fbx#SnS_Silas_Mesh_Torso	0	1	0	0	0	1
+Assets/Characters/Mute.fbx#SnS_Silas_Mesh_UpperArm_L	0	1	0	0	0	1
+Assets/Characters/Mute.fbx#SnS_Silas_Mesh_UpperArm_R	0	1	0	0	0	1
+Assets/Characters/Mute.fbx#SnS_Silas_Mesh_UpperLeg_L	0	1	0	0	0	1
+Assets/Characters/Mute.fbx#SnS_Silas_Mesh_UpperLeg_R	0	1	0	0	0	1
+Assets/Characters/Mute.fbx#SnS_Silas_Skin_Mat	0	3	0	0	0	3
+Assets/Characters/Mute.fbx#SnS_Silas_Steel_Mat	0	1	0	0	0	1
+Assets/Characters/Mute.fbx#SnS_Silas_Teal_Mat	0	1	0	0	0	1
+Assets/Characters/Mute.fbx#SnS_Silas_White_Mat	0	6	0	0	0	6
+Assets/Characters/Mute.fbx#SnS_Silas_Wood_Mat	0	1	0	0	0	1
+Assets/Characters/Mute.fbx#SnS_Silas_Yellow_Mat	0	1	0	0	0	1
+Assets/CubexCube - Free City Pack I/Materials/Texture_1.mat#Texture_1	0	236	224	224	224	236
+Assets/CubexCube - Free City Pack I/Materials/Texture_Billboard_01.mat#Texture_Billboard_01	0	3	3	3	3	3
+Assets/CubexCube - Free City Pack I/Models/Billboards/Env_Billboard_Small_2.fbx#Env_Billboard_Small_2	0	3	3	3	3	3
+Assets/CubexCube - Free City Pack I/Models/Building/Bld_5_Floor_2_Porch_House_1.fbx#Bld_5_Floor_2_Porch_House_1	0	1	0	0	0	1
+Assets/CubexCube - Free City Pack I/Models/Cars/Car_Hatch.fbx#Car_Hatch_Back_Left_Wheels	0	3	3	3	3	3
+Assets/CubexCube - Free City Pack I/Models/Cars/Car_Hatch.fbx#Car_Hatch_Back_Right_Wheels	0	3	3	3	3	3
+Assets/CubexCube - Free City Pack I/Models/Cars/Car_Hatch.fbx#Car_Hatch_Body	0	3	3	3	3	3
+Assets/CubexCube - Free City Pack I/Models/Cars/Car_Hatch.fbx#Car_Hatch_Front_Left_Wheel	0	3	3	3	3	3
+Assets/CubexCube - Free City Pack I/Models/Cars/Car_Hatch.fbx#Car_Hatch_Front_Right_Wheel	0	3	3	3	3	3
+Assets/CubexCube - Free City Pack I/Models/Props_Road/Env_Road_Barrier.fbx#Env_Road_Barrier	0	1	1	1	1	1
+Assets/CubexCube - Free City Pack I/Models/Props_Road/Env_Road_Column.fbx#Env_Road_Column	0	18	18	18	18	18
+Assets/CubexCube - Free City Pack I/Models/Props_Road/Env_Road_Sign_7.fbx#Env_Road_Sign_7	0	4	4	4	4	4
+Assets/CubexCube - Free City Pack I/Models/Props_Road/Env_Speed_Bump.fbx#Env_Speed_Bump	0	2	2	2	2	2
+Assets/CubexCube - Free City Pack I/Models/Props_Street/Env_Bench.fbx#Env_Bench	0	3	1	1	1	3
+Assets/CubexCube - Free City Pack I/Models/Props_Street/Env_Bush_1.fbx#Env_Bush_1	0	22	22	23	22	22
+Assets/CubexCube - Free City Pack I/Models/Props_Street/Env_Grass_2.fbx#Env_Grass_2	0	8	8	8	8	8
+Assets/CubexCube - Free City Pack I/Models/Props_Street/Env_Playground.fbx#Env_Playground	0	1	1	1	1	1
+Assets/CubexCube - Free City Pack I/Models/Props_Street/Env_Playground_4.fbx#Env_Playground_4	0	1	1	1	1	1
+Assets/CubexCube - Free City Pack I/Models/Props_Street/Env_Playground_6.fbx#Env_Playground_6	0	3	3	3	3	3
+Assets/CubexCube - Free City Pack I/Models/Props_Street/Env_Playground_Fence.fbx#Env_Playground_Fence	0	10	10	10	10	10
+Assets/CubexCube - Free City Pack I/Models/Props_Street/Env_Playground_Fence_Turn_90.fbx#Env_Playground_Fence_Turn_90	0	4	4	4	4	4
+Assets/CubexCube - Free City Pack I/Models/Props_Street/Env_Trash_Can_3.fbx#Env_Trash_Can_3	0	4	2	2	2	4
+Assets/CubexCube - Free City Pack I/Models/Props_Street/Env_Type2_Tree_2.fbx#Env_Type2_Tree_2	0	17	15	15	15	17
+Assets/CubexCube - Free City Pack I/Models/Props_Street/Env_Type3_Tree_2.fbx#Env_Type3_Tree_2	0	48	46	46	46	48
+Assets/CubexCube - Free City Pack I/Models/Props_Street/Props_Rocks_1.fbx#Props_Rocks_1	0	12	11	11	11	12
+Assets/CubexCube - Free City Pack I/Models/Roads/Road.fbx#Road	0	10	10	10	10	10
+Assets/CubexCube - Free City Pack I/Models/Roads/Road_Grass.fbx#Road_Grass	0	37	37	37	37	37
+Assets/CubexCube - Free City Pack I/Models/Roads/Road_Grass_Porch.fbx#Road_Grass_Porch	0	2	0	0	0	2
+Assets/CubexCube - Free City Pack I/Models/Roads/Road_Home.fbx#Road_Home	0	1	1	1	1	1
+Assets/CubexCube - Free City Pack I/Models/Roads/Road_Path_Sand.fbx#Road_Path_Sand	0	5	5	5	5	5
+Assets/CubexCube - Free City Pack I/Models/Roads/Road_Pedastrian_Half.fbx#Road_Pedastrian_Half	0	2	2	2	2	2
+Assets/CubexCube - Free City Pack I/Models/Roads/Road_Sand.fbx#Road_Sand	0	1	1	1	1	1
+Assets/CubexCube - Free City Pack I/Models/Roads/Road_Turn_90_1.fbx#Road_Turn_90_1	0	2	2	2	2	2
+Assets/CubexCube - Free City Pack I/Models/Roads/Road_With_Band_Half_Without_Border_2.fbx#Road_With_Band_Half_Without_Border_2	0	2	2	2	2	2
+Assets/CuteMagic_Room/CuteMagic_Room_Kitchen/Model/CuttingBoard_01.fbx#CuttingBoard_01	0	0	1	1	1	1
+Assets/CuteMagic_Room/CuteMagic_Room_Kitchen/Model/FoodContainer_01.fbx#FoodContainer_01	0	0	4	8	10	0
+Assets/CuteMagic_Room/CuteMagic_Room_Kitchen/Model/GasStove_01.fbx#GasStove_01	0	0	2	1	2	0
+Assets/CuteMagic_Room/CuteMagic_Room_Kitchen/Model/MetalTable_01.fbx#MetalTable_01	0	0	7	5	6	0
+Assets/CuteMagic_Room/CuteMagic_Room_Kitchen/Model/Pot_01.fbx#Pot_01	0	0	2	2	2	1
+Assets/CuteMagic_Room/CuteMagic_Room_Kitchen/Model/Refrigerator_01.fbx#Refrigerator_01	0	0	1	1	1	0
+Assets/CuteMagic_Room/CuteMagic_Room_Kitchen/Model/TrashCan_01a.fbx#TrashCan_01a	0	0	1	1	1	0
+Assets/CuteMagic_Room/CuteMagic_Room_Kitchen/Model/WallShelf_01a.fbx#WallShelf_01a	0	0	1	1	1	0
+Assets/CuteMagic_Room/CuteMagic_Room_Kitchen/ShaderTexture/Materials/Shader_texture_01.mat#Shader_texture_01	0	0	19	18	24	2
+Assets/Diner_Furniture/Chair_Diner/chairCushion.obj#carpet	0	0	3	4	0	0
+Assets/Diner_Furniture/Chair_Diner/chairCushion.obj#chairCushion	0	0	3	4	0	0
+Assets/Diner_Furniture/Table_Diner/table.obj#table	0	0	3	4	0	0
+Assets/Logo/Sense_and_Serve_Logo_Transparent.png#Sense_and_Serve_Logo_Transparent	1	0	0	0	0	0
+Assets/Materials/Blue.mat#Blue	0	0	0	0	0	1
+Assets/Materials/Burnt.mat#Burnt	0	0	0	0	0	1
+Assets/Materials/Generated/BanquetGoldTrim_Mat.mat#BanquetGoldTrim_Mat	0	0	0	0	10	0
+Assets/Materials/Generated/BanquetPorcelain_Mat.mat#BanquetPorcelain_Mat	0	0	0	0	15	0
+Assets/Materials/Generated/BanquetTablecloth_Red_Mat.mat#BanquetTablecloth_Red_Mat	0	0	0	0	4	0
+Assets/Materials/Generated/BistroPlanter_Mat.mat#BistroPlanter_Mat	0	0	0	1	0	0
+Assets/Materials/Generated/Bistro_Floor_Mat.mat#Bistro_Floor_Mat	0	0	0	1	0	0
+Assets/Materials/Generated/Bistro_Wall_Mat.mat#Bistro_Wall_Mat	0	0	0	9	0	0
+Assets/Materials/Generated/ClassicalMarble_Mat.mat#ClassicalMarble_Mat	0	0	0	0	6	0
+Assets/Materials/Generated/DarkWood_Mat.mat#DarkWood_Mat	0	0	6	15	0	0
+Assets/Materials/Generated/Diner_Floor_Mat.mat#Diner_Floor_Mat	0	0	1	0	0	0
+Assets/Materials/Generated/Diner_Wall_Mat.mat#Diner_Wall_Mat	0	0	5	0	0	0
+Assets/Materials/Generated/Foliage_Mat.mat#Foliage_Mat	0	0	0	1	3	0
+Assets/Materials/Generated/GrandGold_Mat.mat#GrandGold_Mat	0	0	0	0	3	0
+Assets/Materials/Generated/Grand_Floor_Mat.mat#Grand_Floor_Mat	0	0	0	0	1	0
+Assets/Materials/Generated/Grand_Wall_Mat.mat#Grand_Wall_Mat	0	0	0	0	5	0
+Assets/Materials/Generated/ObstacleBarrel_Mat.mat#ObstacleBarrel_Mat	0	0	0	0	2	0
+Assets/Materials/Generated/ObstacleCanvas_Mat.mat#ObstacleCanvas_Mat	0	0	0	0	15	0
+Assets/Materials/Generated/ObstacleCardboard_Mat.mat#ObstacleCardboard_Mat	0	0	0	0	2	0
+Assets/Materials/Generated/ObstacleMetal_Mat.mat#ObstacleMetal_Mat	0	0	0	0	35	0
+Assets/Materials/Generated/ObstacleWood_Mat.mat#ObstacleWood_Mat	0	0	0	0	27	0
+Assets/Materials/Generated/Stainless_Mat.mat#Stainless_Mat	0	0	1	1	1	0
+Assets/Materials/Generated/Terracotta_Mat.mat#Terracotta_Mat	0	0	0	0	3	0
+Assets/Materials/Green.mat#Green	0	0	0	0	0	2
+Assets/Materials/RawMeat.mat#RawMeat	0	0	0	0	0	4
+Assets/Materials/Red.mat#Red	0	0	0	0	0	4
+Assets/Materials/Tapa.mat#Tapa	0	0	0	0	0	4
+Assets/Materials/Tocino.mat#Tocino	0	0	0	0	0	2
+Assets/Materials/Yellow.mat#Yellow	0	0	0	0	0	6
+Assets/Resources/CustomUI/Badge_Ingredient_Wood.png#Badge_Ingredient_Wood	0	0	4	8	10	0
+Assets/Resources/CustomUI/Button_Medium_Normal.png#Button_Medium_Normal	0	0	11	15	18	0
+Assets/Resources/CustomUI/Panel_Board_Small.png#Panel_Board_Small	0	0	7	10	12	0
+Assets/Resources/CustomUI/Panel_HUD_Pill.png#Panel_HUD_Pill	0	0	9	15	18	0
+Assets/Sprites/Background/MainMenu_KitchenPattern.png#MainMenu_KitchenPattern	1	0	0	0	0	0
+Assets/Sprites/Background/MainMenu_SoftGlow.png#MainMenu_SoftGlow	17	0	0	0	0	0
+Assets/Sprites/Background/MainMenu_Vignette.png#MainMenu_Vignette	1	0	0	0	0	0
+Assets/Sprites/Beef_Tapa/Beef_Strips.png#Beef_Strips_0	1	0	0	0	0	0
+Assets/Sprites/Beef_Tapa/Cooked_Tapa.png#Cooked_Tapa	1	0	0	0	0	0
+Assets/Sprites/Chicken_Adobo/Cooked_Chicken_Adobo.png#Cooked_Chicken_Adobo	1	0	0	0	0	0
+Assets/Sprites/Chicken_Adobo/Garlic_Bulb.png#Garlic_Bulb_0	2	0	0	0	0	0
+Assets/Sprites/CustomUI/Banner_Title_Header.png#Banner_Title_Header	1	4	3	3	3	1
+Assets/Sprites/CustomUI/Bubble_Customer_Speech.png#Bubble_Customer_Speech	0	0	0	0	0	1
+Assets/Sprites/CustomUI/Button_Big_Normal.png#Button_Big_Normal	2	4	1	1	1	0
+Assets/Sprites/CustomUI/Button_Close_Normal.png#Button_Close_Normal	1	0	0	0	0	0
+Assets/Sprites/CustomUI/Button_Medium_Normal.png#Button_Medium_Normal	2	4	8	8	8	2
+Assets/Sprites/CustomUI/Divider_Culinary_Wood.png#Divider_Culinary_Wood	0	4	5	5	5	1
+Assets/Sprites/CustomUI/Panel_Board_Large.png#Panel_Board_Large	1	3	3	3	3	1
+Assets/Sprites/CustomUI/Panel_Board_Small.png#Panel_Board_Small	0	0	6	6	6	0
+Assets/Sprites/CustomUI/Panel_HUD_Pill.png#Panel_HUD_Pill	0	2	0	0	0	0
+Assets/Sprites/CustomUI/Station_Supply_Plaque.png#Station_Supply_Plaque	0	0	1	1	1	1
+Assets/Sprites/CustomUI/Wheel_Center_Medallion.png#Wheel_Center_Medallion	0	0	1	1	1	0
+Assets/Sprites/CustomUI/Wheel_Platter_Backing.png#Wheel_Platter_Backing	0	0	1	1	1	0
+Assets/Sprites/CustomUI/Wheel_Wedge_Wood.png#Wheel_Wedge_Wood	0	0	5	5	5	0
+Assets/Sprites/Lumpia/Lumpia_Cooked.png#Lumpia_Cooked	1	0	0	0	0	0
+Assets/Sprites/Pancit/Carrots.png#Carrots_0	1	0	0	0	0	0
+Assets/Sprites/Pancit/Carrots_cut.png#Carrots_cut_0	1	0	0	0	0	0
+Assets/Sprites/Pancit/Cooked_Pancit.png#Cooked_Pancit	1	0	0	0	0	0
+Assets/Sprites/Pork_Sinigang/Cooked_Sinigang.png#Cooked_Sinigang	1	0	0	0	0	0
+Assets/Sprites/Pork_Sinigang/Spinach.png#Spinach_0	1	0	0	0	0	0
+Assets/Sprites/Pork_Sinigang/Tomato.png#Tomato_0	2	0	0	0	0	0
+Assets/Sprites/Rice/Cooked_Rice.png#Cooked_Rice	1	0	0	0	0	0
+Assets/Sprites/Tocino/Cooked_Tocino.png#Cooked_Tocino	1	0	0	0	0	0
+Assets/Sprites/Tocino/Pork_Slices.png#Pork_Slices_0	1	0	0	0	0	0
+Assets/TextMesh Pro/Examples & Extras/Materials/Small Crate_diffuse.mat#Small Crate_diffuse	0	0	0	0	0	1
+Assets/TextMesh Pro/Resources/Fonts & Materials/SenseAndServe-Bistro-Bold SDF.asset#SenseAndServe-Bistro-Bold SDF	5	16	64	87	100	6
+Assets/TextMesh Pro/Resources/Fonts & Materials/SenseAndServe-Bistro-Medium SDF.asset#SenseAndServe-Bistro-Medium SDF	0	0	4	5	6	0
+Library/unity default resources#Cube	0	0	19	30	96	25
+Library/unity default resources#Cylinder	0	0	0	0	52	10
+Library/unity default resources#Plane	0	0	1	1	1	0
+Library/unity default resources#Sphere	0	0	0	0	3	0
+Packages/com.unity.render-pipelines.universal/Runtime/Materials/Lit.mat#Lit	0	0	13	14	20	10
+Packages/com.unity.render-pipelines.universal/Runtime/Materials/Sprite-Unlit-Default.mat#Sprite-Unlit-Default	0	0	0	0	0	1

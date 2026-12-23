@@ -1,0 +1,81 @@
+Scene	Type	Path	X	Y	Z	Setting
+Lobby	Transform	BlindSpawn	-3	0	0	spawn
+Lobby	Transform	DeafSpawn	0	0	0	spawn
+Lobby	Transform	MuteSpawn	3	0	0	spawn
+Level1	Transform	BlindSpawn	0	0	3.16	spawn
+Level1	Transform	DeafSpawn	0	0	5.5	spawn
+Level1	Transform	MuteSpawn	5.5	0	2	spawn
+Level1	Transform	CustomerSpawn	7.7	0	-13.84	spawn
+Level1	OrderWindow	OrderWindow	0	0	2	window
+Level1	CustomerManager	CustomerManager	0	0	0	interval 15
+Level1	Table	DiningTable_1	-2.903	0.487	-2.708	seat
+Level1	Table	DiningTable_2	0.899	0.487	-2.71	seat
+Level1	Table	DiningTable_3	4.705	0.487	-2.707	seat
+Level1	Table	ServingTable	0.006	0	4.5	pass
+Level1	IngredientCrate	Crate_Bread	-1.2	0	7	GroundMeat x8
+Level1	IngredientCrate	Crate_Meat	-3.6	0	7	BeefStrips x8
+Level1	IngredientCrate	Crate_Veggie	1.2	0	7	PorkSlices x8
+Level1	IngredientCrate	Crate_Plates	3.6	0	7	EmptyPlate infinite
+Level1	Hob	CookingHob_1	-4.657	0	4.462	cook 5 burn 5
+Level1	Hob	CookingHob_2	3.752	0	4.5	cook 5 burn 5
+Level1	Hob	CookingHob_3	4.672	0	4.5	cook 5 burn 5
+Level1	Hob	CookingHob_4	-3.729	0	4.462	cook 5 burn 5
+Level1	TrashCan	Level1_Generated/Decorations/TrashCan_Deco	6.516	0	8.445	station
+Level1	RestockStation	RestockStation	5.8	0	6.2	cost 20
+Level1	CuttingBoard	CuttingBoardStation	-1.6	0.85	4.5	item dependent
+Level1	CookingPot	CookingPotStation	1.6	0.85	4.5	cook 6 burn 8
+Level2	Transform	BlindSpawn	-3.47	0	0.42	spawn
+Level2	Transform	DeafSpawn	-2.8	0	5.3	spawn
+Level2	Transform	MuteSpawn	5.29	0	-2.78	spawn
+Level2	Transform	CustomerSpawn	7.9	0	-12.12	spawn
+Level2	OrderWindow	OrderWindow	-3.5	0	-0.44	window
+Level2	CustomerManager	CustomerManager	0	0	0	interval 15
+Level2	Table	DiningTable_1	-3.297	0.487	-3.751	seat
+Level2	Table	DiningTable_2	1.458	0.487	-3.756	seat
+Level2	Table	DiningTable_3	-3.297	0.487	-6.763	seat
+Level2	IngredientCrate	Crate_Bread	-4.3	0	7.4	GroundMeat x8
+Level2	IngredientCrate	Crate_Meat	-5.5	0	7.4	BeefStrips x8
+Level2	IngredientCrate	Crate_Veggie	-3.1	0	7.4	PorkSlices x8
+Level2	IngredientCrate	Crate_Plates	0.5	0	7.4	EmptyPlate infinite
+Level2	Hob	CookingHob_1	-5.627	0	1.857	cook 5 burn 5
+Level2	Hob	CookingHob_2	-6.522	0	1.857	cook 5 burn 5
+Level2	TrashCan	Level1_Generated/Decorations/TrashCan_Deco	6.516	0	8.445	station
+Level2	CuttingBoard	CuttingBoardStation	-2.852	0.85	1.81	item dependent
+Level2	CookingPot	CookingPotStation	-4.413	0.85	1.81	cook 6 burn 8
+Level2	RestockStation	RestockStation	5.5	0	6.2	cost 20
+Level2	Table	DiningTable_4	1.463	0.487	-6.759	seat
+Level2	IngredientCrate	Crate_Chicken	-1.9	0	7.4	RawChicken x8
+Level2	IngredientCrate	Crate_Noodles	-0.7	0	7.4	PancitNoodles x8
+Level2	IngredientCrate	Crate_Garlic	-0.58	0	1.97	RawGarlic x8
+Level2	IngredientCrate	Crate_Carrot	-1.58	0	1.97	RawCarrot x8
+Level2	Table	ServingTable	0.6	0	1.2	pass
+Level3	Transform	BlindSpawn	-2.41	0	2.33	spawn
+Level3	Transform	DeafSpawn	0	0	5.5	spawn
+Level3	Transform	MuteSpawn	5.29	0	2	spawn
+Level3	Transform	CustomerSpawn	7.9	0	-11.94	spawn
+Level3	OrderWindow	OrderWindow	-2.5	0	1.6	window
+Level3	CustomerManager	CustomerManager	0	0	0	interval 15
+Level3	Table	DiningTable_1	-4.5	0.12	-1.8	seat
+Level3	Table	DiningTable_2	4.5	0.12	-1.8	seat
+Level3	Table	DiningTable_3	-4.5	0.12	-5.8	seat
+Level3	IngredientCrate	Crate_Bread	-2.2	0	7	GroundMeat x8
+Level3	IngredientCrate	Crate_Meat	-3.3	0	7	BeefStrips x8
+Level3	IngredientCrate	Crate_Veggie	-1.1	0	7	PorkSlices x8
+Level3	IngredientCrate	Crate_Plates	3.3	0	7	EmptyPlate infinite
+Level3	Hob	CookingHob_1	-4.064	0	3.59	cook 5 burn 5
+Level3	Hob	CookingHob_3	-4.96	0	3.59	cook 5 burn 5
+Level3	Hob	CookingHob_2	4.039	0	3.59	cook 5 burn 5
+Level3	Hob	CookingHob_4	4.93	0	3.59	cook 5 burn 5
+Level3	TrashCan	Level1_Generated/Decorations/TrashCan_Deco	6.516	0	8.445	station
+Level3	CuttingBoard	CuttingBoardStation	-1.8	0.85	3.59	item dependent
+Level3	CookingPot	CookingPotStation	1.8	0.85	3.59	cook 6 burn 8
+Level3	RestockStation	RestockStation	5.8	0	6.2	cost 20
+Level3	Table	DiningTable_4	4.5	0.12	-5.8	seat
+Level3	Table	DiningTable_5	0	0.12	-4	seat
+Level3	IngredientCrate	Crate_Chicken	0	0	7	RawChicken x8
+Level3	IngredientCrate	Crate_PorkChunks	1.1	0	7	PorkChunks x8
+Level3	IngredientCrate	Crate_Noodles	2.2	0	7	PancitNoodles x8
+Level3	IngredientCrate	Crate_Garlic	-6.55	0	3.97	RawGarlic x8
+Level3	IngredientCrate	Crate_Carrot	-6.55	0	5.37	RawCarrot x8
+Level3	IngredientCrate	Crate_Tomato	-6.55	0	6.77	RawTomato x8
+Level3	Table	ServingTable	1.5	0.45	1.6	pass

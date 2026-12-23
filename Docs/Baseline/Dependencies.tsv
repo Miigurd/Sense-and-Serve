@@ -1,0 +1,201 @@
+Asset	Scene dependency sets	Exact Resources paths in scripts
+Assets/Animations/Controllers/BlindAnimController.controller	Lobby	-
+Assets/Animations/Controllers/DeafAnimController.controller	Lobby	-
+Assets/Animations/Controllers/MuteAnimController.controller	Lobby	-
+Assets/Characters/Blind.fbx	Lobby	-
+Assets/Characters/Customer1.blend	Level1,Level2,Level3	-
+Assets/Characters/Customer2.blend	Level1,Level2,Level3	-
+Assets/Characters/Deaf.fbx	Lobby	-
+Assets/Characters/Mute.fbx	Lobby	-
+Assets/CubexCube - Free City Pack I/Materials/Texture_1.mat	Level1,Level2,Level3,Lobby	-
+Assets/CubexCube - Free City Pack I/Materials/Texture_Billboard_01.mat	Level1,Level2,Level3,Lobby	-
+Assets/CubexCube - Free City Pack I/Models/Billboards/Env_Billboard_Small_2.fbx	Level1,Level2,Level3,Lobby	-
+Assets/CubexCube - Free City Pack I/Models/Building/Bld_5_Floor_2_Porch_House_1.fbx	Lobby	-
+Assets/CubexCube - Free City Pack I/Models/Cars/Car_Hatch.fbx	Level1,Level2,Level3,Lobby	-
+Assets/CubexCube - Free City Pack I/Models/Props_Road/Env_Road_Barrier.fbx	Level1,Level2,Level3,Lobby	-
+Assets/CubexCube - Free City Pack I/Models/Props_Road/Env_Road_Column.fbx	Level1,Level2,Level3,Lobby	-
+Assets/CubexCube - Free City Pack I/Models/Props_Road/Env_Road_Sign_7.fbx	Level1,Level2,Level3,Lobby	-
+Assets/CubexCube - Free City Pack I/Models/Props_Road/Env_Speed_Bump.fbx	Level1,Level2,Level3,Lobby	-
+Assets/CubexCube - Free City Pack I/Models/Props_Street/Env_Bench.fbx	Level1,Level2,Level3,Lobby	-
+Assets/CubexCube - Free City Pack I/Models/Props_Street/Env_Bush_1.fbx	Level1,Level2,Level3,Lobby	-
+Assets/CubexCube - Free City Pack I/Models/Props_Street/Env_Grass_2.fbx	Level1,Level2,Level3,Lobby	-
+Assets/CubexCube - Free City Pack I/Models/Props_Street/Env_Playground.fbx	Level1,Level2,Level3,Lobby	-
+Assets/CubexCube - Free City Pack I/Models/Props_Street/Env_Playground_4.fbx	Level1,Level2,Level3,Lobby	-
+Assets/CubexCube - Free City Pack I/Models/Props_Street/Env_Playground_6.fbx	Level1,Level2,Level3,Lobby	-
+Assets/CubexCube - Free City Pack I/Models/Props_Street/Env_Playground_Fence.fbx	Level1,Level2,Level3,Lobby	-
+Assets/CubexCube - Free City Pack I/Models/Props_Street/Env_Playground_Fence_Turn_90.fbx	Level1,Level2,Level3,Lobby	-
+Assets/CubexCube - Free City Pack I/Models/Props_Street/Env_Trash_Can_3.fbx	Level1,Level2,Level3,Lobby	-
+Assets/CubexCube - Free City Pack I/Models/Props_Street/Env_Type2_Tree_2.fbx	Level1,Level2,Level3,Lobby	-
+Assets/CubexCube - Free City Pack I/Models/Props_Street/Env_Type3_Tree_2.fbx	Level1,Level2,Level3,Lobby	-
+Assets/CubexCube - Free City Pack I/Models/Props_Street/Props_Rocks_1.fbx	Level1,Level2,Level3,Lobby	-
+Assets/CubexCube - Free City Pack I/Models/Roads/Road.fbx	Level1,Level2,Level3,Lobby	-
+Assets/CubexCube - Free City Pack I/Models/Roads/Road_Grass.fbx	Level1,Level2,Level3,Lobby	-
+Assets/CubexCube - Free City Pack I/Models/Roads/Road_Grass_Porch.fbx	Lobby	-
+Assets/CubexCube - Free City Pack I/Models/Roads/Road_Home.fbx	Level1,Level2,Level3,Lobby	-
+Assets/CubexCube - Free City Pack I/Models/Roads/Road_Path_Sand.fbx	Level1,Level2,Level3,Lobby	-
+Assets/CubexCube - Free City Pack I/Models/Roads/Road_Pedastrian_Half.fbx	Level1,Level2,Level3,Lobby	-
+Assets/CubexCube - Free City Pack I/Models/Roads/Road_Sand.fbx	Level1,Level2,Level3,Lobby	-
+Assets/CubexCube - Free City Pack I/Models/Roads/Road_Turn_90_1.fbx	Level1,Level2,Level3,Lobby	-
+Assets/CubexCube - Free City Pack I/Models/Roads/Road_With_Band_Half_Without_Border_2.fbx	Level1,Level2,Level3,Lobby	-
+Assets/CubexCube - Free City Pack I/Textures/Texture_1.png	Level1,Level2,Level3,Lobby	-
+Assets/CubexCube - Free City Pack I/Textures/Texture_Billboard_1.png	Level1,Level2,Level3,Lobby	-
+Assets/CuteMagic_Room/CuteMagic_Room_Kitchen/Model/CuttingBoard_01.fbx	Level1,Level2,Level3	-
+Assets/CuteMagic_Room/CuteMagic_Room_Kitchen/Model/FoodContainer_01.fbx	Level1,Level2,Level3	-
+Assets/CuteMagic_Room/CuteMagic_Room_Kitchen/Model/GasStove_01.fbx	Level1,Level2,Level3	-
+Assets/CuteMagic_Room/CuteMagic_Room_Kitchen/Model/MetalTable_01.fbx	Level1,Level2,Level3	-
+Assets/CuteMagic_Room/CuteMagic_Room_Kitchen/Model/Pot_01.fbx	Level1,Level2,Level3	-
+Assets/CuteMagic_Room/CuteMagic_Room_Kitchen/Model/Refrigerator_01.fbx	Level1,Level2,Level3	-
+Assets/CuteMagic_Room/CuteMagic_Room_Kitchen/Model/TrashCan_01a.fbx	Level1,Level2,Level3	-
+Assets/CuteMagic_Room/CuteMagic_Room_Kitchen/Model/WallShelf_01a.fbx	Level1,Level2,Level3	-
+Assets/CuteMagic_Room/CuteMagic_Room_Kitchen/Prefab/CuttingBoard_01.prefab	Level1,Level2,Level3	-
+Assets/CuteMagic_Room/CuteMagic_Room_Kitchen/Prefab/FoodContainer_01.prefab	Level1,Level2,Level3	-
+Assets/CuteMagic_Room/CuteMagic_Room_Kitchen/Prefab/GasStove_01.prefab	Level1,Level2,Level3	-
+Assets/CuteMagic_Room/CuteMagic_Room_Kitchen/Prefab/MetalTable_01.prefab	Level1,Level2,Level3	-
+Assets/CuteMagic_Room/CuteMagic_Room_Kitchen/Prefab/Pot_01.prefab	Level1,Level2,Level3	-
+Assets/CuteMagic_Room/CuteMagic_Room_Kitchen/Prefab/Refrigerator_01.prefab	Level1,Level2,Level3	-
+Assets/CuteMagic_Room/CuteMagic_Room_Kitchen/Prefab/TrashCan_01a.prefab	Level1,Level2,Level3	-
+Assets/CuteMagic_Room/CuteMagic_Room_Kitchen/Prefab/WallShelf_01a.prefab	Level1,Level2,Level3	-
+Assets/CuteMagic_Room/CuteMagic_Room_Kitchen/ShaderMaster/ShaderMaster_01_2.shader	Level1,Level2,Level3	-
+Assets/CuteMagic_Room/CuteMagic_Room_Kitchen/ShaderTexture/Materials/Shader_texture_01.mat	Level1,Level2,Level3	-
+Assets/CuteMagic_Room/CuteMagic_Room_Kitchen/ShaderTexture/Materials/texture_pastel.png	Level1,Level2,Level3	-
+Assets/Diner_Furniture/Chair_Diner/chairCushion.obj	Level1,Level2	-
+Assets/Diner_Furniture/Table_Diner/table.obj	Level1,Level2	-
+Assets/Fonts/SenseAndServe-Bistro-Bold.ttf	Level1,Level2,Level3,Lobby,MainMenu	-
+Assets/Fonts/SenseAndServe-Bistro-Medium.ttf	Level1,Level2,Level3	-
+Assets/Logo/Sense_and_Serve_Logo_Transparent.png	MainMenu	-
+Assets/Materials/Blue.mat	Level1,Level2,Level3	-
+Assets/Materials/Burnt.mat	Level1,Level2,Level3	-
+Assets/Materials/Generated/BanquetGoldTrim_Mat.mat	Level3	-
+Assets/Materials/Generated/BanquetPorcelain_Mat.mat	Level3	-
+Assets/Materials/Generated/BanquetTablecloth_Red_Mat.mat	Level3	-
+Assets/Materials/Generated/BistroPlanter_Mat.mat	Level2	-
+Assets/Materials/Generated/Bistro_Floor_Mat.mat	Level2	-
+Assets/Materials/Generated/Bistro_Parquet.png	Level2	-
+Assets/Materials/Generated/Bistro_Wall.png	Level2	-
+Assets/Materials/Generated/Bistro_Wall_Mat.mat	Level2	-
+Assets/Materials/Generated/ClassicalMarble_Mat.mat	Level3	-
+Assets/Materials/Generated/DarkWood_Mat.mat	Level1,Level2	-
+Assets/Materials/Generated/Diner_Checker.png	Level1	-
+Assets/Materials/Generated/Diner_Floor_Mat.mat	Level1	-
+Assets/Materials/Generated/Diner_Wall.png	Level1	-
+Assets/Materials/Generated/Diner_Wall_Mat.mat	Level1	-
+Assets/Materials/Generated/Foliage_Mat.mat	Level2,Level3	-
+Assets/Materials/Generated/GrandGold_Mat.mat	Level3	-
+Assets/Materials/Generated/Grand_Floor_Mat.mat	Level3	-
+Assets/Materials/Generated/Grand_Marble.png	Level3	-
+Assets/Materials/Generated/Grand_Wall.png	Level3	-
+Assets/Materials/Generated/Grand_Wall_Mat.mat	Level3	-
+Assets/Materials/Generated/ObstacleBarrel_Mat.mat	Level3	-
+Assets/Materials/Generated/ObstacleCanvas_Mat.mat	Level3	-
+Assets/Materials/Generated/ObstacleCardboard_Mat.mat	Level3	-
+Assets/Materials/Generated/ObstacleMetal_Mat.mat	Level3	-
+Assets/Materials/Generated/ObstacleWood_Mat.mat	Level3	-
+Assets/Materials/Generated/Stainless_Mat.mat	Level1,Level2,Level3	-
+Assets/Materials/Generated/Terracotta_Mat.mat	Level3	-
+Assets/Materials/Green.mat	Level1,Level2,Level3	-
+Assets/Materials/RawMeat.mat	Level1,Level2,Level3	-
+Assets/Materials/Red.mat	Level1,Level2,Level3	-
+Assets/Materials/Tapa.mat	Level1,Level2,Level3	-
+Assets/Materials/Tocino.mat	Level1,Level2,Level3	-
+Assets/Materials/Yellow.mat	Level1,Level2,Level3	-
+Assets/Prefabs/Characters/Customer.prefab	Level1,Level2,Level3	-
+Assets/Prefabs/Food/BurntAsh.prefab	Level1,Level2,Level3	-
+Assets/Prefabs/Food/Cooked/CookedAdobo.prefab	Level1,Level2,Level3	-
+Assets/Prefabs/Food/Cooked/CookedBeefTapa.prefab	Level1,Level2,Level3	-
+Assets/Prefabs/Food/Cooked/CookedLumpia.prefab	Level1,Level2,Level3	-
+Assets/Prefabs/Food/Cooked/CookedPancit.prefab	Level1,Level2,Level3	-
+Assets/Prefabs/Food/Cooked/CookedSinigang.prefab	Level1,Level2,Level3	-
+Assets/Prefabs/Food/Cooked/CookedTocino.prefab	Level1,Level2,Level3	-
+Assets/Prefabs/Food/EmptyPlate.prefab	Level1,Level2,Level3	-
+Assets/Prefabs/Food/Plated/PlatedAdobo.prefab	Level1,Level2,Level3	-
+Assets/Prefabs/Food/Plated/PlatedBeefTapa.prefab	Level1,Level2,Level3	-
+Assets/Prefabs/Food/Plated/PlatedLumpia.prefab	Level1,Level2,Level3	-
+Assets/Prefabs/Food/Plated/PlatedPancit.prefab	Level1,Level2,Level3	-
+Assets/Prefabs/Food/Plated/PlatedSinigang.prefab	Level1,Level2,Level3	-
+Assets/Prefabs/Food/Plated/PlatedTocino.prefab	Level1,Level2,Level3	-
+Assets/Prefabs/Food/Raw/BeefStrips.prefab	Level1,Level2,Level3	-
+Assets/Prefabs/Food/Raw/ChoppedGarlic.prefab	Level1,Level2,Level3	-
+Assets/Prefabs/Food/Raw/ChoppedTomato.prefab	Level1,Level2,Level3	-
+Assets/Prefabs/Food/Raw/CutCarrot.prefab	Level1,Level2,Level3	-
+Assets/Prefabs/Food/Raw/GroundMeat.prefab	Level1,Level2,Level3	-
+Assets/Prefabs/Food/Raw/PancitNoodles.prefab	Level1,Level2,Level3	-
+Assets/Prefabs/Food/Raw/PorkChunks.prefab	Level1,Level2,Level3	-
+Assets/Prefabs/Food/Raw/PorkSlices.prefab	Level1,Level2,Level3	-
+Assets/Prefabs/Food/Raw/RawCarrot.prefab	Level1,Level2,Level3	-
+Assets/Prefabs/Food/Raw/RawChicken.prefab	Level1,Level2,Level3	-
+Assets/Prefabs/Food/Raw/RawGarlic.prefab	Level1,Level2,Level3	-
+Assets/Prefabs/Food/Raw/RawTomato.prefab	Level1,Level2,Level3	-
+Assets/Prefabs/Kitchen/CookingPotStation.prefab	Level1,Level2,Level3	-
+Assets/Prefabs/Kitchen/CuttingBoardStation.prefab	Level1,Level2,Level3	-
+Assets/Prefabs/Kitchen/RestockBox.prefab	Level1,Level2,Level3	-
+Assets/Prefabs/Kitchen/RestockStation.prefab	Level1,Level2,Level3	-
+Assets/Prefabs/UI/PauseMenuCanvas.prefab	Lobby	-
+Assets/Prefabs/VFX/GlowingPing.prefab	Level1,Level2,Level3	-
+Assets/Resources/CustomUI/Badge_Ingredient_Wood.png	Level1,Level2,Level3	CrateInventoryUI.cs
+Assets/Resources/CustomUI/Banner_Title_Header.png	-	DisconnectHandler.cs
+Assets/Resources/CustomUI/Bistro_Bar_Fill.png	-	CookingProgressBar.cs
+Assets/Resources/CustomUI/Bistro_Bar_Frame.png	-	CookingProgressBar.cs
+Assets/Resources/CustomUI/Bistro_Bar_Track.png	-	CookingProgressBar.cs
+Assets/Resources/CustomUI/Bistro_Ping_BellMedallion.png	-	-
+Assets/Resources/CustomUI/Bistro_Ping_SonarRings.png	-	VisualPing.cs
+Assets/Resources/CustomUI/Bistro_Pot_IngredientBadge.png	-	CookingProgressBar.cs
+Assets/Resources/CustomUI/Bubble_Customer_Speech.png	-	EmoteSystem.cs
+Assets/Resources/CustomUI/Button_Big_Hover.png	-	-
+Assets/Resources/CustomUI/Button_Big_Normal.png	-	-
+Assets/Resources/CustomUI/Button_Big_Pressed.png	-	-
+Assets/Resources/CustomUI/Button_Close_Hover.png	-	-
+Assets/Resources/CustomUI/Button_Close_Normal.png	-	-
+Assets/Resources/CustomUI/Button_Close_Pressed.png	-	-
+Assets/Resources/CustomUI/Button_Medium_Hover.png	-	DisconnectHandler.cs
+Assets/Resources/CustomUI/Button_Medium_Normal.png	Level1,Level2,Level3	DisconnectHandler.cs,ManagerMonitorUI.cs
+Assets/Resources/CustomUI/Button_Medium_Pressed.png	Level1,Level2,Level3	DisconnectHandler.cs,ManagerMonitorUI.cs
+Assets/Resources/CustomUI/Divider_Culinary_Wood.png	-	DisconnectHandler.cs
+Assets/Resources/CustomUI/Panel_Board_Large.png	-	-
+Assets/Resources/CustomUI/Panel_Board_Medium.png	-	DisconnectHandler.cs
+Assets/Resources/CustomUI/Panel_Board_Small.png	Level1,Level2,Level3	DisconnectHandler.cs,ManagerMonitorUI.cs
+Assets/Resources/CustomUI/Panel_HUD_Pill.png	Level1,Level2,Level3	ChefSignalGuideUI.cs,ManagerMonitorUI.cs
+Assets/Resources/CustomUI/Station_Supply_Plaque.png	-	-
+Assets/Resources/CustomUI/Wheel_Center_Medallion.png	-	-
+Assets/Resources/CustomUI/Wheel_Platter_Backing.png	-	-
+Assets/Resources/CustomUI/Wheel_Wedge_Wood.png	-	-
+Assets/Sprites/Background/MainMenu_KitchenPattern.png	MainMenu	-
+Assets/Sprites/Background/MainMenu_SoftGlow.png	MainMenu	-
+Assets/Sprites/Background/MainMenu_Vignette.png	MainMenu	-
+Assets/Sprites/Beef_Tapa/Beef_Strips.png	MainMenu	-
+Assets/Sprites/Beef_Tapa/Cooked_Tapa.png	Level1,Level2,Level3,MainMenu	-
+Assets/Sprites/Chicken_Adobo/Cooked_Chicken_Adobo.png	MainMenu	-
+Assets/Sprites/Chicken_Adobo/Garlic_Bulb.png	MainMenu	-
+Assets/Sprites/CustomUI/Banner_Title_Header.png	Level1,Level2,Level3,Lobby,MainMenu	-
+Assets/Sprites/CustomUI/Bubble_Customer_Speech.png	Level1,Level2,Level3	-
+Assets/Sprites/CustomUI/Button_Big_Hover.png	MainMenu	-
+Assets/Sprites/CustomUI/Button_Big_Normal.png	Level1,Level2,Level3,Lobby,MainMenu	-
+Assets/Sprites/CustomUI/Button_Big_Pressed.png	Level1,Level2,Level3,Lobby,MainMenu	-
+Assets/Sprites/CustomUI/Button_Close_Hover.png	MainMenu	-
+Assets/Sprites/CustomUI/Button_Close_Normal.png	MainMenu	-
+Assets/Sprites/CustomUI/Button_Close_Pressed.png	MainMenu	-
+Assets/Sprites/CustomUI/Button_Medium_Hover.png	Lobby,MainMenu	-
+Assets/Sprites/CustomUI/Button_Medium_Normal.png	Level1,Level2,Level3,Lobby,MainMenu	-
+Assets/Sprites/CustomUI/Button_Medium_Pressed.png	Level1,Level2,Level3,Lobby,MainMenu	-
+Assets/Sprites/CustomUI/Divider_Culinary_Wood.png	Level1,Level2,Level3,Lobby	-
+Assets/Sprites/CustomUI/Panel_Board_Large.png	Level1,Level2,Level3,Lobby,MainMenu	-
+Assets/Sprites/CustomUI/Panel_Board_Small.png	Level1,Level2,Level3	-
+Assets/Sprites/CustomUI/Panel_HUD_Pill.png	Lobby	-
+Assets/Sprites/CustomUI/Station_Supply_Plaque.png	Level1,Level2,Level3	-
+Assets/Sprites/CustomUI/Wheel_Center_Medallion.png	Level1,Level2,Level3	-
+Assets/Sprites/CustomUI/Wheel_Platter_Backing.png	Level1,Level2,Level3	-
+Assets/Sprites/CustomUI/Wheel_Wedge_Wood.png	Level1,Level2,Level3	-
+Assets/Sprites/Lumpia/Lumpia_Cooked.png	Level1,Level2,Level3,MainMenu	-
+Assets/Sprites/Pancit/Carrots.png	MainMenu	-
+Assets/Sprites/Pancit/Carrots_cut.png	MainMenu	-
+Assets/Sprites/Pancit/Cooked_Pancit.png	MainMenu	-
+Assets/Sprites/Pork_Sinigang/Cooked_Sinigang.png	MainMenu	-
+Assets/Sprites/Pork_Sinigang/Spinach.png	MainMenu	-
+Assets/Sprites/Pork_Sinigang/Tomato.png	MainMenu	-
+Assets/Sprites/Rice/Cooked_Rice.png	MainMenu	-
+Assets/Sprites/Tocino/Cooked_Tocino.png	Level1,Level2,Level3,MainMenu	-
+Assets/Sprites/Tocino/Pork_Slices.png	MainMenu	-
+Assets/TextMesh Pro/Examples & Extras/Materials/Small Crate_diffuse.mat	Level1,Level2,Level3	-
+Assets/TextMesh Pro/Examples & Extras/Textures/Small Crate_diffuse.jpg	Level1,Level2,Level3	-
+Assets/TextMesh Pro/Examples & Extras/Textures/Small Crate_normal.jpg	Level1,Level2,Level3	-
+Assets/TextMesh Pro/Fonts/LiberationSans.ttf	Level1,Level2,Level3,Lobby,MainMenu	-
+Assets/TextMesh Pro/Shaders/TMP_SDF-Mobile.shader	Level1,Level2,Level3,Lobby,MainMenu	-
