@@ -1,0 +1,24 @@
+Run	Shift	Attempt (s)	Outcome or admitted guest	Waiting at window	Order taken	Seated waiting	Eating	Leaving	Order to eating (s)	Cumulative score at service
+Visible	1	14.98	1 Standard Lumpia	19.8	19.92	29.63	-	94.56	-	-
+Visible	1	29.98	2 Standard Beef Tapa	34.8	34.92	43.7	-	108.67	-	-
+Visible	1	45	3 Standard Tocino	49.86	50	58.83	-	123.84	-	-
+Visible	1	59.98	blocked tables	-	-	-	-	-	-	-
+Visible	1	74.98	blocked tables	-	-	-	-	-	-	-
+Visible	1	89.98	blocked tables	-	-	-	-	-	-	-
+Visible	1	105	4 Standard Lumpia	112.52	113.05	126.63	-	-	-	-
+Visible	1	119.97	5 Standard Tocino	125.5	125.63	135.2	-	-	-	-
+Visible	1	134.98	6 VIP Beef Tapa	139.78	139.91	148.72	-	-	-	-
+Visible	1	149.98	blocked tables	-	-	-	-	-	-	-
+Visible	1	165	blocked tables	-	-	-	-	-	-	-
+Headless	1	14.97	1 Standard Lumpia	19.73	19.86	29.56	31.3	46.28	11.44	15
+Headless	1	30	2 Standard Beef Tapa	34.73	34.84	43.55	46.17	61.19	11.33	55
+Headless	1	45	3 Standard Tocino	49.81	49.92	59.59	61.06	76.14	11.14	80
+Headless	1	59.98	4 Standard Lumpia	65.5	65.63	74.3	76.53	91.53	10.90	95
+Headless	1	75	5 Standard Tocino	80	80.11	89.8	91.3	106.3	11.19	120
+Headless	1	89.98	6 VIP Beef Tapa	95.16	95.27	104.06	106.41	121.45	11.14	240
+Headless	1	105	7 Standard Lumpia	109.84	109.97	119.61	121.22	136.27	11.25	255
+Headless	1	119.98	8 Standard Beef Tapa	125.19	125.31	134.06	136.39	151.47	11.08	295
+Headless	1	134.98	9 Standard Tocino	139.86	140	149.73	151.2	166.22	11.20	320
+Headless	1	150	10 Standard Lumpia	155.28	155.41	164.11	166.08	-	10.67	335
+Headless	1	164.98	11 Standard Tocino	169.95	170.08	179.63	-	-	-	-
+Reset	2	15	1 Standard Lumpia	19.78	19.91	29.52	31.25	46.23	11.34	350
