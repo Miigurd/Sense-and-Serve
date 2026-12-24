@@ -47,6 +47,16 @@ public class ManagerMonitorUI : MonoBehaviour
     public float slideSpeed = 16f;
 
     public bool isOpen = false;
+    public static bool BlocksWorld => Instance && Instance.isOpen;
+    public bool FloorView { get; private set; }
+
+    public void ShowFloor(bool show)
+    {
+        if (!show && currentModalTable) CloseOrderDesignationModal();
+        FloorView = show;
+        if (monitorPanel) monitorPanel.gameObject.SetActive(show);
+        if (pullUpHandle) pullUpHandle.gameObject.SetActive(!isOpen);
+    }
     private float currentY = -850f;
     private int currentTab = 0; // 0 = Waiter, 1 = Chef
     private float toastTimer = 0f;
@@ -59,6 +69,13 @@ public class ManagerMonitorUI : MonoBehaviour
     public Button modalClearButton;
 
     private Table currentModalTable;
+    private Customer modalGuest;
+    private int modalRevision;
+
+    private bool ModalCurrent() => currentModalTable && (!Application.isPlaying ||
+        (modalGuest && modalGuest.Object && modalGuest.Object.IsValid &&
+         currentModalTable.currentOccupant == modalGuest && modalGuest.Open &&
+         modalGuest.Revision == modalRevision));
     private int currentModalTableNum;
 
     // Cache of table cards in the Waiter view
@@ -216,34 +233,14 @@ public class ManagerMonitorUI : MonoBehaviour
 
     private void Update()
     {
-        bool allowed = GameManager.ActionsAllowed && IsVisibleToLocalPlayer();
-        if (!allowed)
-        {
-            if (isOpen) CloseMonitor();
-            if (currentModalTable) CloseOrderDesignationModal();
-        }
-        if (pullUpHandle != null && pullUpHandle.gameObject.activeSelf != allowed)
-        {
-            pullUpHandle.gameObject.SetActive(allowed);
-        }
-        if (monitorPanel != null && monitorPanel.gameObject.activeSelf != allowed)
-        {
-            monitorPanel.gameObject.SetActive(allowed);
-        }
-        if (!allowed) return;
+        bool allowed = GameManager.ActionsAllowed && !PauseMenuUI.IsPaused && IsVisibleToLocalPlayer();
+        if (isOpen && !allowed) CloseMonitor();
+        if (allowed && Keyboard.current != null && Keyboard.current.tabKey.wasPressedThisFrame)
+            ToggleMonitor();
 
-        // Toggle key (TAB or M)
-        if (Keyboard.current != null)
-        {
-            if (Keyboard.current.tabKey.wasPressedThisFrame || Keyboard.current.mKey.wasPressedThisFrame)
-            {
-                ToggleMonitor();
-            }
-            if (isOpen && Keyboard.current.escapeKey.wasPressedThisFrame)
-            {
-                CloseMonitor();
-            }
-        }
+        if (pullUpHandle) pullUpHandle.gameObject.SetActive(allowed && !isOpen);
+        if (monitorPanel) monitorPanel.gameObject.SetActive(allowed && isOpen && FloorView);
+        if (!allowed) return;
 
         // Animate slide
         float targetY = isOpen ? shownY : hiddenY;
@@ -299,6 +296,7 @@ public class ManagerMonitorUI : MonoBehaviour
     public void ToggleMonitor()
     {
         isOpen = !isOpen;
+        ShowFloor(false);
         UpdateHandleText();
         if (isOpen)
         {
@@ -318,6 +316,7 @@ public class ManagerMonitorUI : MonoBehaviour
     public void CloseMonitor()
     {
         isOpen = false;
+        ShowFloor(false);
         UpdateHandleText();
     }
 
@@ -410,11 +409,6 @@ public class ManagerMonitorUI : MonoBehaviour
     {
         var orderWindow = Object.FindAnyObjectByType<OrderWindow>();
         Vector3 targetPos = orderWindow != null ? orderWindow.transform.position + Vector3.up * 1.0f : Vector3.zero;
-
-        if (orderWindow != null)
-        {
-            orderWindow.ManualRing();
-        }
 
         if (PingSystem.LocalInstance != null)
         {
@@ -707,6 +701,17 @@ public class ManagerMonitorUI : MonoBehaviour
 
     public void OpenOrderDesignationModal(Table table, int tableNum)
     {
+        // The editor can preview the menu before a runner or guests exist.
+        if (Application.isPlaying)
+        {
+            modalGuest = table.currentOccupant;
+            if (!modalGuest || !modalGuest.Object || !modalGuest.Object.IsValid || !modalGuest.Open)
+            {
+                ShowToast("Select an active ticket first");
+                return;
+            }
+            modalRevision = modalGuest.Revision;
+        }
         currentModalTable = table;
         currentModalTableNum = tableNum;
 
@@ -793,7 +798,7 @@ public class ManagerMonitorUI : MonoBehaviour
 
     public void OnSelectModalDish(string dishName)
     {
-        if (currentModalTable != null)
+        if (ModalCurrent())
         {
             currentModalTable.DesignateOrder(dishName);
             ShowToast($"<color=#10B981>● TABLE {currentModalTableNum}: DESIGNATED {dishName.ToUpper()}</color>");
@@ -803,7 +808,7 @@ public class ManagerMonitorUI : MonoBehaviour
 
     public void OnClearModalOrder()
     {
-        if (currentModalTable != null)
+        if (ModalCurrent())
         {
             currentModalTable.DesignateOrder("");
             ShowToast($"<color=#F59E0B>● TABLE {currentModalTableNum}: ORDER CLEARED</color>");

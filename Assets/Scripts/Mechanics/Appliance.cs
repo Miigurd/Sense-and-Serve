@@ -46,28 +46,19 @@ public class Appliance : NetworkBehaviour, IInteractable
         OnItemRemoved();
     }
 
+    [Networked] public int Revision { get; private set; }
+
     public virtual void Interact(PlayerInteract player)
     {
-        if (!GameManager.ActionsAllowed) return;
-        // MIGRATION NOTE: IsServer -> HasStateAuthority
-        if (HasStateAuthority)
-        {
-            ProcessInteraction(player);
-        }
-        else
-        {
-            // MIGRATION NOTE: Fusion RPCs can pass NetworkBehaviour references directly! 
-            // We no longer need to pass IDs and look them up manually.
-            RPC_Interact(player, GameManager.CurrentShift);
-        }
+        if (player) player.Send(this);
     }
 
-    // MIGRATION NOTE: Unified RPC attribute targets the StateAuthority (Server)
-    [Rpc(RpcSources.All, RpcTargets.StateAuthority)]
-    private void RPC_Interact(PlayerInteract player, int shift)
+    internal void ApplyInteraction(PlayerInteract player)
     {
-        if (!GameManager.Accepts(shift)) return;
+        Revision++;
         ProcessInteraction(player);
+        // A delivered plate may have been consumed or picked back up after rejection.
+        if (this is Table) PlateRoutes.Refresh(Runner);
     }
 
     protected virtual void ProcessInteraction(PlayerInteract player)
@@ -309,7 +300,7 @@ public class Appliance : NetworkBehaviour, IInteractable
         newItem.ParentId = player.Object.Id;
     }
 
-    private void SpawnCombinedItem(GameObject prefabToSpawn)
+    internal void SpawnCombinedItem(GameObject prefabToSpawn)
     {
         NetworkObject netObj = Runner.Spawn(prefabToSpawn, transform.position, Quaternion.identity);
 

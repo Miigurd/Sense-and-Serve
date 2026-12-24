@@ -20,6 +20,9 @@ public class CustomerManager : NetworkBehaviour
 
     public override void FixedUpdateNetwork()
     {
+#if DEVELOPMENT_BUILD && !UNITY_EDITOR
+        if (CrewProbe.TicketTrialEnabled) return;
+#endif
         if (!HasStateAuthority || !GameManager.ActionsAllowed) return;
         int shift = GameManager.CurrentShift;
         if (scheduledShift != shift || !nextArrival.IsRunning)
@@ -30,8 +33,62 @@ public class CustomerManager : NetworkBehaviour
         }
         if (!nextArrival.Expired(Runner)) return;
         nextArrival = TickTimer.CreateFromSeconds(Runner, spawnInterval);
-        if (orderWindow && !orderWindow.currentCustomer && HasAvailableTable()) SpawnCustomer();
+        bool available = orderWindow && !orderWindow.currentCustomer && HasAvailableTable() && Customer.CanOpen(Runner);
+#if DEVELOPMENT_BUILD && !UNITY_EDITOR
+        ServiceBaseline.Arrival(available ? "open" : orderWindow && orderWindow.currentCustomer ? "window" : "tables");
+#endif
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        if (available && practice && shift == 1 && GameManager.Instance.currentLevel == 1)
+        {
+            practice = false;
+            if (StageHandoff()) return;
+        }
+#endif
+        if (available) SpawnCustomer();
     }
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+    private bool practice = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-crewHandoff") >= 0;
+
+    // Start from a known dilemma. Leave every subsequent decision to the crew.
+    public bool StageHandoff()
+    {
+        var game = GameManager.Instance;
+        if (!game || !Object || !Object.IsValid || !HasStateAuthority || !game.IsServing ||
+            game.currentLevel != 1 || game.ShiftNumber != 1 || !orderWindow || orderWindow.currentCustomer ||
+            FindFirstObjectByType<Customer>()) return false;
+        var seat = Table.allTables.Find(t => t && t.Runner == Runner && t.name == "DiningTable_2");
+        var pass = Table.allTables.Find(t => t && t.Runner == Runner && !t.seatPosition);
+        var hob = System.Array.Find(FindObjectsByType<Hob>(FindObjectsSortMode.None),
+            h => h.Runner == Runner && h.name == "CookingHob_2");
+        var lumpia = RecipeDatabase.Instance.GetRecipeByName("Lumpia");
+        var tapa = RecipeDatabase.Instance.GetRecipeByName("Beef Tapa");
+        if (!seat || !seat.IsAvailable() || !pass || pass.currentItem || !hob || hob.currentItem ||
+            !lumpia || !lumpia.platedPrefab || !tapa || !tapa.rawPrefab) return false;
+
+        var first = Runner.Spawn(customerPrefab, seat.seatPosition.position, Quaternion.identity).GetComponent<Customer>();
+        first.Initialize(null, spawnPoint);
+        first.SetCustomerType(Customer.CustomerType.Standard);
+        first.myOrder = lumpia.recipeName;
+        first.assignedTable = seat;
+        seat.currentOccupant = first;
+        first.CurrentState = Customer.CustomerState.WaitingForFood;
+        first.IssueRequest();
+        first.Post(lumpia.recipeName);
+        pass.SpawnCombinedItem(lumpia.platedPrefab);
+        PlateRoutes.Refresh(Runner);
+
+        var second = Runner.Spawn(customerPrefab, orderWindow.customerStandPoint.position, Quaternion.identity)
+            .GetComponent<Customer>();
+        second.Initialize(orderWindow, spawnPoint);
+        second.SetCustomerType(Customer.CustomerType.Standard);
+        second.myOrder = tapa.recipeName;
+        second.CurrentState = Customer.CustomerState.WaitingToOrder;
+        orderWindow.TryAssignCustomer(second);
+        hob.SpawnCombinedItem(tapa.rawPrefab);
+        return true;
+    }
+#endif
 
     private bool HasAvailableTable()
     {
@@ -57,6 +114,9 @@ public class CustomerManager : NetworkBehaviour
         {
             chosenType = Customer.CustomerType.VIP;
         }
+#if DEVELOPMENT_BUILD && !UNITY_EDITOR
+        if (ServiceBaseline.FixedDeck) chosenType = ServiceBaseline.GuestType;
+#endif
 
         // MIGRATION NOTE: Spawning via Fusion with onBeforeSpawned to configure properties before Spawned()
         NetworkObject netObj = Runner.Spawn(customerPrefab, spawnPoint.position, Quaternion.identity, null, (runner, obj) =>
@@ -73,6 +133,9 @@ public class CustomerManager : NetworkBehaviour
         if (customer != null)
         {
             customer.SetCustomerType(chosenType);
+#if DEVELOPMENT_BUILD && !UNITY_EDITOR
+            if (ServiceBaseline.FixedDeck) customer.myOrder = ServiceBaseline.Dish;
+#endif
 
             if (orderWindow != null)
             {

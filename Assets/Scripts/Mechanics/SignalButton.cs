@@ -8,28 +8,12 @@ public class SignalButton : NetworkBehaviour
 
     public void PressButton()
     {
-        if (!GameManager.ActionsAllowed) return;
-        // We allow anyone to press the button (though only Mute will physically see it)
-        if (HasStateAuthority)
-        {
-            RPC_SendSignalClient(signalColor);
-        }
-        else
-        {
-            RPC_SendSignalServer(signalColor);
-        }
+        var local = NetworkPlayerController.Local;
+        if (local) local.GetComponent<PlayerInteract>().Send(this, PlayerInteract.Command.Signal);
     }
 
-    // MIGRATION NOTE: Unified RPC attribute targets StateAuthority
-    [Rpc(RpcSources.All, RpcTargets.StateAuthority)]
-    private void RPC_SendSignalServer(Color color)
-    {
-        if (!GameManager.ActionsAllowed) return;
-        // Server receives the button press and tells all clients to flash the kitchen lights
-        RPC_SendSignalClient(color);
-    }
+    internal void ApplySignal() => RPC_SendSignalClient(signalColor);
 
-    // MIGRATION NOTE: Unified RPC attribute targets all clients
     [Rpc(RpcSources.StateAuthority, RpcTargets.All)]
     private void RPC_SendSignalClient(Color color)
     {

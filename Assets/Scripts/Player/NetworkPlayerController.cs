@@ -1,4 +1,5 @@
 using Fusion;
+using Fusion.Addons.Physics;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -7,7 +8,7 @@ using System;
 using System.Collections.Generic;
 using Fusion.Sockets;
 
-public class NetworkPlayerController : NetworkBehaviour, INetworkRunnerCallbacks
+public class NetworkPlayerController : NetworkBehaviour, INetworkRunnerCallbacks, IPlayerLeft
 {
     [Header("Movement")]
     public float moveSpeed = 5f;
@@ -36,8 +37,19 @@ public class NetworkPlayerController : NetworkBehaviour, INetworkRunnerCallbacks
         DontDestroyOnLoad(gameObject); // Persist across scenes for all clients
     }
 
+    private PlayerRef owner;
+
+    // The lobby scene is unloaded during a shift. Keep cleanup with the avatar
+    // and remember its owner even if Fusion has already cleared input authority.
+    public void PlayerLeft(PlayerRef player)
+    {
+        if (player == owner && Object && Object.IsValid && HasStateAuthority)
+            Runner.Despawn(Object);
+    }
+
     public override void Spawned()
     {
+        owner = Object.InputAuthority;
         if (HasInputAuthority)
         {
             Local = this;
@@ -74,10 +86,6 @@ public class NetworkPlayerController : NetworkBehaviour, INetworkRunnerCallbacks
     {
         if (Object != null && Object.IsValid)
         {
-            if (HasStateAuthority)
-            {
-                TeleportToSpawnPoint();
-            }
             UpdateRoleMechanics();
         }
     }
@@ -251,43 +259,31 @@ public class NetworkPlayerController : NetworkBehaviour, INetworkRunnerCallbacks
         }
     }
 
-    public void TeleportToSpawnPoint()
+    // Markers are at floor height. The player capsule is two units tall and centered.
+    internal static Vector3 SpawnPosition(Transform point) => point.position + Vector3.up;
+
+    internal void TeleportToSpawnPoint(Transform point)
     {
         if (!HasStateAuthority) return;
-
-        Transform spawnPoint = null;
-        if (Role == PlayerRole.Blind) 
+        if (!point)
         {
-            GameObject obj = GameObject.Find("BlindSpawn");
-            if (obj != null) spawnPoint = obj.transform;
-        }
-        else if (Role == PlayerRole.Mute)
-        {
-            GameObject obj = GameObject.Find("MuteSpawn");
-            if (obj != null) spawnPoint = obj.transform;
-        }
-        else if (Role == PlayerRole.Deaf)
-        {
-            GameObject obj = GameObject.Find("DeafSpawn");
-            if (obj != null) spawnPoint = obj.transform;
+            Debug.LogError($"Missing spawn point for {Role}");
+            return;
         }
 
-        if (spawnPoint != null)
-            {
-                CharacterController cc = GetComponent<CharacterController>();
-                if (cc != null) cc.enabled = false;
-                
-                transform.position = spawnPoint.position + Vector3.up * 0.5f;
-                transform.rotation = spawnPoint.rotation;
-                
-            if (cc != null) cc.enabled = true;
+        moveInput = Vector3.zero;
+        if (!rb.isKinematic)
+        {
+            rb.linearVelocity = Vector3.zero;
+            rb.angularVelocity = Vector3.zero;
         }
-
+        lastPosition = SpawnPosition(point);
+        GetComponent<NetworkRigidbody>().Teleport(lastPosition, point.rotation);
         UpdateRoleMechanics();
     }
 
     // --- INetworkRunnerCallbacks ---
-    public void OnInput(NetworkRunner runner, NetworkInput input) { var data = new PlayerInputData(); if (PauseMenuUI.IsPaused) { input.Set(data); return; }
+    public void OnInput(NetworkRunner runner, NetworkInput input) { var data = new PlayerInputData(); if (PauseMenuUI.IsPaused || ManagerMonitorUI.BlocksWorld) { input.Set(data); return; }
 
         float rawX = 0f;
         float rawZ = 0f;
@@ -297,7 +293,7 @@ public class NetworkPlayerController : NetworkBehaviour, INetworkRunnerCallbacks
             if (UnityEngine.InputSystem.Keyboard.current.wKey.isPressed) rawZ += 1f;
             if (UnityEngine.InputSystem.Keyboard.current.sKey.isPressed) rawZ -= 1f;
             if (UnityEngine.InputSystem.Keyboard.current.aKey.isPressed) rawX -= 1f;
-            if (UnityEngine.InputSystem.Keyboard.current.dKey.isPressed || UnityEngine.InputSystem.Keyboard.current.vKey.isPressed) rawX += 1f;
+            if (UnityEngine.InputSystem.Keyboard.current.dKey.isPressed) rawX += 1f;
         }
 
         Camera cam = Camera.main;
@@ -315,6 +311,9 @@ public class NetworkPlayerController : NetworkBehaviour, INetworkRunnerCallbacks
         camRight.Normalize();
 
         Vector3 moveDir = camForward * rawZ + camRight * rawX;
+#if DEVELOPMENT_BUILD && !UNITY_EDITOR
+        if (ServiceBaseline.Automated) moveDir = ServiceBaseline.Motion;
+#endif
         if (moveDir.sqrMagnitude > 0.001f)
         {
             moveDir.Normalize();

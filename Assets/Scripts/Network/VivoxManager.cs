@@ -21,12 +21,11 @@ public class VivoxManager : MonoBehaviour, IVoiceService
         }
     }
     
-    [Header("Voice Settings")]
-    public string channelName = "KitchenChannel";
     private VoiceSession session;
     public bool IsInitialized => session?.Initialized == true;
     public bool IsJoined => session?.Joined == true;
     public bool IsMuted => session?.MicMuted == true;
+    public bool SpeakersMuted => session?.SpeakersMuted == true;
     public bool IsMicActive => IsJoined && !IsMuted;
     private void OnEnable()
     {
@@ -61,9 +60,21 @@ public class VivoxManager : MonoBehaviour, IVoiceService
         }
     }
 
-    private void Start() => _ = session.InitializeAsync();
+    private void Start()
+    {
+#if DEVELOPMENT_BUILD && !UNITY_EDITOR
+        if (ServiceBaseline.Automated) return;
+#endif
+        if (!Application.isBatchMode) _ = session.InitializeAsync();
+    }
 
-    public void JoinPositionalChannel() => _ = session.JoinAsync(channelName);
+    public void JoinPositionalChannel(string channelName)
+    {
+#if DEVELOPMENT_BUILD && !UNITY_EDITOR
+        if (ServiceBaseline.Automated) return;
+#endif
+        _ = session.JoinAsync(channelName);
+    }
     public void LeavePositionalChannel() => _ = session.LeaveAsync();
     public void MuteMicrophone(bool mute) => session.SetAudio(mute, session.SpeakersMuted);
     public void MuteSpeakers(bool mute) => session.SetAudio(session.MicMuted, mute);

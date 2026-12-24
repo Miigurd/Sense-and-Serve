@@ -127,6 +127,123 @@ public class Customer : NetworkBehaviour, IInteractable
         }
     }
 
+    // The guest owns one call for its lifetime. Only the host holds the answer.
+    [Networked] public int Ticket { get; private set; }
+    [Networked] public int Revision { get; private set; }
+    [Networked] public int RequestVersion { get; private set; }
+    [Networked] public NetworkString<_32> Posted { get; private set; }
+    [Networked] public NetworkString<_32> Relayed { get; private set; }
+    [Networked] public KitchenReply Reply { get; private set; }
+    [Networked] public NetworkBool RepeatRequested { get; private set; }
+    public bool Priority => Ticket > 0 && GameManager.Instance.DispatchPriority == Ticket;
+    [Networked] public NetworkId RoutedPlate { get; internal set; }
+    public enum KitchenReply { None, Next, Out }
+    public bool Open => Ticket > 0 && (CurrentState == CustomerState.Ordering ||
+        CurrentState == CustomerState.WalkingToTable || CurrentState == CustomerState.WaitingForFood);
+
+    private int receivedVersion;
+    private string receivedDish;
+    public string WaiterRequest => receivedVersion == RequestVersion ? receivedDish : null;
+
+    internal static bool CanOpen(NetworkRunner runner)
+    {
+        int count = 0;
+        foreach (var c in FindObjectsByType<Customer>(FindObjectsSortMode.None))
+            if (c.Object && c.Object.IsValid && c.Runner == runner && c.Open && ++count >= 2) return false;
+        return true;
+    }
+
+    internal void IssueRequest()
+    {
+        if (!HasStateAuthority) return;
+        if (Ticket == 0) Ticket = GameManager.Instance.NextTicket();
+        RequestVersion++;
+        Relayed = "";
+        RepeatRequested = false;
+        GameManager.Instance.RetirePriority(Ticket);
+        Post("");
+        SendPrivateRequest();
+    }
+
+    internal void SendPrivateRequest()
+    {
+        if (!HasStateAuthority || !Open) return;
+        foreach (var owner in Runner.ActivePlayers)
+            if (Runner.TryGetPlayerObject(owner, out var avatar) && avatar &&
+                avatar.GetComponent<NetworkPlayerController>().Role == PlayerRole.Blind)
+                RPC_RequestDetails(owner, RequestVersion, myOrder);
+    }
+
+    [Rpc(RpcSources.StateAuthority, RpcTargets.All)]
+    private void RPC_RequestDetails([RpcTarget] PlayerRef waiter, int version, string dish)
+    {
+        if (version <= receivedVersion) return;
+        receivedVersion = version;
+        receivedDish = dish;
+        if (version == 1 && CurrentState == CustomerState.Ordering) ShowOrderBubbleDirect(dish);
+    }
+
+    internal void Post(string dish)
+    {
+        Revision++;
+        Posted = dish;
+        RoutedPlate = default;
+        Reply = KitchenReply.None;
+        if (assignedTable && assignedTable.currentOccupant == this)
+            assignedTable.ShowPosted(dish);
+        PlateRoutes.Refresh(Runner);
+    }
+
+    internal void Dispatch(PlayerRole role, PlayerInteract.Command command, string dish)
+    {
+        if (!HasStateAuthority || !Open) return;
+        switch (command)
+        {
+            case PlayerInteract.Command.Call when role == PlayerRole.Blind:
+                if (dish != myOrder) return;
+                Relayed = dish;
+                RepeatRequested = false;
+                break;
+            case PlayerInteract.Command.Designate when role == PlayerRole.Mute:
+                if (dish.Length == 0 || RecipeDatabase.Instance.GetRecipesForLevel(GameManager.Instance.currentLevel)
+                    .Exists(r => r.recipeName == dish)) Post(dish);
+                break;
+            case PlayerInteract.Command.Repeat when role == PlayerRole.Mute:
+                RepeatRequested = true;
+                Relayed = "";
+                break;
+            case PlayerInteract.Command.Priority when role == PlayerRole.Mute:
+                GameManager.Instance.Prioritize(Ticket);
+                break;
+            case PlayerInteract.Command.Next when role == PlayerRole.Deaf && Posted.Length > 0:
+                foreach (var c in FindObjectsByType<Customer>(FindObjectsSortMode.None))
+                    if (c != this && c.Object && c.Object.IsValid && c.Runner == Runner && c.Reply == KitchenReply.Next)
+                        c.Reply = KitchenReply.None;
+                Reply = KitchenReply.Next;
+                break;
+            case PlayerInteract.Command.Out when role == PlayerRole.Deaf && Posted.Length > 0:
+                Reply = KitchenReply.Out;
+                break;
+        }
+    }
+
+    internal static RecipeData Plate(HoldableItem item)
+    {
+        if (!item || !item.Object || !item.Object.IsValid || item.isEmptyPlate || !RecipeDatabase.Instance) return null;
+        var type = item.Object.NetworkTypeId;
+        if (!type.IsPrefab) return null;
+        var prefab = item.Runner.Prefabs.Load(type.AsPrefabId, true);
+        return RecipeDatabase.Instance.recipes.Find(r => r && r.platedPrefab &&
+            r.platedPrefab.GetComponent<NetworkObject>() == prefab);
+    }
+
+    [Rpc(RpcSources.StateAuthority, RpcTargets.All)]
+    internal void RPC_ServiceResult(int number, int revision, bool paid)
+    {
+        if (Ticket == number && Revision == revision && GameManager.ActionsAllowed)
+            TicketHUD.Notify(number, paid);
+    }
+
     public override void Spawned()
     {
         agent = GetComponent<NavMeshAgent>();
@@ -328,7 +445,7 @@ public class Customer : NetworkBehaviour, IInteractable
                                 }
                             }
                         }
-                        RPC_KarenOrderTantrum(myOrder);
+                        IssueRequest();
                     }
 
                     // Patience fully run out!
@@ -391,12 +508,13 @@ public class Customer : NetworkBehaviour, IInteractable
         if (!GameManager.ActionsAllowed) return;
         if (CurrentState == CustomerState.WaitingToOrder || CurrentState == CustomerState.WalkingToWindow)
         {
+            if (Object && Object.IsValid && (!HasStateAuthority || !CanOpen(Runner))) return;
             CurrentState = CustomerState.Ordering;
             if (agent != null && agent.isOnNavMesh) agent.ResetPath();
 
             if (Object != null && Object.IsValid)
             {
-                RPC_ShowOrderBubble(myOrder);
+                IssueRequest();
             }
             else
             {
@@ -429,6 +547,7 @@ public class Customer : NetworkBehaviour, IInteractable
         if (assignedTable != null && assignedTable.seatPosition != null && agent != null)
         {
             assignedTable.currentOccupant = this;
+            assignedTable.ShowPosted(Posted.ToString());
             agent.SetDestination(assignedTable.seatPosition.position);
             CurrentState = CustomerState.WalkingToTable;
             StartCoroutine(WalkingToTableRoutine());
@@ -491,12 +610,8 @@ public class Customer : NetworkBehaviour, IInteractable
 
         // Compare the spawned prefab to the recipe asset. Item labels also describe
         // cooked ingredients and empty plates, and are not proof of plating.
-        var type = item.Object.NetworkTypeId;
-        if (!type.IsPrefab || !RecipeDatabase.Instance || string.IsNullOrEmpty(myOrder)) return false;
-        var recipe = RecipeDatabase.Instance.recipes.Find(r => r && r.recipeName == myOrder);
-        if (!recipe || !recipe.platedPrefab ||
-            Runner.Prefabs.Load(type.AsPrefabId, true) != recipe.platedPrefab.GetComponent<NetworkObject>())
-            return false;
+        var recipe = Plate(item);
+        if (!recipe || recipe.recipeName != myOrder) return false;
 
         var game = GameManager.Instance;
         if (!game || game.Runner != Runner) return false;
@@ -506,6 +621,8 @@ public class Customer : NetworkBehaviour, IInteractable
         if (!game.TryAddScore(price)) return false;
 
         CurrentState = CustomerState.Eating;
+        GameManager.Instance.RetirePriority(Ticket);
+        if (Ticket > 0) RPC_ServiceResult(Ticket, Revision, true);
         table.designatedOrder = "";
         RPC_ShowOrderBubble(customerType == CustomerType.VIP ? "Magnificent! Keep the tip!" :
             customerType == CustomerType.Karen ? "Acceptable. About time!" : "Delicious! Thank you!");
@@ -540,6 +657,8 @@ public class Customer : NetworkBehaviour, IInteractable
             assignedTable = null;
         }
         CurrentState = CustomerState.Leaving;
+        GameManager.Instance.RetirePriority(Ticket);
+        PlateRoutes.Refresh(Runner);
         
         if (exitPoint != null && agent != null)
         {
@@ -609,35 +728,6 @@ public class Customer : NetworkBehaviour, IInteractable
     }
 
     public string designatedOrder = "";
-
-    public void DesignateOrder(string dishName)
-    {
-        if (!GameManager.ActionsAllowed) return;
-        designatedOrder = dishName;
-        if (Runner != null && Object != null && Object.IsValid)
-        {
-            RPC_DesignateOrder(dishName, GameManager.CurrentShift);
-        }
-        else
-        {
-            SetFoodImageVisible(dishName);
-        }
-    }
-
-    [Rpc(RpcSources.All, RpcTargets.StateAuthority)]
-    public void RPC_DesignateOrder(string dishName, int shift)
-    {
-        if (!GameManager.Accepts(shift)) return;
-        designatedOrder = dishName;
-        RPC_BroadcastDesignatedOrder(dishName);
-    }
-
-    [Rpc(RpcSources.StateAuthority, RpcTargets.All)]
-    private void RPC_BroadcastDesignatedOrder(string dishName)
-    {
-        designatedOrder = dishName;
-        SetFoodImageVisible(dishName);
-    }
 
     public void SetFoodImageVisible(string orderStr)
     {
@@ -740,19 +830,6 @@ public class Customer : NetworkBehaviour, IInteractable
         }
     }
 
-    [Rpc(RpcSources.StateAuthority, RpcTargets.All)]
-    private void RPC_KarenOrderTantrum(string newOrderStr)
-    {
-        if (bubbleContainer != null && orderBubbleText != null)
-        {
-            orderBubbleText.text = $"<color=#FF3333>I CHANGED MY MIND!\nI want {newOrderStr} now!</color>";
-            bubbleContainer.SetActive(true);
-            RefreshBubbleLayout();
-        }
-        // Waiter must communicate Karen's changed order to manager; clear designated order until re-designated
-        designatedOrder = "";
-        SetFoodImageVisible(null);
-    }
 
     [Rpc(RpcSources.StateAuthority, RpcTargets.All)]
     private void RPC_ShowAngerBubble(string msg)

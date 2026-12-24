@@ -12,7 +12,8 @@ public class GameManager : NetworkBehaviour
     [Networked] public ShiftPhase Phase { get; private set; }
     [Networked] public int ShiftNumber { get; private set; }
     public bool isGameOver => Phase == ShiftPhase.Results || Phase == ShiftPhase.Transitioning;
-    public bool IsServing => Phase == ShiftPhase.Serving && timeRemaining > 0f;
+    public bool IsServing => Phase == ShiftPhase.Serving && timeRemaining > 0f &&
+        (!AutoKicker.Active || !AutoKicker.Active.AbortPending);
 
     // Lobby movement and editor previews have no shift.
     public static bool ActionsAllowed => !Application.isPlaying || !Instance ||
@@ -59,12 +60,36 @@ public class GameManager : NetworkBehaviour
         }
     }
 
+    // Positive values identify a ticket. Landmarks stay independent of seating.
+    public const int WindowFirst = -1, PassFirst = -2;
+    [Networked] public int DispatchPriority { get; private set; }
+    [Networked] public int DispatchVersion { get; private set; }
+
+    internal void Prioritize(int destination)
+    {
+        if (!HasStateAuthority) return;
+        DispatchPriority = DispatchPriority == destination ? 0 : destination;
+        DispatchVersion++;
+    }
+
+    internal void RetirePriority(int ticket)
+    {
+        if (ticket > 0 && DispatchPriority == ticket) Prioritize(ticket);
+    }
+
+    [Tooltip("Optional ambient loop only. Leave empty in rooms without ambience.")]
+    public AudioSource roomAmbience;
+    private int ticketSequence;
+    internal int NextTicket() => ++ticketSequence;
+
     public override void Spawned()
     {
+        if (AutoKicker.Active) AutoKicker.Active.BeginShift();
+        gameObject.AddComponent<TicketHUD>();
         if (HasStateAuthority)
         {
-            int sceneIdx = UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex;
-            string sceneName = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+            int sceneIdx = gameObject.scene.buildIndex;
+            string sceneName = gameObject.scene.name;
 
             if (sceneIdx == 3 || sceneName.Contains("Level2")) currentLevel = 2;
             else if (sceneIdx == 4 || sceneName.Contains("Level3")) currentLevel = 3;
@@ -84,6 +109,7 @@ public class GameManager : NetworkBehaviour
             teamScore = CarryoverProfit;
             CarryoverProfit = 0;
 
+            PlaceCrew();
             RollDailyEvents(isFullReset: true);
             Phase = ShiftPhase.Serving;
             Debug.Log($"[GameManager] Spawned Level {currentLevel} | Target 3-Day Quota: ${currentQuota} | Starting Profit: ${teamScore}");
@@ -160,6 +186,16 @@ public class GameManager : NetworkBehaviour
     public override void FixedUpdateNetwork()
     {
         if (!HasStateAuthority || Phase != ShiftPhase.Serving) return;
+        if (AutoKicker.Active)
+        {
+            int count = 0;
+            foreach (var player in Runner.ActivePlayers) count++;
+            if (count < RoleManager.Crew.Capacity)
+            {
+                AutoKicker.Active.RequestAbort();
+                return;
+            }
+        }
         timeRemaining = Mathf.Max(0f, timeRemaining - Runner.DeltaTime);
         if (timeRemaining <= 0f) EndOfDayCheck();
     }
@@ -214,10 +250,9 @@ public class GameManager : NetworkBehaviour
         return true;
     }
 
-    [Rpc(RpcSources.All, RpcTargets.StateAuthority)]
-    public void RPC_ProceedToNextLevel()
+    public void ProceedToNextLevel()
     {
-        if (!HasStateAuthority || Phase != ShiftPhase.Results || !isLevelVictory) return;
+        if (!HasStateAuthority || !Runner.IsServer || Phase != ShiftPhase.Results || !isLevelVictory) return;
 
         int nextSceneIndex = -1;
         if (currentLevel == 1) nextSceneIndex = 3; // Assets/Scenes/Level2.unity
@@ -232,10 +267,18 @@ public class GameManager : NetworkBehaviour
         }
     }
 
-    [Rpc(RpcSources.All, RpcTargets.StateAuthority)]
-    public void RPC_ReturnToLobby()
+    internal void AbortShift()
     {
-        if (HasStateAuthority && Phase == ShiftPhase.Results && (isFired || isGameVictory))
+        if (!HasStateAuthority || Phase == ShiftPhase.Transitioning) return;
+        Phase = ShiftPhase.Transitioning;
+        CarryoverProfit = 0;
+        ClearKitchen();
+        Runner.LoadScene(SceneRef.FromIndex(1));
+    }
+
+    public void ReturnToLobby()
+    {
+        if (HasStateAuthority && Runner.IsServer && Phase == ShiftPhase.Results && (isFired || isGameVictory))
         {
             Phase = ShiftPhase.Transitioning;
             ClearKitchen();
@@ -244,19 +287,32 @@ public class GameManager : NetworkBehaviour
         }
     }
 
-    [Rpc(RpcSources.All, RpcTargets.StateAuthority)]
-    public void RPC_RequestRestart(int completedShift)
+    public void RequestRestart(int completedShift)
     {
-        if (!HasStateAuthority || Phase != ShiftPhase.Results || completedShift != ShiftNumber ||
+        if (!HasStateAuthority || !Runner.IsServer || Phase != ShiftPhase.Results || completedShift != ShiftNumber ||
             daysRemaining <= 0 || isFired || isLevelVictory || isGameVictory) return;
 
         Phase = ShiftPhase.Preparing;
         ClearKitchen();
-        foreach (var player in Active<NetworkPlayerController>()) player.TeleportToSpawnPoint();
+        PlaceCrew();
         RollDailyEvents(isFullReset: false);
         timeRemaining = 180f;
+        DispatchPriority = 0;
+        DispatchVersion++;
         ShiftNumber++;
         Phase = ShiftPhase.Serving;
+    }
+
+    private void PlaceCrew()
+    {
+        // The outgoing lobby can still have identically named markers during loading.
+        var roots = gameObject.scene.GetRootGameObjects();
+        foreach (var player in Active<NetworkPlayerController>())
+        {
+            string marker = player.Role + "Spawn";
+            var point = System.Array.Find(roots, root => root.name == marker);
+            player.TeleportToSpawnPoint(point ? point.transform : null);
+        }
     }
 
     private System.Collections.Generic.IEnumerable<T> Active<T>() where T : NetworkBehaviour

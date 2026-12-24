@@ -78,7 +78,15 @@ public class PauseMenuUI : MonoBehaviour
         Cursor.visible = true;
     }
 
-    public void LeaveGame() { IsPaused = false; DisconnectHandler.DidLeaveIntentionally = true;
+    public void LeaveGame()
+    {
+        IsPaused = false;
+        if (AutoKicker.Active)
+        {
+            AutoKicker.Active.Leave();
+            return;
+        }
+        DisconnectHandler.DidLeaveIntentionally = true;
         NetworkRunner runner = FindAnyObjectByType<NetworkRunner>();
         if (runner != null)
         {

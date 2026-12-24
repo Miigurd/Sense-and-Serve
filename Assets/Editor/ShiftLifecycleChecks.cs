@@ -42,6 +42,13 @@ public static class ShiftLifecycleChecks
 
         var player = runner.Spawn(Asset("Characters/Player"), Vector3.zero, Quaternion.identity,
             runner.LocalPlayer).GetComponent<PlayerInteract>();
+        runner.SetPlayerObject(runner.LocalPlayer, player.Object);
+        player.GetComponent<NetworkPlayerController>().Role = PlayerRole.Mute;
+        void Approach(Appliance station)
+        {
+            player.transform.position = station.transform.position - Vector3.forward;
+            Physics.SyncTransforms();
+        }
         void Hold(string food)
         {
             Check(!player.heldItem, "Hands still full");
@@ -70,18 +77,21 @@ public static class ShiftLifecycleChecks
         // Leave the window free so a runaway spawn timer can be detected.
         window.currentCustomer = null;
         Hold("Raw/GroundMeat");
+        Approach(pot);
         pot.Interact(player);
         Hold("Raw/RawCarrot");
+        Approach(board);
         board.Interact(player);
         board.Interact(player);
         Hold("Raw/GroundMeat");
+        Approach(hob);
         hob.Interact(player);
         Hold("EmptyPlate");
         var plate = player.heldItem;
         var meat = hob.currentItem;
         Check(board.currentChops == 1 && board.targetChops > 1 && meat && plate &&
               Field(pot, "firstIngredientName") == "GroundMeat", "Kitchen setup failed");
-        game.RPC_RequestRestart(1);
+        game.RequestRestart(1);
         Check(game.ShiftNumber == 1 && player.heldItem == plate, "Restart during service");
 
         game.timeRemaining = 0.2f;
@@ -111,9 +121,9 @@ public static class ShiftLifecycleChecks
         Check(seated.currentPatience == patience, $"Patience changed from {patience} to {seated.currentPatience}");
         Debug.Log("[PASS] Closed kitchen and customers frozen for 30 seconds");
 
-        game.RPC_RequestRestart(1);
-        game.RPC_RequestRestart(1);
-        table.RPC_DesignateTableOrder("Tocino", 1);
+        game.RequestRestart(1);
+        game.RequestRestart(1);
+        Check(!GameManager.Accepts(1), "Accepted previous shift");
         Check(game.IsServing && game.ShiftNumber == 2 && game.daysRemaining == 2 && game.timeRemaining == 180 &&
               game.teamScore == 75 && !player.heldItem && !table.currentOccupant &&
               string.IsNullOrEmpty(table.designatedOrder) && !window.currentCustomer &&
@@ -132,13 +142,13 @@ public static class ShiftLifecycleChecks
         Check(Object.FindObjectsByType<Customer>(FindObjectsSortMode.None).Length == 1, "Duplicate arrivals");
         game.timeRemaining = 0.01f;
         await Until(() => game.isGameOver, 10);
-        game.RPC_RequestRestart(1);
+        game.RequestRestart(1);
         Check(game.isGameOver && game.ShiftNumber == 2, "Stale restart accepted");
-        game.RPC_RequestRestart(2);
+        game.RequestRestart(2);
         Check(game.ShiftNumber == 3 && game.daysRemaining == 1 && game.timeRemaining == 180, "Third day failed");
         game.timeRemaining = 0.01f;
         await Until(() => game.isGameOver, 10);
-        game.RPC_RequestRestart(3);
+        game.RequestRestart(3);
         Check(game.isFired && game.isGameOver && game.daysRemaining == 0, "Unexpected fourth day");
         Debug.Log("[PASS] Shift lifecycle, reset, stock, arrivals and duplicate requests");
     }

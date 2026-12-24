@@ -5,6 +5,7 @@ using UnityEngine.UI;
 
 public class DisconnectHandler : MonoBehaviour
 {
+    public static bool RoomFull;
     public static bool ShowDisconnectPopup = false;
     public static bool DidLeaveIntentionally = false;
 
@@ -26,7 +27,8 @@ public class DisconnectHandler : MonoBehaviour
         // Reset intentional flag after landing in main menu
         if (scene.buildIndex == 0)
         {
-            DidLeaveIntentionally = false; 
+            DidLeaveIntentionally = false;
+            RoomFull = false;
         }
     }
 
@@ -112,7 +114,7 @@ public class DisconnectHandler : MonoBehaviour
         bannerTextGo.transform.SetParent(bannerGo.transform, false);
         TextMeshProUGUI bannerText = bannerTextGo.AddComponent<TextMeshProUGUI>();
         if (fontBold != null) bannerText.font = fontBold;
-        bannerText.text = "DISCONNECTED";
+        bannerText.text = RoomFull ? "ROOM FULL" : "DISCONNECTED";
         bannerText.fontSize = 28;
         bannerText.fontStyle = FontStyles.Bold;
         bannerText.alignment = TextAlignmentOptions.Center;
@@ -142,7 +144,7 @@ public class DisconnectHandler : MonoBehaviour
         titleGo.transform.SetParent(boardGo.transform, false);
         TextMeshProUGUI titleText = titleGo.AddComponent<TextMeshProUGUI>();
         if (fontBold != null) titleText.font = fontBold;
-        titleText.text = "The Host has left the game.";
+        titleText.text = RoomFull ? "This kitchen is full." : "The Host has left the game.";
         titleText.fontSize = 28;
         titleText.fontStyle = FontStyles.Bold;
         titleText.alignment = TextAlignmentOptions.Center;
@@ -156,7 +158,7 @@ public class DisconnectHandler : MonoBehaviour
         descGo.transform.SetParent(boardGo.transform, false);
         TextMeshProUGUI descText = descGo.AddComponent<TextMeshProUGUI>();
         if (fontMed != null) descText.font = fontMed;
-        descText.text = "You have been disconnected from the session.";
+        descText.text = RoomFull ? "Only three players can join. Try again when a spot opens." : "You have been disconnected from the session.";
         descText.fontSize = 21;
         descText.alignment = TextAlignmentOptions.Center;
         descText.color = new Color(0.48f, 0.30f, 0.18f); // Warm bistre

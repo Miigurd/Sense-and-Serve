@@ -49,6 +49,7 @@ public static class ServiceRuleChecks
         var approach = bin.transform.position - Vector3.forward * 1.2f;
         var player = runner.Spawn(Asset("Characters/Player"), approach, Quaternion.identity,
             runner.LocalPlayer).GetComponent<PlayerInteract>();
+        runner.SetPlayerObject(runner.LocalPlayer, player.Object);
         var customer = runner.Spawn(Asset("Characters/Customer"), table.seatPosition.position,
             Quaternion.identity).GetComponent<Customer>();
         customer.customerType = Customer.CustomerType.Standard;
@@ -89,6 +90,8 @@ public static class ServiceRuleChecks
         runner.Despawn(clean.Object);
 
         Check(recipes.Count >= 6 && recipes.Any(r => r.recipeName == "Lumpia" && r.price == 15), "Missing recipes or incorrect Lumpia price");
+        player.transform.position = table.transform.position - Vector3.forward;
+        Physics.SyncTransforms();
         foreach (var recipe in recipes)
         {
             customer.myOrder = recipe.recipeName;
@@ -115,7 +118,9 @@ public static class ServiceRuleChecks
             Reject(recipe.platedPrefab);
         }
 
+        table.currentOccupant = null;
         runner.Despawn(customer.Object);
+        RemoteActionChecks.Verify(player, table, Asset("Characters/Player"));
         runner.Despawn(player.Object);
         Debug.Log($"[PASS] Level {game.currentLevel} verified {recipes.Count} recipes and disposal");
     }

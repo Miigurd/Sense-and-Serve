@@ -53,14 +53,7 @@ public class RestockStation : NetworkBehaviour, IInteractable
         // Stage 2: Space confirms purchase and closes the terminal UI
         SetTerminalOpen(false);
 
-        if (HasStateAuthority)
-        {
-            ProcessOrder(player);
-        }
-        else
-        {
-            RPC_RequestOrder(player, GameManager.CurrentShift);
-        }
+        if (player) player.Send(this);
     }
 
     public void SetTerminalOpen(bool open)
@@ -86,14 +79,7 @@ public class RestockStation : NetworkBehaviour, IInteractable
         }
     }
 
-    [Rpc(RpcSources.All, RpcTargets.StateAuthority)]
-    private void RPC_RequestOrder(PlayerInteract player, int shift)
-    {
-        if (!GameManager.Accepts(shift)) return;
-        ProcessOrder(player);
-    }
-
-    private void ProcessOrder(PlayerInteract player)
+    internal void ProcessOrder(PlayerInteract player)
     {
         if (GameManager.Instance == null) return;
 

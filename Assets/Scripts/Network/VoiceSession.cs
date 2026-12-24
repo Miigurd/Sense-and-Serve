@@ -56,7 +56,15 @@ public sealed class VoiceSession
                 Initialized = true;
                 State = VoiceState.Ready;
             }
-            if (channel == null || request != generation || Joined) return;
+            if (channel == null || request != generation || (Joined && channel == Channel)) return;
+
+            // A failed leave must never let unmuting a new room reopen the old one.
+            if (Channel != null && Channel != channel)
+            {
+                State = VoiceState.Leaving;
+                await DisconnectAsync();
+                if (request != generation) return;
+            }
 
             Channel = channel;
             State = VoiceState.Joining;
@@ -96,16 +104,23 @@ public sealed class VoiceSession
         await operations.WaitAsync();
         try
         {
-            if (Channel != null && service.Contains(Channel))
-            {
-                service.SetAudio(true, true);
-                await service.LeaveAsync(Channel);
-            }
-            Channel = null;
+            await DisconnectAsync();
             State = Initialized ? VoiceState.Ready : VoiceState.Idle;
         }
         catch (Exception error) { Fail(error); }
         finally { operations.Release(); }
+    }
+
+    private async Task DisconnectAsync()
+    {
+        if (Channel != null && service.Contains(Channel))
+        {
+            service.SetAudio(true, true);
+            await service.LeaveAsync(Channel);
+            if (service.Contains(Channel))
+                throw new InvalidOperationException("Previous voice channel still connected.");
+        }
+        Channel = null;
     }
 
     private void Fail(Exception error)

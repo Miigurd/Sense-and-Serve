@@ -19,6 +19,7 @@ public class GameHUD : MonoBehaviour
     public TextMeshProUGUI panelTitleText;
 
     private TextMeshProUGUI restartButtonText;
+    private UnityEngine.UI.Button restartButton;
 
     private void Start() 
     { 
@@ -48,7 +49,7 @@ public class GameHUD : MonoBehaviour
     {
         if (gameOverPanel != null)
         {
-            var btn = gameOverPanel.GetComponentInChildren<UnityEngine.UI.Button>();
+            var btn = restartButton = gameOverPanel.GetComponentInChildren<UnityEngine.UI.Button>(true);
             if (btn != null) restartButtonText = btn.GetComponentInChildren<TextMeshProUGUI>();
         }
     }
@@ -86,6 +87,7 @@ public class GameHUD : MonoBehaviour
             }
 
             if (restartButtonText == null) CacheButtonText();
+            if (restartButton) restartButton.interactable = GameManager.Instance.HasStateAuthority;
 
             if (GameManager.Instance.isFired)
             {
@@ -173,23 +175,26 @@ public class GameHUD : MonoBehaviour
                 Cursor.visible = true;
             }
         }
+        if (restartButtonText && GameManager.Instance && GameManager.Instance.Object &&
+            GameManager.Instance.Object.IsValid && !GameManager.Instance.HasStateAuthority)
+            restartButtonText.text = "WAITING FOR HOST";
     }
 
     public void OnRestartButtonClicked()
     {
-        if (GameManager.Instance != null)
+        if (GameManager.Instance && GameManager.Instance.HasStateAuthority)
         {
             if (GameManager.Instance.isFired || GameManager.Instance.isGameVictory)
             {
-                GameManager.Instance.RPC_ReturnToLobby();
+                GameManager.Instance.ReturnToLobby();
             }
             else if (GameManager.Instance.isLevelVictory)
             {
-                GameManager.Instance.RPC_ProceedToNextLevel();
+                GameManager.Instance.ProceedToNextLevel();
             }
             else
             {
-                GameManager.Instance.RPC_RequestRestart(GameManager.Instance.ShiftNumber);
+                GameManager.Instance.RequestRestart(GameManager.Instance.ShiftNumber);
             }
         }
     }

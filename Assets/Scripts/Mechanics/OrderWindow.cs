@@ -91,46 +91,16 @@ public class OrderWindow : NetworkBehaviour, IInteractable
 
     public void Interact(PlayerInteract player)
     {
-        if (!GameManager.ActionsAllowed) return;
-        Debug.Log("[OrderWindow] Waiter interacted with Order Window.");
-        if (Object != null && Object.IsValid)
-        {
-            RPC_TakeOrder(GameManager.CurrentShift);
-        }
-        else
-        {
-            // Offline / Direct Play fallback
-            Customer target = GetWaitingCustomer();
-            if (target != null)
-            {
-                target.OnOrderTaken();
-                if (target.CurrentState == Customer.CustomerState.Ordering)
-                {
-                    currentCustomer = null;
-                }
-            }
-        }
+        if (player) player.Send(this);
     }
 
-    // MIGRATION NOTE: Unified RPC attribute targets StateAuthority
-    [Rpc(RpcSources.All, RpcTargets.StateAuthority)]
-    private void RPC_TakeOrder(int shift)
+    internal void TakeOrder(NetworkId expected)
     {
-        if (!GameManager.Accepts(shift)) return;
-        Customer target = GetWaitingCustomer();
-        if (target != null)
-        {
-            Debug.Log($"[OrderWindow] Taking order for customer {target.name} ({target.myOrder})");
-            target.OnOrderTaken();
-            if (target.CurrentState == Customer.CustomerState.Ordering)
-            {
-                currentCustomer = null; 
-            }
-        }
-        else
-        {
-            Debug.LogWarning("[OrderWindow] RPC_TakeOrder called but no customer found waiting!");
-        }
+        var target = currentCustomer;
+        if (!target || !target.Object || !target.Object.IsValid || target.Object.Id != expected ||
+            target.CurrentState != Customer.CustomerState.WaitingToOrder) return;
+        target.OnOrderTaken();
+        if (target.CurrentState == Customer.CustomerState.Ordering) currentCustomer = null;
     }
 
     // MIGRATION NOTE: Unified RPC attribute targets all clients

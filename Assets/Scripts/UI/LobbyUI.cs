@@ -38,7 +38,9 @@ public class LobbyUI : MonoBehaviour
     [SerializeField] private TextMeshProUGUI statusMessageText;
 
     private PlayerRole currentHighlightedRole = PlayerRole.Blind;
-    private bool hasPickedRole = false;
+    private bool editing;
+    private PlayerRole? pending;
+    private float deadline;
     private RenderTexture previewRenderTexture;
 
     private void Awake()
@@ -50,7 +52,7 @@ public class LobbyUI : MonoBehaviour
             else DestroyImmediate(gameObject);
         }
 
-        EnsurePreviewSetup();
+        if (!Application.isBatchMode) EnsurePreviewSetup();
         SetupButtonsAndTriggers();
     }
 
@@ -337,15 +339,61 @@ public class LobbyUI : MonoBehaviour
 
     private void Start()
     {
-        OpenRoleSelection();
+        if (AutoKicker.Active) CreateSessionBar(AutoKicker.Active);
+        ShowSelection(true);
         SelectRolePreview(PlayerRole.Blind);
     }
 
     private void Update()
     {
-        UpdateRoleAvailabilityUI();
-        UpdateHostButtonVisibility();
+        UpdateRoster();
         RotateActivePreviewModel();
+    }
+
+    private void CreateSessionBar(AutoKicker session)
+    {
+        var bar = new GameObject("SessionBar", typeof(RectTransform), typeof(Canvas),
+            typeof(CanvasScaler), typeof(GraphicRaycaster));
+        var canvas = bar.GetComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = 110;
+        var scaler = bar.GetComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1600, 900);
+        scaler.matchWidthOrHeight = 0.5f;
+        TextMeshProUGUI AddControl(string name, string label, float x, float width)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
+            go.transform.SetParent(bar.transform, false);
+            var rect = (RectTransform)go.transform;
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 1);
+            rect.sizeDelta = new Vector2(width, 44);
+            rect.anchoredPosition = new Vector2(x, -26);
+            go.GetComponent<Image>().color = new Color(0.21f, 0.11f, 0.07f, 0.96f);
+            var text = new GameObject("Label", typeof(RectTransform)).AddComponent<TextMeshProUGUI>();
+            text.transform.SetParent(rect, false);
+            text.rectTransform.sizeDelta = rect.sizeDelta;
+            if (roleTitleText) text.font = roleTitleText.font;
+            text.fontSize = 19;
+            text.alignment = TextAlignmentOptions.Center;
+            text.color = new Color(1, 0.91f, 0.72f);
+            text.text = label;
+            return text;
+        }
+        var copy = AddControl("CopyInvite", "Copy invite   " + session.Invite, -80, 384);
+        copy.GetComponentInParent<Button>().onClick.AddListener(() =>
+        {
+            GUIUtility.systemCopyBuffer = session.Invite;
+            copy.text = "Copied   " + session.Invite;
+        });
+        var leave = AddControl("LeaveRoom", "Leave room", 196, 152);
+        leave.GetComponentInParent<Button>().onClick.AddListener(session.Leave);
+        if (!string.IsNullOrEmpty(session.Notice))
+        {
+            var notice = AddControl("CrewNotice", session.Notice, 0, 545);
+            ((RectTransform)notice.transform.parent).anchoredPosition = new Vector2(0, -74);
+            Destroy(notice.transform.parent.gameObject, 10f);
+        }
     }
 
     private void RotateActivePreviewModel()
@@ -367,6 +415,7 @@ public class LobbyUI : MonoBehaviour
 
     public void SelectRolePreview(PlayerRole role)
     {
+        if (pending.HasValue) return;
         currentHighlightedRole = role;
 
         if (previewBlindModel != null) previewBlindModel.SetActive(role == PlayerRole.Blind);
@@ -394,16 +443,7 @@ public class LobbyUI : MonoBehaviour
             }
         }
 
-        if (confirmRoleButton != null)
-        {
-            bool isTaken = RoleManager.Instance != null && RoleManager.Instance.IsRoleTaken(role);
-            PlayerRef localPlayer = GetLocalPlayerRef();
-            PlayerRef owner = RoleManager.Instance != null ? RoleManager.Instance.GetRoleOwner(role) : PlayerRef.None;
-
-            confirmRoleButton.interactable = !isTaken || owner == localPlayer;
-        }
-
-        if (previewCamera != null)
+        if (!Application.isBatchMode && previewCamera != null)
         {
             previewCamera.Render();
         }
@@ -411,47 +451,92 @@ public class LobbyUI : MonoBehaviour
 
     public void ConfirmRoleSelection()
     {
-        NetworkRunner runner = GetActiveRunner();
-        if (runner == null || RoleManager.Instance == null)
+        var manager = RoleManager.Instance;
+        if (!manager || !manager.InLobby || pending.HasValue) return;
+        var local = manager.Runner.LocalPlayer;
+        if (!manager.Roster.CanClaim(local, currentHighlightedRole))
         {
-            Debug.LogWarning("NetworkRunner or RoleManager not ready.");
+            ShowRetry();
             return;
         }
+        pending = currentHighlightedRole;
+        deadline = Time.unscaledTime + 10f;
+        if (confirmRoleButton) confirmRoleButton.interactable = false;
+        manager.RPC_RequestRole(currentHighlightedRole);
+    }
 
-        RoleManager.Instance.RPC_RequestRole(runner.LocalPlayer, currentHighlightedRole);
-        hasPickedRole = true;
+    public void RoleRejected(PlayerRole role)
+    {
+        if (pending == role) ShowRetry();
+    }
 
-        if (selectionPanel != null) selectionPanel.SetActive(false);
-        if (bottomHUDPanel != null) bottomHUDPanel.SetActive(true);
-
-        Cursor.lockState = CursorLockMode.None;
+    private void ShowRetry()
+    {
+        pending = null;
+        if (roleTitleText) roleTitleText.text = "Role unavailable. Choose again.";
     }
 
     public void OpenRoleSelection()
     {
-        hasPickedRole = false;
-        if (selectionPanel != null) selectionPanel.SetActive(true);
-        if (bottomHUDPanel != null) bottomHUDPanel.SetActive(false);
+        editing = true;
+        ShowSelection(true);
+    }
 
+    private void ShowSelection(bool selecting)
+    {
+        if (selectionPanel) selectionPanel.SetActive(selecting);
+        if (bottomHUDPanel) bottomHUDPanel.SetActive(!selecting);
         Cursor.lockState = CursorLockMode.None;
     }
 
-    private void UpdateRoleAvailabilityUI()
+    private void UpdateRoster()
     {
-        if (RoleManager.Instance == null || !RoleManager.Instance.IsSpawned) return;
+        var manager = RoleManager.Instance;
+        if (!manager || !manager.InLobby)
+        {
+            if (confirmRoleButton) confirmRoleButton.interactable = false;
+            if (startLevelButton) startLevelButton.interactable = false;
+            return;
+        }
 
-        PlayerRef localPlayer = GetLocalPlayerRef();
+        var local = manager.Runner.LocalPlayer;
+        var crew = manager.Roster;
+        var owned = manager.GetPlayerRole(local);
+        // The replicated role is the acknowledgment, including after lobby re-entry.
+        if (pending.HasValue)
+        {
+            if (owned == pending)
+            {
+                pending = null;
+                editing = false;
+            }
+            else if (Time.unscaledTime >= deadline) ShowRetry();
+        }
+        bool selecting = editing || !owned.HasValue;
+        if (selectionPanel && selectionPanel.activeSelf != selecting) ShowSelection(selecting);
+        UpdateRoleButtonState(PlayerRole.Blind, blindButton, blindStatusText, crew.Owner(PlayerRole.Blind), local);
+        UpdateRoleButtonState(PlayerRole.Deaf, deafButton, deafStatusText, crew.Owner(PlayerRole.Deaf), local);
+        UpdateRoleButtonState(PlayerRole.Mute, muteButton, muteStatusText, crew.Owner(PlayerRole.Mute), local);
+        if (confirmRoleButton)
+            confirmRoleButton.interactable = !pending.HasValue && crew.CanClaim(local, currentHighlightedRole);
 
-        UpdateRoleButtonState(PlayerRole.Blind, blindButton, blindStatusText, RoleManager.Instance.GetRoleOwner(PlayerRole.Blind), localPlayer);
-        UpdateRoleButtonState(PlayerRole.Deaf, deafButton, deafStatusText, RoleManager.Instance.GetRoleOwner(PlayerRole.Deaf), localPlayer);
-        UpdateRoleButtonState(PlayerRole.Mute, muteButton, muteStatusText, RoleManager.Instance.GetRoleOwner(PlayerRole.Mute), localPlayer);
+        bool host = manager.HasStateAuthority && manager.Runner.IsServer;
+        if (startLevelButton)
+        {
+            startLevelButton.gameObject.SetActive(host);
+            startLevelButton.interactable = host && crew.Ready && !selecting;
+        }
+        if (statusMessageText)
+            statusMessageText.text = crew.Ready
+                ? (host ? "Crew ready. Start Level 1." : "Crew ready. Waiting for the host.")
+                : $"Roles confirmed {crew.Claimed}/3. Waiting for the full crew.";
     }
 
     private void UpdateRoleButtonState(PlayerRole role, Button button, TextMeshProUGUI statusText, PlayerRef owner, PlayerRef localPlayer)
     {
         if (button == null) return;
 
-        bool isTaken = RoleManager.Instance != null && RoleManager.Instance.IsRoleTaken(role);
+        bool isTaken = owner != PlayerRef.None;
 
         if (!isTaken)
         {
@@ -470,50 +555,9 @@ public class LobbyUI : MonoBehaviour
         }
     }
 
-    private void UpdateHostButtonVisibility()
-    {
-        NetworkRunner runner = GetActiveRunner();
-        bool isHost = runner != null && runner.IsServer;
-
-        if (startLevelButton != null)
-        {
-            startLevelButton.gameObject.SetActive(isHost);
-        }
-
-        if (statusMessageText != null)
-        {
-            if (hasPickedRole)
-            {
-                statusMessageText.text = isHost
-                    ? "You picked a role! You can walk around the room. Click 'Start Level 1' when ready."
-                    : "You picked a role! Walk around the room while waiting for host to start.";
-            }
-            else
-            {
-                statusMessageText.text = "Select your role on the right panel to enter the lobby room.";
-            }
-        }
-    }
-
     private void OnStartLevelClicked()
     {
-        NetworkRunner runner = GetActiveRunner();
-        if (runner != null && runner.IsServer)
-        {
-            Debug.Log("Host starting Level 1...");
-            runner.LoadScene(SceneRef.FromIndex(2));
-        }
-    }
-
-    private NetworkRunner GetActiveRunner()
-    {
-        return NetworkRunner.Instances.Count > 0 ? NetworkRunner.Instances[0] : null;
-    }
-
-    private PlayerRef GetLocalPlayerRef()
-    {
-        NetworkRunner runner = GetActiveRunner();
-        return runner != null ? runner.LocalPlayer : PlayerRef.None;
+        if (!editing && !pending.HasValue && RoleManager.Instance) RoleManager.Instance.TryStartLevel();
     }
 
     private void OnDestroy()

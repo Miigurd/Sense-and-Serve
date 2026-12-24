@@ -12,6 +12,7 @@ public static class VoiceSessionChecks
         public int Attempts, Failures, Leaves, AudioChanges;
         public string Active;
         public bool MicMuted, SpeakersMuted;
+        public bool Stuck;
 
         public Task InitializeAsync() => Initialization;
         public bool Contains(string channel) => Active == channel;
@@ -27,7 +28,7 @@ public static class VoiceSessionChecks
         public Task LeaveAsync(string channel)
         {
             Leaves++;
-            Active = null;
+            if (!Stuck) Active = null;
             return Task.CompletedTask;
         }
 
@@ -83,6 +84,17 @@ public static class VoiceSessionChecks
         voice = new VoiceSession(fake, _ => warnings++);
         await voice.JoinAsync("test");
         Check(!voice.Initialized && !voice.Joined && warnings == 2, "Initialization failure ignored");
+        var rooms = new FakeVoice();
+        var travel = new VoiceSession(rooms, _ => warnings++);
+        await travel.JoinAsync("first");
+        rooms.Stuck = true;
+        await travel.LeaveAsync();
+        await travel.JoinAsync("second");
+        Check(!travel.Joined && rooms.Active == "first" && rooms.Attempts == 1 &&
+            rooms.MicMuted && rooms.SpeakersMuted, "Reopened stale voice membership");
+        rooms.Stuck = false;
+        await travel.JoinAsync("second");
+        Check(travel.Joined && rooms.Active == "second", "Could not recover after a failed leave");
         Debug.Log("[PASS] Vivox session checks completed");
     }
 }

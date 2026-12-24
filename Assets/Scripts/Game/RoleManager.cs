@@ -1,8 +1,5 @@
 using UnityEngine;
-using System.Collections.Generic;
-using System;
 using Fusion;
-using Fusion.Sockets;
 
 public enum PlayerRole
 {
@@ -11,7 +8,7 @@ public enum PlayerRole
     Deaf
 }
 
-public class RoleManager : NetworkBehaviour, INetworkRunnerCallbacks
+public class RoleManager : NetworkBehaviour
 {
     public static RoleManager Instance { get; private set; }
 
@@ -23,226 +20,154 @@ public class RoleManager : NetworkBehaviour, INetworkRunnerCallbacks
     [Header("Player Prefab")]
     public NetworkPrefabRef playerPrefab;
 
-    // Networked tracking of role assignments across all clients
-    [Networked] public NetworkBool IsBlindClaimed { get; set; }
-    [Networked] public PlayerRef BlindPlayer { get; set; }
-
-    [Networked] public NetworkBool IsDeafClaimed { get; set; }
-    [Networked] public PlayerRef DeafPlayer { get; set; }
-
-    [Networked] public NetworkBool IsMuteClaimed { get; set; }
-    [Networked] public PlayerRef MutePlayer { get; set; }
-
-    
-
-    private void Awake()
+    // A snapshot of the runner's connected players and their replicated avatars.
+    // Scene changes replace this manager but never create a second set of claims.
+    public struct Crew
     {
-        if (Instance == null)
+        public const int Capacity = 3;
+        private PlayerRef blind, deaf, mute;
+        private bool invalid;
+        public int Connected { get; private set; }
+        public int Claimed { get; private set; }
+        public bool Ready => !invalid && Connected == Capacity && Claimed == Capacity &&
+            blind != deaf && blind != mute && deaf != mute;
+
+        public PlayerRef Owner(PlayerRole role) => role switch
         {
-            Instance = this;
+            PlayerRole.Blind => blind,
+            PlayerRole.Deaf => deaf,
+            PlayerRole.Mute => mute,
+            _ => PlayerRef.None
+        };
+
+        public void Include(PlayerRef player, PlayerRole? role)
+        {
+            Connected++;
+            if (!role.HasValue) return;
+            if (!CanClaim(player, role.Value) || Owner(role.Value) != PlayerRef.None)
+            {
+                invalid = true;
+                return;
+            }
+            switch (role.Value)
+            {
+                case PlayerRole.Blind: blind = player; break;
+                case PlayerRole.Deaf: deaf = player; break;
+                case PlayerRole.Mute: mute = player; break;
+            }
+            Claimed++;
         }
-        else if (Instance != this)
+
+        public bool CanClaim(PlayerRef player, PlayerRole role)
         {
-            if (Application.isPlaying) Destroy(gameObject);
-            else DestroyImmediate(gameObject);
+            if (invalid || Connected > Capacity || player == PlayerRef.None ||
+                (role != PlayerRole.Blind && role != PlayerRole.Deaf && role != PlayerRole.Mute)) return false;
+            var owner = Owner(role);
+            return owner == PlayerRef.None || owner == player;
         }
     }
 
+    public bool IsSpawned => Object && Object.IsValid;
+    public bool InLobby => IsSpawned && gameObject.scene.buildIndex == 1 && !starting;
+    private bool starting;
+
+    public Crew Roster
+    {
+        get
+        {
+            var crew = new Crew();
+            if (IsSpawned)
+                foreach (var player in Runner.ActivePlayers)
+                    crew.Include(player, GetPlayerRole(player));
+            return crew;
+        }
+    }
+
+    private Transform SpawnPoint(PlayerRole role) => role == PlayerRole.Blind ? blindSpawnPoint :
+        role == PlayerRole.Mute ? muteSpawnPoint : deafSpawnPoint;
+
     public override void Spawned()
     {
-        Runner.AddCallbacks(this);
-        FindSpawnPointsInActiveScene();
+        Instance = this;
+        if (AutoKicker.Active) AutoKicker.Active.LobbyReady();
+        if (!HasStateAuthority) return;
+        foreach (var player in Runner.ActivePlayers)
+        {
+            if (Runner.TryGetPlayerObject(player, out var avatar) && avatar && avatar.IsValid &&
+                avatar.TryGetComponent<NetworkPlayerController>(out var controller))
+                controller.TeleportToSpawnPoint(SpawnPoint(controller.Role));
+        }
     }
 
     public override void Despawned(NetworkRunner runner, bool hasState)
     {
-        Runner.RemoveCallbacks(this);
-    }
-
-    public void FindSpawnPointsInActiveScene()
-    {
-        GameObject blindObj = GameObject.Find("BlindSpawn");
-        if (blindObj != null) blindSpawnPoint = blindObj.transform;
-
-        GameObject muteObj = GameObject.Find("MuteSpawn");
-        if (muteObj != null) muteSpawnPoint = muteObj.transform;
-
-        GameObject deafObj = GameObject.Find("DeafSpawn");
-        if (deafObj != null) deafSpawnPoint = deafObj.transform;
-    }
-
-    public bool IsSpawned => Object != null && Object.IsValid;
-
-    public bool IsRoleTaken(PlayerRole role)
-    {
-        if (!IsSpawned) return false;
-        switch (role)
-        {
-            case PlayerRole.Blind: return IsBlindClaimed;
-            case PlayerRole.Deaf: return IsDeafClaimed;
-            case PlayerRole.Mute: return IsMuteClaimed;
-            default: return false;
-        }
-    }
-
-    public PlayerRef GetRoleOwner(PlayerRole role)
-    {
-        if (!IsSpawned) return PlayerRef.None;
-        switch (role)
-        {
-            case PlayerRole.Blind: return IsBlindClaimed ? BlindPlayer : PlayerRef.None;
-            case PlayerRole.Deaf: return IsDeafClaimed ? DeafPlayer : PlayerRef.None;
-            case PlayerRole.Mute: return IsMuteClaimed ? MutePlayer : PlayerRef.None;
-            default: return PlayerRef.None;
-        }
+        if (Instance == this) Instance = null;
     }
 
     public PlayerRole? GetPlayerRole(PlayerRef player)
     {
-        if (!IsSpawned) return null;
-        if (IsBlindClaimed && BlindPlayer == player) return PlayerRole.Blind;
-        if (IsDeafClaimed && DeafPlayer == player) return PlayerRole.Deaf;
-        if (IsMuteClaimed && MutePlayer == player) return PlayerRole.Mute;
-        return null;
+        if (!IsSpawned || !Runner.TryGetPlayerObject(player, out var avatar) ||
+            !avatar || !avatar.IsValid || avatar.InputAuthority != player ||
+            !avatar.TryGetComponent<NetworkPlayerController>(out var controller)) return null;
+        return controller.Role;
     }
 
-    [Rpc(RpcSources.All, RpcTargets.StateAuthority)]
-    public void RPC_RequestRole(PlayerRef player, PlayerRole requestedRole)
+    [Rpc(RpcSources.All, RpcTargets.StateAuthority, HostMode = RpcHostMode.SourceIsHostPlayer)]
+    public void RPC_RequestRole(PlayerRole requestedRole, RpcInfo info = default)
     {
-        // Check if role is already taken by someone else
-        if (IsRoleTaken(requestedRole))
+        var player = Runner.GameMode == GameMode.Single ? Runner.LocalPlayer : info.Source;
+        if (!HasStateAuthority || !Runner.IsPlayerValid(player)) return;
+        var point = SpawnPoint(requestedRole);
+        if (!InLobby || !Roster.CanClaim(player, requestedRole) || !point || point.gameObject.scene != gameObject.scene)
         {
-            PlayerRef owner = GetRoleOwner(requestedRole);
-            if (owner != player)
+            RPC_RejectRole(player, requestedRole);
+            return;
+        }
+
+        if (Runner.TryGetPlayerObject(player, out var existing) && existing && existing.IsValid)
+        {
+            if (existing.InputAuthority != player || !existing.TryGetComponent<NetworkPlayerController>(out var controller))
             {
-                Debug.LogWarning($"Role {requestedRole} is already taken by player {owner}!");
+                RPC_RejectRole(player, requestedRole);
                 return;
             }
-        }
-
-        // Clear player's previous role claim if any
-        ClearPlayerRole(player);
-
-        // Assign the requested role
-        switch (requestedRole)
-        {
-            case PlayerRole.Blind:
-                IsBlindClaimed = true;
-                BlindPlayer = player;
-                break;
-            case PlayerRole.Deaf:
-                IsDeafClaimed = true;
-                DeafPlayer = player;
-                break;
-            case PlayerRole.Mute:
-                IsMuteClaimed = true;
-                MutePlayer = player;
-                break;
-        }
-
-        Debug.Log($"Player {player} claimed {requestedRole}!");
-
-        FindSpawnPointsInActiveScene();
-
-        Transform spawnPoint = requestedRole == PlayerRole.Blind ? blindSpawnPoint :
-                               requestedRole == PlayerRole.Mute ? muteSpawnPoint : deafSpawnPoint;
-
-        Vector3 spawnPos = spawnPoint != null ? spawnPoint.position + Vector3.up * 0.5f : Vector3.zero;
-        Quaternion spawnRot = spawnPoint != null ? spawnPoint.rotation : Quaternion.identity;
-
-        // If character is already spawned for this player, update role and position
-        NetworkObject existingObj = Runner.GetPlayerObject(player); if (existingObj != null && existingObj.IsValid)
-        {
-            var controller = existingObj.GetComponent<NetworkPlayerController>();
-            if (controller != null)
+            if (controller.Role != requestedRole)
             {
                 controller.Role = requestedRole;
-                controller.TeleportToSpawnPoint();
+                controller.TeleportToSpawnPoint(point);
             }
+            return;
         }
-        else
-        {
-            // Spawn character prefab
-            NetworkObject playerObj = Runner.Spawn(
-                playerPrefab,
-                spawnPos,
-                spawnRot,
-                player,
-                (runner, obj) =>
-                {
-                    var controller = obj.GetComponent<NetworkPlayerController>();
-                    if (controller != null) controller.Role = requestedRole;
-                }
-            );
 
-            
-            Runner.SetPlayerObject(player, playerObj);
-        }
+        var avatar = Runner.Spawn(playerPrefab, NetworkPlayerController.SpawnPosition(point), point.rotation, player,
+            (_, obj) => obj.GetComponent<NetworkPlayerController>().Role = requestedRole);
+        if (avatar) Runner.SetPlayerObject(player, avatar);
+        else RPC_RejectRole(player, requestedRole);
     }
 
-    private void ClearPlayerRole(PlayerRef player)
+    [Rpc(RpcSources.StateAuthority, RpcTargets.All)]
+    private void RPC_RejectRole(PlayerRef player, PlayerRole role)
     {
-        if (IsBlindClaimed && BlindPlayer == player)
-        {
-            IsBlindClaimed = false;
-            BlindPlayer = PlayerRef.None;
-        }
-        if (IsDeafClaimed && DeafPlayer == player)
-        {
-            IsDeafClaimed = false;
-            DeafPlayer = PlayerRef.None;
-        }
-        if (IsMuteClaimed && MutePlayer == player)
-        {
-            IsMuteClaimed = false;
-            MutePlayer = PlayerRef.None;
-        }
+        if (Runner.LocalPlayer == player && LobbyUI.Instance) LobbyUI.Instance.RoleRejected(role);
     }
 
-    [Rpc(RpcSources.All, RpcTargets.StateAuthority)]
-    public void RPC_UnclaimRole(PlayerRef player)
+    public bool TryStartLevel()
     {
-        ClearPlayerRole(player);
-
-        NetworkObject obj = Runner.GetPlayerObject(player); if (obj != null && obj.IsValid) { Runner.Despawn(obj); Runner.SetPlayerObject(player, null); }
+        if (!InLobby || !HasStateAuthority || !Runner.IsServer || !Roster.Ready) return false;
+        starting = true;
+        if (AutoKicker.Active) AutoKicker.Active.BeginShift();
+        Runner.LoadScene(SceneRef.FromIndex(2));
+        return true;
     }
 
-    // --- INetworkRunnerCallbacks ---
-    public void OnPlayerJoined(NetworkRunner runner, PlayerRef player) { }
-    
-    public void OnPlayerLeft(NetworkRunner runner, PlayerRef player)
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+    public bool TryStartOffline()
     {
-        if (HasStateAuthority)
-        {
-            NetworkObject obj = Runner.GetPlayerObject(player); if (obj != null && obj.IsValid) { Runner.Despawn(obj); Runner.SetPlayerObject(player, null); }
-            ClearPlayerRole(player);
-        }
+        if (!InLobby || Runner.GameMode != GameMode.Single || !HasStateAuthority ||
+            !GetPlayerRole(Runner.LocalPlayer).HasValue) return false;
+        starting = true;
+        Runner.LoadScene(SceneRef.FromIndex(2));
+        return true;
     }
-
-    public void OnInput(NetworkRunner runner, NetworkInput input) { }
-
-    public void OnInputMissing(NetworkRunner runner, PlayerRef player, NetworkInput input) { }
-    public void OnShutdown(NetworkRunner runner, ShutdownReason shutdownReason) { }
-    public void OnConnectedToServer(NetworkRunner runner) { }
-    public void OnDisconnectedFromServer(NetworkRunner runner, NetDisconnectReason reason) { }
-    public void OnConnectRequest(NetworkRunner runner, NetworkRunnerCallbackArgs.ConnectRequest request, byte[] token) { }
-    public void OnConnectFailed(NetworkRunner runner, NetAddress remoteAddress, NetConnectFailedReason reason) { }
-    public void OnSessionListUpdated(NetworkRunner runner, List<SessionInfo> sessionList) { }
-    public void OnCustomAuthenticationResponse(NetworkRunner runner, Dictionary<string, object> data) { }
-    public void OnHostMigration(NetworkRunner runner, HostMigrationToken hostMigrationToken) { }
-    public void OnReliableDataReceived(NetworkRunner runner, PlayerRef player, ReliableKey key, ReadOnlySpan<byte> data) { }
-    public void OnReliableDataProgress(NetworkRunner runner, PlayerRef player, ReliableKey key, float progress) { }
-    
-    public void OnSceneLoadDone(NetworkRunner runner)
-    {
-        FindSpawnPointsInActiveScene();
-
-        // Teleport active players to scene spawn points if moving into Level1
-        foreach (PlayerRef p in Runner.ActivePlayers) { NetworkObject obj = Runner.GetPlayerObject(p); if (obj != null && obj.IsValid) { var controller = obj.GetComponent<NetworkPlayerController>(); if (controller != null) controller.TeleportToSpawnPoint(); } }
-    }
-    
-    public void OnSceneLoadStart(NetworkRunner runner) { }
-    public void OnObjectEnterAOI(NetworkRunner runner, NetworkObject obj, PlayerRef player) { }
-    public void OnObjectExitAOI(NetworkRunner runner, NetworkObject obj, PlayerRef player) { }
+#endif
 }
-

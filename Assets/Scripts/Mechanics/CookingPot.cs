@@ -26,6 +26,10 @@ public class CookingPot : Appliance
     [Networked] private NetworkString<_32> secondIngredientName { get; set; }
     [Networked] private NetworkString<_32> resultDishName { get; set; }
 
+    internal string QueueStatus => isCooking ? $"{resultDishName} ready in {Mathf.CeilToInt(Mathf.Max(0, timeToCook - currentTimer))}s" :
+        isBurning ? $"Ready / burns in {Mathf.CeilToInt(Mathf.Max(0, timeToBurn - currentTimer))}s" :
+        isBurnt ? "Burnt" : firstIngredientName.ToString();
+
     private void Start()
     {
         if (progressBar == null)

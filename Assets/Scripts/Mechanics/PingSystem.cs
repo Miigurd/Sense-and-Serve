@@ -33,65 +33,48 @@ public class PingSystem : NetworkBehaviour
         }
     }
 
-    /// <summary>
-    /// Programmatically triggers a 3D ping at target position across network.
-    /// </summary>
-    public void TriggerPing(Vector3 position)
+    public void TriggerPing(Vector3 position) =>
+        GetComponent<PlayerInteract>().Send(this, PlayerInteract.Command.Ping, position: position);
+
+    public void BroadcastSignal(Color color) =>
+        GetComponent<PlayerInteract>().Send(this, PlayerInteract.Command.Signal, color: color);
+
+    internal void ApplySignal(Color color)
     {
-        if (!GameManager.ActionsAllowed) return;
-        if (Object != null && Object.IsValid)
+        foreach (var recipe in RecipeDatabase.Instance.GetRecipesForLevel(GameManager.Instance.currentLevel))
         {
-            if (HasStateAuthority)
+            if (ManagerMonitorUI.RecipeColors.TryGetValue(recipe.recipeName, out var allowed) && allowed == color)
             {
-                RPC_SpawnPingClient(position);
-            }
-            else
-            {
-                RPC_SpawnPingServer(position);
-            }
-        }
-        else
-        {
-            // Offline fallback
-            if (pingVisualPrefab != null)
-            {
-                Instantiate(pingVisualPrefab, position, Quaternion.identity);
+                RPC_KitchenSignalClient(allowed);
+                return;
             }
         }
     }
 
-    /// <summary>
-    /// Broadcasts kitchen light signal color across network.
-    /// </summary>
-    public void BroadcastSignal(Color color)
+    internal void ApplyPing(Vector3 requested)
     {
-        if (!GameManager.ActionsAllowed) return;
-        if (Object != null && Object.IsValid)
+        // Resolve a known dispatch target and send its authoritative position.
+        foreach (var table in Table.allTables)
         {
-            if (HasStateAuthority)
+            var point = table.transform.position + Vector3.up * (table.seatPosition ? 0.9f : 1f);
+            if (table.Runner == Runner && (point - requested).sqrMagnitude < 0.04f)
             {
-                RPC_KitchenSignalClient(color);
-            }
-            else
-            {
-                RPC_BroadcastKitchenSignal(color);
+                RPC_SpawnPingClient(point);
+                return;
             }
         }
-        else
+        var window = FindFirstObjectByType<OrderWindow>();
+        if (window && window.Runner == Runner && window.transform.position + Vector3.up == requested)
         {
-            // Offline fallback
-            if (SignalReceiver.Instance != null)
-            {
-                SignalReceiver.Instance.FlashLight(color);
-            }
+            RPC_SpawnPingClient(window.transform.position + Vector3.up);
+            return;
         }
-    }
-
-    [Rpc(RpcSources.All, RpcTargets.StateAuthority)]
-    private void RPC_BroadcastKitchenSignal(Color color)
-    {
-        if (!GameManager.ActionsAllowed) return;
-        RPC_KitchenSignalClient(color);
+        foreach (var ringer in FindObjectsByType<Ringer>(FindObjectsSortMode.None))
+        {
+            if (ringer.transform.position != requested) continue;
+            RPC_SpawnPingClient(ringer.transform.position);
+            return;
+        }
     }
 
     [Rpc(RpcSources.StateAuthority, RpcTargets.All)]
@@ -107,7 +90,7 @@ public class PingSystem : NetworkBehaviour
     {
         if (!GameManager.ActionsAllowed) return;
         // MIGRATION NOTE: IsOwner -> HasInputAuthority
-        if (!HasInputAuthority) return; if (!GameManager.ActionsAllowed || PauseMenuUI.IsPaused) return;
+        if (!HasInputAuthority) return; if (!GameManager.ActionsAllowed || PauseMenuUI.IsPaused || ManagerMonitorUI.BlocksWorld) return;
         
         // Only the MUTE player is allowed to use the ping system
         if (playerController.Role != PlayerRole.Mute) return;
@@ -136,7 +119,7 @@ public class PingSystem : NetworkBehaviour
                     if (clickedRinger != null)
                     {
                         // We successfully clicked a Ringer! Ask the server to spawn the ping there.
-                        RPC_SpawnPingServer(clickedRinger.transform.position);
+                        TriggerPing(clickedRinger.transform.position);
                     }
 
                     // Did the object we clicked have a SignalButton script on it?
@@ -151,16 +134,6 @@ public class PingSystem : NetworkBehaviour
         }
     }
 
-    // MIGRATION NOTE: Unified RPC attribute targets StateAuthority
-    [Rpc(RpcSources.All, RpcTargets.StateAuthority)]
-    private void RPC_SpawnPingServer(Vector3 position)
-    {
-        if (!GameManager.ActionsAllowed) return;
-        // The server receives the request, and tells EVERY connected client to play the visual effect
-        RPC_SpawnPingClient(position);
-    }
-
-    // MIGRATION NOTE: Unified RPC attribute targets all clients
     [Rpc(RpcSources.StateAuthority, RpcTargets.All)]
     private void RPC_SpawnPingClient(Vector3 position)
     {

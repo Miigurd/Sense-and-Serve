@@ -16,6 +16,10 @@ public class Hob : Appliance
     [Networked] private NetworkBool isCooking { get; set; }
     [Networked] private NetworkBool isBurning { get; set; }
 
+    internal string QueueStatus => isCooking ? $"{currentItem?.itemName} ready in {Mathf.CeilToInt(Mathf.Max(0, timeToCook - currentTimer))}s" :
+        isBurning ? $"Ready / burns in {Mathf.CeilToInt(Mathf.Max(0, timeToBurn - currentTimer))}s" :
+        currentItem ? currentItem.itemName : "";
+
     private void Start()
     {
         if (progressBar == null)

@@ -139,49 +139,39 @@ public class Table : Appliance
 
     public void DesignateOrder(string dishName)
     {
-        if (!GameManager.ActionsAllowed) return;
-        string safeDish = dishName ?? "";
-        designatedOrder = safeDish;
-
-        var occ = GetCurrentOccupant();
-        if (occ != null)
+        if (!Application.isPlaying)
         {
-            occ.DesignateOrder(safeDish);
+            designatedOrder = dishName;
+            ShowDesignation(GetCurrentOccupant(), dishName);
+            return;
         }
-
-        if (Runner != null && Runner.IsRunning)
-        {
-            if (HasStateAuthority)
-            {
-                RPC_BroadcastDesignatedTableOrder(safeDish);
-            }
-            else
-            {
-                RPC_DesignateTableOrder(safeDish, GameManager.CurrentShift);
-            }
-        }
+        var local = NetworkPlayerController.Local;
+        if (local) local.GetComponent<PlayerInteract>().Send(this, PlayerInteract.Command.Designate, dishName);
     }
 
-    [Rpc(RpcSources.All, RpcTargets.StateAuthority)]
-    public void RPC_DesignateTableOrder(string dishName, int shift)
+    internal void ApplyDesignation(string dish)
     {
-        if (!GameManager.Accepts(shift)) return;
-        string safeDish = dishName ?? "";
-        designatedOrder = safeDish;
-        RPC_BroadcastDesignatedTableOrder(safeDish);
+        if (!seatPosition || (currentOccupant && currentOccupant.CurrentState == Customer.CustomerState.Eating)) return;
+        if (dish.Length > 0 && !RecipeDatabase.Instance.GetRecipesForLevel(GameManager.Instance.currentLevel)
+                .Exists(recipe => recipe.recipeName == dish)) return;
+        if (currentOccupant && currentOccupant.Open) currentOccupant.Post(dish);
+        else if (Runner.GameMode == GameMode.Single) ShowPosted(dish);
+    }
+
+    internal void ShowPosted(string dish)
+    {
+        designatedOrder = dish;
+        RPC_ShowDesignation(currentOccupant, dish);
     }
 
     [Rpc(RpcSources.StateAuthority, RpcTargets.All)]
-    public void RPC_BroadcastDesignatedTableOrder(string dishName)
+    private void RPC_ShowDesignation(Customer customer, string dish) => ShowDesignation(customer, dish);
+
+    private static void ShowDesignation(Customer customer, string dish)
     {
-        string safeDish = dishName ?? "";
-        designatedOrder = safeDish;
-        var occ = GetCurrentOccupant();
-        if (occ != null)
-        {
-            occ.designatedOrder = safeDish;
-            occ.SetFoodImageVisible(safeDish);
-        }
+        if (!customer) return;
+        customer.designatedOrder = dish;
+        customer.SetFoodImageVisible(dish);
     }
 
     public bool IsAvailable()
@@ -211,6 +201,9 @@ public class Table : Appliance
             TriggerPlateAudio(PlateAudioAction.ServeSuccess, lastInteractingPlayer);
             return;
         }
+
+        if (seatPosition && customer && customer.Open && Customer.Plate(item))
+            customer.RPC_ServiceResult(customer.Ticket, customer.Revision, false);
 
         if (HoldableItem.IsPlatedDish(item))
         {

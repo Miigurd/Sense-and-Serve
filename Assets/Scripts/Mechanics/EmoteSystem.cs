@@ -10,30 +10,28 @@ public class EmoteSystem : NetworkBehaviour
         playerController = GetComponent<NetworkPlayerController>();
     }
 
-    private void Start()
-    {
-    }
+    private bool choosing;
 
     private void Update()
     {
-        // MIGRATION NOTE: IsOwner -> HasInputAuthority for reading local inputs
-        if (!HasInputAuthority) return; if (!GameManager.ActionsAllowed || PauseMenuUI.IsPaused) { if (EmoteWheelUI.Instance != null && EmoteWheelUI.Instance.gameObject.activeSelf) CloseWheel(); return; }
-
-        // Only the Mute Manager can use the Emote Wheel
-        if (playerController != null && playerController.Role != PlayerRole.Mute) return;
-
-        if (Keyboard.current != null)
+        if (!HasInputAuthority) return;
+        var mouse = Mouse.current;
+        if (!GameManager.ActionsAllowed || PauseMenuUI.IsPaused || ManagerMonitorUI.BlocksWorld ||
+            !playerController || playerController.Role != PlayerRole.Mute || mouse == null || !Application.isFocused)
         {
-            // When 'E' is pressed, open the wheel
-            if (Keyboard.current.eKey.wasPressedThisFrame)
-            {
-                OpenWheel();
-            }
-            // When 'E' is released, close the wheel and trigger the emote
-            else if (Keyboard.current.eKey.wasReleasedThisFrame)
-            {
-                CloseWheel();
-            }
+            if (choosing && EmoteWheelUI.Instance) EmoteWheelUI.Instance.HideWheel();
+            choosing = false;
+            return;
+        }
+        if (mouse.rightButton.wasPressedThisFrame)
+        {
+            choosing = true;
+            OpenWheel();
+        }
+        if (choosing && mouse.rightButton.wasReleasedThisFrame)
+        {
+            choosing = false;
+            CloseWheel();
         }
     }
 
@@ -58,17 +56,13 @@ public class EmoteSystem : NetworkBehaviour
         // If they didn't let go inside the deadzone, trigger the animation!
         if (selectedEmote != -1)
         {
-            RPC_TriggerEmoteServer(selectedEmote);
+            GetComponent<PlayerInteract>().Send(this, PlayerInteract.Command.Emote, emote: selectedEmote);
         }
     }
 
-    // MIGRATION NOTE: Unified RPC attribute targets StateAuthority
-    [Rpc(RpcSources.All, RpcTargets.StateAuthority)]
-    private void RPC_TriggerEmoteServer(int emoteIndex)
+    internal void ApplyEmote(int emoteIndex)
     {
-        if (!GameManager.ActionsAllowed) return;
-        // Tell everyone in the kitchen to play this animation!
-        RPC_TriggerEmoteClient(emoteIndex);
+        if (emoteIndex >= 0 && emoteIndex < 5) RPC_TriggerEmoteClient(emoteIndex);
     }
 
     // MIGRATION NOTE: Unified RPC attribute targets all clients
