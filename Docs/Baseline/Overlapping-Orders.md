@@ -79,3 +79,15 @@ Build `20261222-024324` passed all 15 Unity CLI preflight checks and the 16 repo
 Use [Verify-Controls.csx](../../Checks/Verify-Controls.csx) as the code argument to the Unity Pipeline `script_eval` command in a fresh MainMenu Play session at 1920 × 1080. Leave the Game view focused. It creates one temporary local session and switches the same avatar through all three roles with virtual devices. Check the Console for the summary and stop Play Mode. The mouse coordinates are specific to this layout.
 
 The final run passed all 22 input checks. We inspected all three role views and moved the floor return button and accessibility panel clear of the profit display. The Editor reported no Console errors and reduced shadow resolution to fit the existing light atlas. Physical vibration, audio localization and how the 0.45-second hold feels under pressure still need human feedback.
+
+## Phase 3.2d human playtest
+
+On 22 December 2026 the organizer reported that the players appeared to enjoy the session and raised no major gameplay complaints. Their only reported concern was that the in-game UI looked inconsistent. The organizer explained that the interfaces were temporary playtest versions.
+
+**Decision.** Keep the current control scheme for the next prototype. In 3.3, compare the ticket slips, dispatch panel, floor monitor and action prompts at gameplay size. Check that the same priority, selection and warning states look consistent across all three views while preserving each role's information limits.
+
+**Evidence limits.** This is a group-level account. We received no individual questionnaires, timings, scores or round-by-round results. Independent navigation, role balance, recovery without voice and the cue comparison remain open.
+
+### Follow-up trial
+
+Play with a new crew. Start with a normal shift, repeat without voice using only the printed indicators, then run practice twice to compare navigation. Include reduced motion and a grayscale display in follow-up runs. Try the route with the dark view, checking that the window, pass and table cues can be located by ear. Give the Manager one deliberate miscall. Record time to first service, recoveries, missed guests and whether each role made a decision that changed a teammate's plan. Ask about accidental holds, missed prompts and dispatch interruptions before comparing notes. Compare with the [Phase 3.1 baseline](README.md). The scripted trial cannot measure route difficulty, audibility or player comprehension.
