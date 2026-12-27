@@ -85,6 +85,8 @@ public class GameManager : NetworkBehaviour
     public override void Spawned()
     {
         if (AutoKicker.Active) AutoKicker.Active.BeginShift();
+        if (gameObject.scene.name == "Level1" && !Application.isBatchMode && !GetComponent<DinerReference>())
+            gameObject.AddComponent<DinerReference>();
         gameObject.AddComponent<TicketHUD>();
         if (HasStateAuthority)
         {
