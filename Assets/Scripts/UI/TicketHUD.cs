@@ -41,6 +41,7 @@ public sealed partial class TicketHUD : MonoBehaviour
     private void Awake()
     {
         game = GetComponent<GameManager>();
+        PrepareDiner();
         active = this;
     }
 
@@ -226,6 +227,7 @@ public sealed partial class TicketHUD : MonoBehaviour
 
     private void Update()
     {
+        if (diner && !Application.isBatchMode) BoardStyle();
         if (!Visible)
         {
             pressing = false;
@@ -364,10 +366,22 @@ public sealed partial class TicketHUD : MonoBehaviour
     {
         if (Application.isBatchMode || !NetworkPlayerController.Local) return;
         var role = NetworkPlayerController.Local.Role;
-        if (PauseMenuUI.IsPaused) { DrawOptions(role); return; }
+        if (PauseMenuUI.IsPaused) { DrawOptions(role); if(diner && role==PlayerRole.Deaf) StillOption(); return; }
         if (!Visible || day != game.ShiftNumber || menu == null) return;
         text ??= new GUIStyle(GUI.skin.label) { fontSize = 16, fontStyle = FontStyle.Bold,
             alignment = TextAnchor.MiddleLeft, clipping = TextClipping.Clip, wordWrap = false };
+        if (diner && bistro) text.font=bistro;
+        if (diner && role==PlayerRole.Deaf) StationFlags();
+        if (diner && role!=PlayerRole.Blind && SignalReceiver.Instance is { Lit:true } lamp && lamp.LastDish!=null)
+        {
+            float width=Mathf.Min(270,Screen.width*.34f);
+            float x=(Screen.width-width)/2;
+            float top=role==PlayerRole.Mute && ManagerMonitorUI.BlocksWorld && ManagerMonitorUI.Instance.FloorView ? 50 : 9;
+            Block(new Rect(x,top,width,46),Carbon);
+            Block(new Rect(x,top,width,5),lamp.Signal);
+            DishMark(lamp.LastDish,x+5,top+8,32);
+            Print(new Rect(x+43,top+5,width-46,39),"LIGHT   /   "+lamp.LastDish,Cream,18);
+        }
         if (role == PlayerRole.Mute && ManagerMonitorUI.BlocksWorld) { DrawDispatch(); return; }
         var old = GUI.matrix;
         var color = GUI.color;
@@ -377,13 +391,21 @@ public sealed partial class TicketHUD : MonoBehaviour
         bool manager = role == PlayerRole.Mute;
         bool waiter = role == PlayerRole.Blind;
         int extraRows = stations.Rows.Count + (manager || waiter ? 1 : 0) + (route != null && role != PlayerRole.Blind ? 1 : 0);
-        scale = Mathf.Min(scale, (Screen.width - 24) / 540f, Screen.height * .65f / (148 + extraRows * 27));
-        GUI.matrix = Matrix4x4.TRS(new Vector3(12, Screen.height - (148 + extraRows * 27) * scale, 0), Quaternion.identity,
+        int height=148 + extraRows * 27 + (diner ? (calls.Count-2)*27+calls.Count*15 : 0);
+        scale = Mathf.Min(scale, (Screen.width - 24) / 540f, Screen.height * .60f / height);
+        GUI.matrix = Matrix4x4.TRS(new Vector3(12, Screen.height - height * scale, 0), Quaternion.identity,
             Vector3.one * scale);
         var ink = new Color32(37,43,50,255);
         var paper = new Color32(255,241,210,255);
         void Row(int y, string value, bool light)
         {
+            if (diner)
+            {
+                bool urgent=value.Contains("Not served")||value.Contains("burns in");
+                Block(new Rect(0,y,540,27),urgent?Alert:light?Brass:y==0?Jade:Carbon);
+                Print(new Rect(10,y,520,27),value,light&&!urgent?Carbon:Cream,15);
+                return;
+            }
             GUI.color = light ? paper : ink;
             GUI.DrawTexture(new Rect(0,y,540,26), Texture2D.whiteTexture);
             GUI.color = Color.white;
@@ -393,11 +415,17 @@ public sealed partial class TicketHUD : MonoBehaviour
             while (text.fontSize > 12 && text.CalcSize(content).x > 524) text.fontSize--;
             GUI.Label(new Rect(8,y,524,26), content, text);
         }
-        Row(0, ready + priority, false);
+        Row(0, (diner?(waiter?"WAITER     /     ":manager?"MANAGER     /     ":"CHEF     /     "):"")+ ready + priority, false);
         int y = 27;
         foreach (var c in calls)
         {
             if (!c || !c.Object || !c.Object.IsValid || !c.Open) continue;
+            if(diner)
+            {
+                SlipCard(c,role,y,selected==c && (!waiter||focus==Focus.Table));
+                y+=42;
+                continue;
+            }
             Row(y, (selected == c && (!waiter || focus == Focus.Table) ? ">  " : "    ") + Slip(c,role), selected == c && (!waiter || focus == Focus.Table));
             y += 27;
         }
@@ -431,6 +459,11 @@ public sealed partial class TicketHUD : MonoBehaviour
             }
         }
         if (until > Time.unscaledTime) Row(y + 27, message, true);
+        else if (diner)
+        {
+            Block(new Rect(0,y+27,540,25),Cream);
+            Print(new Rect(10,y+27,516,25),"W A S D   Move      SPACE   Interact      ESC   Options",Carbon,13);
+        }
         GUI.matrix = old;
         GUI.color = color;
         GUI.depth = depth;

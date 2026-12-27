@@ -18,8 +18,12 @@ public sealed partial class TicketHUD
             point.y = Screen.height - point.y;
             over = rect.Contains(GUI.matrix.inverse.MultiplyPoint3x4(point));
         }
-        style ??= GUI.skin.button;
-        style.Draw(rect, new GUIContent(label), over, over && mouse.leftButton.isPressed, false, false);
+        if (diner) PaintButton(rect,label,over,over && mouse.leftButton.isPressed);
+        else
+        {
+            style ??= GUI.skin.button;
+            style.Draw(rect, new GUIContent(label), over, over && mouse.leftButton.isPressed, false, false);
+        }
         if (!over || clickedFrame == Time.frameCount || !mouse.leftButton.wasPressedThisFrame) return false;
         clickedFrame = Time.frameCount;
         return true;
@@ -96,6 +100,7 @@ public sealed partial class TicketHUD
         }
 
         Fill(new Rect(0,0,824,height),ink);
+        if(diner) Fill(new Rect(0,0,824,5),Brass);
         Label(18,10,"SERVICE    /    Dispatch" + priority,accent);
         if (Click(500,10,152,"Floor & signals")) monitor.ShowFloor(true);
         if (Click(658,10,148,"Close   [Tab]")) monitor.CloseMonitor();
@@ -116,18 +121,24 @@ public sealed partial class TicketHUD
                 c.Reply == Customer.KitchenReply.Next ? "Next" : "";
             Label(28,y,$"{(c.Priority ? "!" : "")} #{c.Ticket}   {seat}    {c.currentPatience:0}s",ink);
             Label(228,y,call,ink);
-            Label(412,y,job + "   " + reply,ink);
+            if(diner) DishMark(job,383,y+2,29);
+            Label(416,y,job + "   " + reply,ink);
             if (Click(678,y+1,126,c == selected ? "Selected" : "Select")) selected = c;
             y += 40;
         }
         if (Live(selected))
         {
-            Label(18,222,$"#{selected.Ticket}    /    Click a dish to post and signal the Chef",accent);
+            Label(18,222,$"#{selected.Ticket}    /    Choose a dish to post or repeat its light",accent);
             for (int i = 0; i < menu.Count; i++)
             {
                 string dish = menu[i].recipeName;
-                if (Click(18+264*(i%3),260+36*(i/3),258,dish,selected.Posted.ToString()!=dish))
-                    actor.Send(selected,Command.Designate,dish);
+                bool repeat=selected.Posted.ToString()==dish;
+                if (Click(18+264*(i%3),260+36*(i/3),258,repeat?"Relight "+dish:dish))
+                {
+                    if(repeat) monitor.BroadcastDishSignal(dish,ManagerMonitorUI.RecipeColors[dish]);
+                    else actor.Send(selected,Command.Designate,dish);
+                }
+                if(diner) DishMark(dish,30+264*(i%3),262+36*(i/3),28);
             }
             y = height - 136;
             if (Click(18,y,258,"Prioritize this ticket")) actor.Send(selected,Command.Priority);
