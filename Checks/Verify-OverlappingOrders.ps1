@@ -76,6 +76,12 @@ try {
     Wait-Probes 'ready=True.*avatars=3' @(1,2,3) 30
     Send-Probe 3 start
     Wait-Probes 'phase=Serving.*pass=-' @(1,2,3) 60
+    Send-Probe 3 relight
+    Wait-Probes 'lamp=1/FF3838/True' @(2)
+    Send-Probe 3 relight
+    Wait-Probes 'lamp=2/FF3838/True' @(2)
+    Wait-Probes 'lamp=2/FF3838/False' @(2,3)
+    "PASS remote Chef received repeated Manager lights and reset"
     Send-Ticket 3 priority:WindowFirst
     Wait-Probes 'priority=-1 '
     Send-Ticket 3 priority:PassFirst
@@ -96,7 +102,8 @@ try {
     Wait-Probes 'Lumpia >' @(3)
     Send-Ticket 3 send:1:Designate:Tocino 180
     Wait-Probes '#1 .*Tocino;v2;Ordering' @(2)
-    "PASS pre-seat post"
+    Wait-Probes 'lamp=3/FF6699/' @(2)
+    "PASS pre-seat post and coral light"
     Send-Ticket 3 guest:Tocino 1100
     Send-Ticket 1 take 300
     Wait-Probes '#2 .*Tocino' @(1)
@@ -104,6 +111,7 @@ try {
     Wait-Probes 'Tocino / Next' @(3)
     Send-Ticket 3 send:1:Designate:Lumpia
     Wait-Probes 'Lumpia;v3' @(2)
+    Wait-Probes 'lamp=4/FFC726/' @(2)
     Send-Ticket 2 stale:1
     Send-Ticket 2 send:1:Designate:Tocino
     if((Read-Probe 3) -notmatch 'Lumpia;v3'){throw 'stale reply or unauthorized change'}
@@ -113,6 +121,7 @@ try {
     Send-Ticket 1 send:2:Call:Tocino
     Wait-Probes 'Tocino >' @(3)
     Send-Ticket 3 send:2:Designate:Tocino
+    Wait-Probes '#2 .*Tocino;v2;' @(2)
     Send-Ticket 2 send:2:Out
     Wait-Probes 'Tocino / Out' @(3)
     Send-Ticket 3 change:2:Lumpia

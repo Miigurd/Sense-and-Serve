@@ -120,7 +120,12 @@ public class CrewProbe : MonoBehaviour
             state += " positions=" + string.Join("/", avatars.Select(p => p.Role + p.transform.position.ToString("F2")));
         }
         if (TicketTrialEnabled && local && game && game.Object && game.Object.IsValid && game.IsServing)
+        {
+            var lamp = SignalReceiver.Instance;
+            if (lamp && local.Role != PlayerRole.Blind)
+                state += $" lamp={lamp.Sequence}/{ColorUtility.ToHtmlStringRGB(lamp.Signal)}/{lamp.Lit}";
             state += TicketState(local.Role);
+        }
         return state;
     }
 
@@ -316,6 +321,11 @@ public class CrewProbe : MonoBehaviour
         var local = NetworkPlayerController.Local;
         if (!local || !GameManager.Instance) return;
         var actor = local.GetComponent<PlayerInteract>();
+        if (TicketTrialEnabled && command == "relight")
+        {
+            ManagerMonitorUI.Instance.BroadcastDishSignal("Beef Tapa", ManagerMonitorUI.RecipeColors["Beef Tapa"]);
+            return;
+        }
         if (TicketTrialEnabled && command.StartsWith("ticket:"))
         {
             TicketTrial(command, actor);
