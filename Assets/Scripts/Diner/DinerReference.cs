@@ -5,8 +5,12 @@ using UnityEngine;
 public sealed class DinerReference : MonoBehaviour
 {
     readonly Dictionary<string, Mesh> meshes = new();
+    readonly Dictionary<NetworkPlayerController,(PlayerRole role,DinerRig rig,PlayerInteract actor)> crew = new();
+    readonly Dictionary<Customer,DinerRig> diners = new();
     readonly HashSet<Renderer> hidden = new();
     Material paint;
+    float next;
+    int localLayer;
     Light sun;
     Transform backWall;
     Camera view;
@@ -45,6 +49,7 @@ public sealed class DinerReference : MonoBehaviour
 
     void Awake()
     {
+        localLayer=LayerMask.NameToLayer("LocalPlayer");
         var shader=Resources.Load<Shader>("Diner/Painted");
         paint=new Material(shader){name="Diner paint"};
         Part("Enamel counter",transform,Vector3.zero,DinerSet.Room);
@@ -78,11 +83,63 @@ public sealed class DinerReference : MonoBehaviour
     }
 
     static bool Live(Fusion.NetworkBehaviour n)=>n && n.Object && n.Object.IsValid;
+    void Discover()
+    {
+        foreach(var p in FindObjectsByType<NetworkPlayerController>(FindObjectsSortMode.None))
+        {
+            if(!Live(p))continue;
+            if(crew.TryGetValue(p,out var previous))
+            {
+                if(previous.role==p.Role)continue;
+                Destroy(previous.rig.Root.gameObject);
+            }
+            Hide(p.blindModel);Hide(p.muteModel);Hide(p.deafModel);
+            var rig=new DinerRig(this,p.Role);
+            if(p.HasInputAuthority)
+                foreach(var child in rig.Root.GetComponentsInChildren<Transform>())child.gameObject.layer=localLayer;
+            crew[p]=(p.Role,rig,p.GetComponent<PlayerInteract>());
+        }
+        foreach(var c in FindObjectsByType<Customer>(FindObjectsSortMode.None))
+        {
+            if(!Live(c)||diners.ContainsKey(c))continue;
+            if(c.visualModels!=null)foreach(var model in c.visualModels)Hide(model);
+            diners.Add(c,new DinerRig(this,null));
+        }
+    }
+
+    readonly List<NetworkPlayerController> gonePlayers=new();
+    readonly List<Customer> goneGuests=new();
+
     void LateUpdate()
     {
         var local=NetworkPlayerController.Local;
         if(backWall && Live(local))backWall.gameObject.SetActive(local.Role!=PlayerRole.Deaf);
-
+        if(Time.unscaledTime>=next)
+        {
+            next=Time.unscaledTime+.12f;
+            Discover();
+            hidden.RemoveWhere(r=>!r);
+        }
+        foreach(var (p,binding) in crew)
+        {
+            if(!Live(p)){Destroy(binding.rig.Root.gameObject);gonePlayers.Add(p);continue;}
+            var t=p.transform;
+            binding.rig.Pose(t.position-Vector3.up*.99f,t.rotation,binding.actor.heldItem,false,Time.deltaTime,Time.time);
+        }
+        foreach(var (c,rig) in diners)
+        {
+            if(!Live(c)){Destroy(rig.Root.gameObject);goneGuests.Add(c);continue;}
+            bool seated=c.assignedTable && c.assignedTable.seatPosition &&
+                (c.CurrentState==Customer.CustomerState.WaitingForFood || c.CurrentState==Customer.CustomerState.Eating);
+            var t=c.transform;
+            var pos=seated ? c.assignedTable.seatPosition.position:t.position;
+            pos.y=.012f;
+            var facing=seated?Quaternion.identity:t.rotation;
+            rig.Pose(pos,facing,false,seated,Time.deltaTime,Time.time + c.Object.Id.Raw * .71f);
+        }
+        foreach(var p in gonePlayers)crew.Remove(p);
+        foreach(var c in goneGuests)diners.Remove(c);
+        gonePlayers.Clear();goneGuests.Clear();
     }
 
     void OnDestroy()
