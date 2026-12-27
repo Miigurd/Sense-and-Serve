@@ -1,6 +1,6 @@
 # Sense and Serve — roadmap to a three-player release
 
-**Current milestone — Phase 3.** The first 3.2d crew appeared to enjoy the game and flagged inconsistent gameplay UI. Keep the simplified controls for the 3.3 diner prototype and collect the outstanding role-level evidence during follow-up tests. Phase 2 passed the human and network checks. The [original audit](Gameplay-Audit.md) is a historical baseline.
+**Current milestone — Phase 3.** The first 3.2d crew appeared to enjoy the game and flagged inconsistent gameplay UI. The 3.3b crew reported no major issues after the food, lighting and character updates. Keep the simplified controls and use the Diner as the reference for service rhythm testing. Phase 2 passed the human and network checks. The [original audit](Gameplay-Audit.md) is a historical baseline.
 
 [Gameplay research and proposed rules](Service-Design.md) · [Art direction and production guide](Art-Direction.md) · [Multiplayer verification](Multiplayer-Verification.md)
 
@@ -126,17 +126,34 @@ See the [baseline report, frames and data](Baseline/README.md). The visible and 
 
 ### 3.3 · Establish one playable art reference
 
-- [ ] Address the playtest feedback by unifying the slips, dispatch and floor views, station indicators, navigation, pause options and action prompts. Use one type scale, spacing system, icon family and set of selection, urgency and error states. Compare the same order on all three screens at gameplay size. Retest readability without color, check for overlap and ask each role to identify the next action without coaching.
+**Playable candidate · Level 1** — [Open the reference sheet](Reference/index.html) locally or [review the captures and test procedure](Reference/README.md). Keep the simplified controls. Use this reference for pacing tests and keep final art approval separate.
 
-- [ ] Test the 3D Lumpia study alongside a rigged player, an animated customer and a working station in Unity. Establish hand, plate, chair, counter and table dimensions. Check neutral geometry, all sides, moving lights, carried poses, seating and the real camera before approving the set.
+- [x] Bring the gameplay slips, dispatch, floor boards, station flags, route and action prompts, score, clock and pause options into the same palette and type system. Capture all three perspectives on the same shift.
+- [x] Give both Chef slips a plate symbol, short name, number and priority mark. Keep the flash secondary to the written order. Provide motion and static flags for heating, ready and burn risk.
+- [x] Place the Lumpia study beside three articulated roles, a regular, two other starting dishes, working stations, pass and tables. Record contact dimensions, four clay angles, lighting, carry pose, materials and icon rules.
+- [x] Exercise normal service, overlapping orders and an incorrect delivery at 1080p. Check the Waiter mask, plate alignment, pickup, wrong-table retention, recovery and unchanged collision geometry.
+- [ ] Have three players identify the next action unprompted. Check both slips under rapid updates, grayscale recognition, quiet station cues, route landmarks, UI overlap and sensory alternatives at their actual resolutions.
+- [ ] Review gestures for skill and intent, seating and hand contact in motion, test collision along real routes and profile sustained multiplayer performance. Record failures and corrections, then approve the model, material, light, icon and typography sheet before expanding the set.
 
-- [ ] Follow the [art guide](Art-Direction.md). Compare silhouettes before polishing. Build one diner corner, three role silhouettes, one regular, three starting dishes, stations, pass, route feedback and the ticket UI. Produce an approved model, material, light, icon and typography reference sheet.
-- [ ] Test normal service, a rush and a mistake at actual gameplay size from each role. Check grayscale recognition, sensory alternatives, animation contact, collisions, performance and player impressions. Record provenance and reject inconsistent or unreadable assets before expanding the asset set.
+**Visual gate.** Follow the [art guide](Art-Direction.md). The crew can distinguish each role, starter dish and cooking state without relying on color. The new view preserves navigation and interaction. Agree on one direction before replacing other rooms.
 
-- [ ] Give each persistent Chef slip a dish silhouette, short name, number and priority mark. Preserve both slips during rapid updates. Treat the kitchen flash as an optional local accent. Distinguish heating, ready and burning by shape and motion, with static equivalents for reduced motion.
-- [ ] Check that role and customer poses show skill and intent. Test counter, pass and table landmarks from the actual routes. Preserve learned distances and confirm the new visuals never expose the kitchen through the Waiter's dark view.
+### 3.3a · Visual and communication corrections
 
-**Visual gate.** The crew can distinguish each role, starter dish and cooking state without relying on color. The new view preserves navigation and interaction. Agree on one direction before replacing other rooms.
+[Playtest report and retest](Reference/README.md#phase-33-crew-playtest) · Direction provisionally accepted for testing. Resolve both reported issues before pressure tests.
+
+- [x] Restore visible Manager signals on the kitchen lights and verify repeated signals, dispatch and delivery to a remote Chef.
+- [x] Distinguish raw, cooked, plated and burnt stages for Lumpia, Beef Tapa and Tocino by shape and arrangement. [Compare the stages](Reference/Stages.png).
+- [ ] Confirm recognition from the live gameplay camera and in grayscale with the crew. Verify visibility of repeated lights, both tickets and adjacent stove indicators.
+- [x] [Crew retest](Reference/README.md#phase-33a-crew-retest) accepted food stages and flagged signal lighting and role recognition.
+
+### 3.3b · Environmental lighting and character identity
+
+- [x] Keep the accepted food stages.
+- [x] Replace the surface tint with three visible, dish-marked lamps, localized illumination, emission and a fading pulse. Preserve the written cue and dispatch behavior.
+- [x] Differentiate the crew through headwear, accessories, stance, idle gestures and movement while preserving carry poses and sensory restrictions.
+- [x] Verify signals across clients, inspect gameplay views and sample rendering performance. [3.3b evidence and retest](Reference/README.md#phase-33b--service-lamps-and-role-recognition) · 20 rendered checks and 17 multiplayer checkpoints passed.
+- [x] Complete the [3.3b crew playtest](Reference/README.md#phase-33b-crew-playtest). No major issues were reported.
+- [ ] During follow-up sessions, ask players to match the three roles without labels, identify each lit fixture in grayscale and judge how the light falls on the kitchen. Record clipping, distraction and performance before approval.
 
 ### 3.4 · Test pressure, recovery and progression
 
