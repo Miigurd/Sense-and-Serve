@@ -85,6 +85,7 @@ public sealed class DinerReference : MonoBehaviour
             }
             else {light.shadows=LightShadows.None;light.intensity*=.04f;}
         }
+        lamps=new DinerLamps(this,FindFirstObjectByType<SignalReceiver>());
     }
 
     internal Transform Dish(string label)
@@ -143,8 +144,10 @@ public sealed class DinerReference : MonoBehaviour
     readonly List<Customer> goneGuests=new();
     readonly List<HoldableItem> goneMeals=new();
 
+    DinerLamps lamps;
     void LateUpdate()
     {
+        lamps?.Update();
         var local=NetworkPlayerController.Local;
         if(backWall && Live(local))backWall.gameObject.SetActive(local.Role!=PlayerRole.Deaf);
         if(Time.unscaledTime>=next)

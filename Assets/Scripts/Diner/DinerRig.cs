@@ -8,7 +8,7 @@ internal sealed class DinerRig
     readonly Transform torso, head, notebook;
     readonly Transform[] arms=new Transform[2], elbows=new Transform[2], legs=new Transform[2], knees=new Transform[2];
     readonly bool guest, chef, manager;
-    float step, stride, carry, sit;
+    float step, stride, carry, sit, attention;
     Vector3 previous;
 
     public DinerRig(DinerReference set,PlayerRole? role)
@@ -181,10 +181,12 @@ internal sealed class DinerRig
         Root.SetPositionAndRotation(feet+Vector3.up*(.036f*Mathf.Abs(wave)+sit*.126f),facing);
         torso.localRotation=Quaternion.Euler(5*stride*(1-carry)+7*sit,3*wave,0);
         if(notebook)notebook.gameObject.SetActive(carry<.1f);
+        bool cue=chef && SignalReceiver.Instance && SignalReceiver.Instance.Lit;
+        attention=Mathf.MoveTowards(attention,cue?1:0,dt*6);
         float look=Mathf.Sin(clock*(waiter?1.1f:1.85f))*(chef?13:waiter?10:6);
         float gesture=manager?Mathf.SmoothStep(0,1,Mathf.Clamp01((Mathf.Sin(clock*2.1f)-.45f)*2))*(1-stride):0;
-        head.localRotation=Quaternion.Euler(chef?8+5*carry:manager?5-7*gesture:guest?3:0,
-            look,waiter?4*Mathf.Sin(clock*1.4f):2*wave);
+        head.localRotation=Quaternion.Euler(chef?8+5*carry-18*attention:manager?5-7*gesture:guest?3:0,
+            look*(1-attention),waiter?4*Mathf.Sin(clock*1.4f):2*wave);
         for(int i=0;i<2;i++)
         {
             int sign=i*2-1;

@@ -481,21 +481,11 @@ public class ManagerMonitorUI : MonoBehaviour
 
     public void BroadcastDishSignal(string recipeName, Color color)
     {
-        string colorName = ColorNames.ContainsKey(recipeName) ? ColorNames[recipeName] : "SIGNAL";
-        string hex = ColorUtility.ToHtmlStringRGB(color);
-
-        if (PingSystem.LocalInstance != null)
-        {
-            PingSystem.LocalInstance.BroadcastSignal(color);
-        }
+        var local = NetworkPlayerController.Local;
+        if (local && local.Role == PlayerRole.Mute && local.TryGetComponent<PingSystem>(out var ping))
+            ping.BroadcastSignal(color);
         else
-        {
-            var pingSys = Object.FindAnyObjectByType<PingSystem>();
-            if (pingSys != null) pingSys.BroadcastSignal(color);
-            else if (SignalReceiver.Instance != null) SignalReceiver.Instance.FlashLight(color);
-        }
-
-        ShowToast($"<color=#{hex}>● FLASHED {colorName}: {recipeName.ToUpper()}</color>");
+            ShowToast("Signal unavailable");
         ClearUISelection();
     }
 

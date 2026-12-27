@@ -1,5 +1,4 @@
 using UnityEngine;
-using System.Collections;
 
 public class SignalReceiver : MonoBehaviour
 {
@@ -12,50 +11,71 @@ public class SignalReceiver : MonoBehaviour
     [Tooltip("How long the flash lasts.")]
     public float flashDuration = 1.0f;
     
-    private Color originalColor = Color.white;
-    private float originalIntensity = 1f;
+    public string LastDish { get; private set; }
+    public int Sequence { get; private set; }
+    public Color Signal { get; private set; }
+    public bool Lit { get; private set; }
+    Color[] colors;
+    float[] intensities;
+    float until;
+    internal bool DedicatedLamps { get; set; }
+    public float Pulse
+    {
+        get
+        {
+            if (!Lit || flashDuration<=0) return 0;
+            float t=Mathf.Clamp01(1-(until-Time.unscaledTime)/flashDuration);
+            return Mathf.SmoothStep(0,1,t/.12f)*Mathf.SmoothStep(0,1,(1-t)/.48f);
+        }
+    }
 
     void Awake()
     {
         Instance = this;
-        
-        // Save the default state of the lights so we can revert back to normal
-        if (kitchenLights.Length > 0 && kitchenLights[0] != null)
-        {
-            originalColor = kitchenLights[0].color;
-            originalIntensity = kitchenLights[0].intensity;
-        }
+        colors = new Color[kitchenLights.Length];
+        intensities = new float[kitchenLights.Length];
     }
 
-    public void FlashLight(Color signalColor)
+    public void FlashLight(Color color)
     {
-        StopAllCoroutines();
-        StartCoroutine(FlashRoutine(signalColor));
+        if (!isActiveAndEnabled) return;
+        LastDish = null;
+        foreach (var pair in ManagerMonitorUI.RecipeColors)
+            if (pair.Value == color) { LastDish = pair.Key; break; }
+
+        for (int i=0; !DedicatedLamps && i<kitchenLights.Length; i++)
+        {
+            var lamp = kitchenLights[i];
+            if (!lamp) continue;
+            // The diner adjusts the room light after Awake. Snapshot once per burst.
+            if (!Lit) { colors[i] = lamp.color; intensities[i] = lamp.intensity; }
+            lamp.color = color;
+            lamp.intensity = intensities[i] * 3f;
+        }
+        Signal = color;
+        Sequence++;
+        Lit = true;
+        until = Time.unscaledTime + flashDuration;
     }
 
-    private IEnumerator FlashRoutine(Color flashColor)
+    void Update()
     {
-        // Flash the lights to the signal color!
-        foreach (var light in kitchenLights)
-        {
-            if (light != null)
-            {
-                light.color = flashColor;
-                light.intensity = originalIntensity * 3f; // Make it pop!
-            }
-        }
-
-        // Wait for the duration
-        yield return new WaitForSeconds(flashDuration);
-
-        // Revert the lights back to normal
-        foreach (var light in kitchenLights)
-        {
-            if (light != null)
-            {
-                light.color = originalColor;
-                light.intensity = originalIntensity;
-            }
-        }
+        if (Lit && Time.unscaledTime >= until) Restore();
     }
+
+    void Restore()
+    {
+        if (!Lit) return;
+        for (int i=0; !DedicatedLamps && i<kitchenLights.Length; i++)
+        {
+            var lamp = kitchenLights[i];
+            if (!lamp) continue;
+            lamp.color = colors[i];
+            lamp.intensity = intensities[i];
+        }
+        Lit = false;
+    }
+
+    void OnDisable() => Restore();
+    void OnDestroy() { if (Instance == this) Instance = null; }
 }
