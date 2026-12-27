@@ -293,7 +293,8 @@ public class NetworkPlayerController : NetworkBehaviour, INetworkRunnerCallbacks
             if (UnityEngine.InputSystem.Keyboard.current.wKey.isPressed) rawZ += 1f;
             if (UnityEngine.InputSystem.Keyboard.current.sKey.isPressed) rawZ -= 1f;
             if (UnityEngine.InputSystem.Keyboard.current.aKey.isPressed) rawX -= 1f;
-            if (UnityEngine.InputSystem.Keyboard.current.dKey.isPressed) rawX += 1f;
+            if (UnityEngine.InputSystem.Keyboard.current.vKey.isPressed ||
+                UnityEngine.InputSystem.Keyboard.current.dKey.isPressed) rawX += 1f;
         }
 
         Camera cam = Camera.main;

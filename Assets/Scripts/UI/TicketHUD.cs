@@ -462,7 +462,7 @@ public sealed partial class TicketHUD : MonoBehaviour
         else if (diner)
         {
             Block(new Rect(0,y+27,540,25),Cream);
-            Print(new Rect(10,y+27,516,25),"W A S D   Move      SPACE   Interact      ESC   Options",Carbon,13);
+            Print(new Rect(10,y+27,516,25),"W A S V/D   Move      SPACE   Interact      ESC   Options",Carbon,13);
         }
         GUI.matrix = old;
         GUI.color = color;
