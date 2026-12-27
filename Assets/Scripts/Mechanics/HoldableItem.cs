@@ -50,6 +50,10 @@ public class HoldableItem : NetworkBehaviour
     // We now use a networked ParentId and snap position visually in Render().
     [Networked] public NetworkId ParentId { get; set; }
 
+    // Preserve the silhouette after all recipes turn into the same disposable ash.
+    public enum BurnShape { None, Rolls, Strips, Slices }
+    [Networked] public BurnShape Scorch { get; set; }
+
     public override void Render()
     {
         if (ParentId.IsValid)

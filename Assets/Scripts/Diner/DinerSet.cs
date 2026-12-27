@@ -197,4 +197,87 @@ internal static class DinerSet
         m.Tin(Gold,x,y+.05f,z,.659f,.01f,1,32);
         m.Tin(Milk,x,y+.055f,z,.634f,.009f,1,32);
     }
+
+    public static void Food(PaintedMesh m,string name)
+    {
+        if(name=="EmptyPlate"){ Plate(m,0,0,0); return; }
+        bool plated=name.StartsWith("Plated");
+        bool burnt=name.StartsWith("Ash");
+        if(plated) Plate(m,0,0,0);
+        float y=plated?.105f:.052f;
+        const int charred=0x30252A, crack=0x95817A;
+
+        switch(name)
+        {
+            case "GroundMeat":
+                // A loose mound keeps the filling distinct from rolled wrappers.
+                for(int i=0;i<12;i++)
+                {
+                    float r=i<8?.124f:.059f;
+                    m.Round(i%2==0?0xC45548:0xED8D74,r*Mathf.Cos(i*2.4f),i<8?.045f:.105f,
+                        r*Mathf.Sin(i*2.4f),.15f,.094f,.102f,37*i,8);
+                }
+                return;
+            case "BeefStrips":
+                // Long, uncured ribbons with a fat seam.
+                for(int i=-1;i<=1;i++)
+                {
+                    m.Box(0xAC3541,0,.039f,.116f*i,.42f,.076f,.105f,.022f,i*7);
+                    m.Box(0xFFCEC1,0,.078f,.116f*i+.026f,.37f,.012f,.024f,.005f,i*7);
+                }
+                return;
+            case "PorkSlices":
+                // Two broad overlapping cuts with a pale rind.
+                for(int i=-1;i<=1;i+=2)
+                {
+                    m.Round(0xF18179,i*.083f,.058f+i*.023f,0,.264f,.071f,.39f,i*19);
+                    m.Round(0xFFD9B8,i*.183f,.072f+i*.023f,-.034f,.057f,.048f,.24f,i*19);
+                }
+                return;
+        }
+
+        if(name.Contains("Tapa") || name=="AshStrips")
+        {
+            if(plated)
+            {
+                m.Round(Milk,.151f,y,.015f,.236f,.15f,.328f);
+                for(int j=0;j<9;j++)m.Round(Paper,.15f+.058f*Mathf.Cos(j*2.4f),y+.067f,.017f+.087f*Mathf.Sin(j*2.4f),.033f,.016f,.057f,j*31,7);
+            }
+            for(int j=-2;j<=2;j++)
+            {
+                float x=plated?-.088f+.004f*j*j:j*.014f;
+                float z=(plated?.071f:.085f)*j;
+                m.Round(burnt?charred:0x753427,x,y+.006f*j,z,plated?.253f:.318f,.078f,.077f,j*10);
+                m.Box(burnt?crack:0xD98643,x,y+.006f*j+.031f,z,.124f,.012f,.018f,.004f,j*10);
+            }
+        }
+        else if(name.Contains("Lumpia") || name=="AshRolls")
+        {
+            for(int j=-1;j<=1;j+=2)
+            {
+                m.Bar(burnt?charred:Gold,new(-.18f,.068f,.088f*j),new(.18f,.068f,.088f*j),.136f);
+                m.Box(burnt?crack:Oak,.05f*j,.134f,.088f*j,.024f,.01f,.059f,.004f,-22);
+            }
+        }
+        else if(name.Contains("Tocino") || name=="AshSlices")
+        {
+            for(int j=-1;j<=1;j++)
+            {
+                float x=j*(plated?.11f:.135f);
+                float z=plated?.058f:0;
+                m.Round(burnt?charred:j==0?0xAD3822:0xCD512F,x,y+.014f*j,z,.192f,.094f,plated?.29f:.353f,-24);
+                for(int k=-1;k<=1;k++)
+                    m.Box(burnt?crack:0xFFAE50,x-.022f*k,y+.014f*j+.042f,z+.05f*k,.096f,.012f,.021f,.005f,-24);
+            }
+            if(plated)
+                for(int i=-1;i<=1;i++)
+                {
+                    m.Tin(Pine,.095f*i,.076f,-.162f,.119f,.028f);
+                    m.Tin(0xCCDC87,.095f*i,.092f,-.162f,.092f,.009f);
+                }
+        }
+        if(burnt || name=="BurntAsh")
+            for(int j=0;j<8;j++)
+                m.Round(j%2==0?Ink:crack,.208f*Mathf.Sin(j),.022f,.205f*Mathf.Cos(j),.063f,.045f,.051f,27*j,6);
+    }
 }

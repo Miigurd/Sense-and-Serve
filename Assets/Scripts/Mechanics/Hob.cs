@@ -16,6 +16,10 @@ public class Hob : Appliance
     [Networked] private NetworkBool isCooking { get; set; }
     [Networked] private NetworkBool isBurning { get; set; }
 
+    internal bool Heating => isCooking;
+    internal bool Ready => isBurning;
+    internal float SecondsLeft => Mathf.Max(0,(isCooking ? timeToCook : timeToBurn) - currentTimer);
+
     internal string QueueStatus => isCooking ? $"{currentItem?.itemName} ready in {Mathf.CeilToInt(Mathf.Max(0, timeToCook - currentTimer))}s" :
         isBurning ? $"Ready / burns in {Mathf.CeilToInt(Mathf.Max(0, timeToBurn - currentTimer))}s" :
         currentItem ? currentItem.itemName : "";
@@ -32,6 +36,8 @@ public class Hob : Appliance
             progressBar.barType = CookingProgressBar.BarType.Cooking;
             progressBar.roleFilter = CookingProgressBar.BarRoleFilter.DeafOnly;
             progressBar.EnsureUIHierarchy();
+            if (gameObject.scene.name == "Level1" && progressBar.transform.Find("ProgressCanvas") is Transform bar)
+                bar.localPosition = progressBar.offset + Vector3.up * .18f;
         }
     }
 
@@ -129,6 +135,13 @@ public class Hob : Appliance
     {
         if (newPrefab == null || currentItem == null) return;
 
+        var shape = currentItem.itemName switch
+        {
+            "CookedLumpia" => HoldableItem.BurnShape.Rolls,
+            "CookedBeefTapa" => HoldableItem.BurnShape.Strips,
+            "CookedTocino" => HoldableItem.BurnShape.Slices,
+            _ => HoldableItem.BurnShape.None
+        };
         // Despawn the old item over the network
         Runner.Despawn(currentItem.Object);
         
@@ -137,6 +150,7 @@ public class Hob : Appliance
         
         // Place the newly cooked item back onto the stove using ParentId instead of TrySetParent
         HoldableItem newItem = netObj.GetComponent<HoldableItem>();
+        newItem.Scorch = shape;
         currentItem = newItem;
         newItem.ParentId = Object.Id;
         

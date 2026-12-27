@@ -7,8 +7,9 @@ public sealed class DinerReference : MonoBehaviour
     readonly Dictionary<string, Mesh> meshes = new();
     readonly Dictionary<NetworkPlayerController,(PlayerRole role,DinerRig rig,PlayerInteract actor)> crew = new();
     readonly Dictionary<Customer,DinerRig> diners = new();
+    readonly Dictionary<HoldableItem,Transform> dishes = new();
     readonly HashSet<Renderer> hidden = new();
-    Material paint;
+    Material paint, enamel;
     float next;
     int localLayer;
     Light sun;
@@ -16,6 +17,7 @@ public sealed class DinerReference : MonoBehaviour
     Camera view;
     float initialFov;
     public Material Paint => paint;
+    public Material Enamel => enamel;
 
     internal Transform Part(string key,Transform parent,Vector3 pivot,System.Action<PaintedMesh> build)
     {
@@ -52,6 +54,9 @@ public sealed class DinerReference : MonoBehaviour
         localLayer=LayerMask.NameToLayer("LocalPlayer");
         var shader=Resources.Load<Shader>("Diner/Painted");
         paint=new Material(shader){name="Diner paint"};
+        enamel=new Material(shader){name="Lumpia enamel"};
+        enamel.SetTexture("_BaseMap",Resources.Load<Texture2D>("Diner/Lumpia_Palette"));
+        enamel.SetFloat("_Atlas",1);
         Part("Enamel counter",transform,Vector3.zero,DinerSet.Room);
         backWall=Part("Striped valance",transform,Vector3.zero,DinerSet.BackWall);
         Hide(GameObject.Find("Floor"));
@@ -82,6 +87,26 @@ public sealed class DinerReference : MonoBehaviour
         }
     }
 
+    internal Transform Dish(string label)
+    {
+        if(label=="Plated Lumpia")
+        {
+            var prefab=Resources.Load<GameObject>("Diner/Lumpia_GameStudy");
+            var plate=Instantiate(prefab,transform,false);
+            plate.name=label;
+            var r=plate.GetComponentInChildren<MeshRenderer>();
+            r.sharedMaterial=enamel;
+            plate.transform.localScale*=.70f/r.bounds.size.x;
+            var holder=new GameObject("Plate pivot").transform;
+            holder.SetParent(transform,false);
+            plate.transform.SetParent(holder,true);
+            var bounds=r.bounds;
+            plate.transform.position+=holder.position-new Vector3(bounds.center.x,bounds.min.y,bounds.center.z);
+            return holder;
+        }
+        return Part(label,transform,Vector3.zero,m=>DinerSet.Food(m,label));
+    }
+
     static bool Live(Fusion.NetworkBehaviour n)=>n && n.Object && n.Object.IsValid;
     void Discover()
     {
@@ -105,10 +130,18 @@ public sealed class DinerReference : MonoBehaviour
             if(c.visualModels!=null)foreach(var model in c.visualModels)Hide(model);
             diners.Add(c,new DinerRig(this,null));
         }
+        foreach(var food in FindObjectsByType<HoldableItem>(FindObjectsSortMode.None))
+        {
+            if(!Live(food)||food.isRestockBox||dishes.ContainsKey(food)||string.IsNullOrEmpty(food.itemName))continue;
+            var display=Dish(food.Scorch==HoldableItem.BurnShape.None ? food.itemName : "Ash"+food.Scorch);
+            Hide(food.gameObject);
+            dishes.Add(food,display);
+        }
     }
 
     readonly List<NetworkPlayerController> gonePlayers=new();
     readonly List<Customer> goneGuests=new();
+    readonly List<HoldableItem> goneMeals=new();
 
     void LateUpdate()
     {
@@ -137,9 +170,15 @@ public sealed class DinerReference : MonoBehaviour
             var facing=seated?Quaternion.identity:t.rotation;
             rig.Pose(pos,facing,false,seated,Time.deltaTime,Time.time + c.Object.Id.Raw * .71f);
         }
+        foreach(var (food,display) in dishes)
+        {
+            if(!Live(food)){Destroy(display.gameObject);goneMeals.Add(food);continue;}
+            display.SetPositionAndRotation(food.transform.position,food.transform.rotation);
+        }
         foreach(var p in gonePlayers)crew.Remove(p);
         foreach(var c in goneGuests)diners.Remove(c);
-        gonePlayers.Clear();goneGuests.Clear();
+        foreach(var food in goneMeals)dishes.Remove(food);
+        gonePlayers.Clear();goneGuests.Clear();goneMeals.Clear();
     }
 
     void OnDestroy()
@@ -147,6 +186,6 @@ public sealed class DinerReference : MonoBehaviour
         if(view)view.fieldOfView=initialFov;
         foreach(var r in hidden)if(r)r.forceRenderingOff=false;
         foreach(var mesh in meshes.Values)Destroy(mesh);
-        Destroy(paint);
+        Destroy(paint);Destroy(enamel);
     }
 }
