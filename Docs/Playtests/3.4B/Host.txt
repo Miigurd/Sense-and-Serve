@@ -1,0 +1,29 @@
+SENSE AND SERVE    /    3.4B    /    HOST GUIDE
+Three players   •   Windows   •   Allow about 20–30 minutes
+
+SETUP
+Extract the entire ZIP on each PC. Give each player their role sheet from the Playtest folder. Keep roles and host fixed. Use the game's role communication rules. Save discussion outside those rules for after each shift. Check that the Waiter can speak to the Manager, the Chef can see a posted job and the Manager can open Dispatch with Tab.
+
+Only the host runs the comparison launchers. Joiners always run Kitchen.exe. Create a fresh room for each round, share its invite privately and start at Level 1, day one. Close the game between rounds so launch settings reset. Each shift lasts three minutes. Esc does not pause the crew.
+
+FIRST PAIR    /    One shift per launcher
+Flip a coin for which to play first. Before each round, tell everyone only which launcher you chose and what to do at the opening. Ask for individual ratings immediately after each round, before anyone compares answers.
+
+Both starts should have Lumpia on the pass, a seated guest, Tapa on the hob and a second guest at the window. If that setup is missing, check the host launcher and restart. Take the second order promptly. Protect the food on the hob. Leave the Lumpia available for the decision.
+
+A    Host A.cmd
+Wait to deliver the second guest's dish until their food patience reaches halfway. Watch for a forced switch from Beef Tapa to Lumpia. Continue service. Record who noticed the change first and where the ready plate went.
+
+B    Host B.cmd
+Leave the Tapa unplated for the opening request. A matching finished original anywhere can prevent the offer or close it. The Manager opens Dispatch and decides freely. Give no advice about which option is better. Record Keep, Switch, expired, closed by plating or no offer. If the offer was missed, record why.
+
+ORDINARY SHIFT    /    Kitchen.exe for everyone
+Play one full shift with natural arrivals. Give no instructions about when to take, cook, switch or deliver. Record what actually happened. A shift without an offer is valid for pacing. If possible, play another shift for a voluntary decision. Random draws and different bonus rules make total score a poor way to choose a winner.
+
+OPTIONAL REHEARSAL    /    Host B.cmd
+After free play, try the untested branch. If switching, confirm the revised ticket, post it and redirect the matching pass or held plate. If keeping, finish the original and use the Lumpia for its first guest. In a separate opening, let the 12 seconds expire without plating Tapa. The original should stand. Label all prompted decisions as rehearsal.
+
+RETURN TOGETHER
+Collect the three completed sheets. For each round record launcher, order played, decision, reason, where the plate went, wasted food and payout if observed. Note whether a decision was voluntary or rehearsed. Include any disagreement between screens with ticket number, role and time remaining. No player names or room codes needed.
+
+Ask everyone which version they would replay and why. Describe one close call together. Was it demanding because two good plans competed, because information was unclear, or for another reason? Did someone find a way to recover?
