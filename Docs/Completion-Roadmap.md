@@ -1,10 +1,27 @@
 # Sense and Serve — roadmap to a three-player release
 
-**Current milestone — Phase 3.** The first 3.2d crew appeared to enjoy the game and flagged inconsistent gameplay UI. The 3.3b crew reported no major issues after the food, lighting and character updates. Keep the simplified controls and use the Diner as the reference for service rhythm testing. Phase 2 passed the human and network checks. The [original audit](Gameplay-Audit.md) is a historical baseline.
+**Current milestone — Phase 3.** The first 3.2d crew appeared to enjoy the game and flagged inconsistent gameplay UI. The 3.3 crew accepted the prototype direction for testing and reported missing kitchen signals and unclear food stages. The 3.3a retest accepted food stages. The 3.3b crew reported no major issues. Phase 3.4A exposed a window bottleneck. The 3.4A.1 crew found independent arrivals more natural and enjoyable. The test map survey and [six floor studies](Restaurant-Plans.html) are complete through 3.4G.1a. Next build both alternatives per restaurant in 3.4G.2. The next human trial combines 3.4B–G after the release layouts are playable. The present maps are test environments. Approve release layouts in 3.4G. Phase 2 passed the human and network checks. The [original audit](Gameplay-Audit.md) is a historical baseline.
 
 [Gameplay research and proposed rules](Service-Design.md) · [Art direction and production guide](Art-Direction.md) · [Multiplayer verification](Multiplayer-Verification.md)
 
 The proposed release scope is the existing three restaurants and six recipes on Windows, with three cooperating players and a private way to join. Confirm additional platforms, public matchmaking and campaign saves separately. Each milestone ends with a playable check. Priorities reflect impact and dependencies, not estimates of development time.
+
+## Core design principle
+
+[**Easy to understand, difficult to coordinate, satisfying to master.**](Service-Design.md#core-design-principle) Keep controls simple as decisions become more demanding. At every gameplay review, record effort, enjoyment and clarity separately for each role. Preserve pressure that rewards teamwork. Fix confusing cues, awkward inputs and blocked recovery before tuning the challenge down.
+
+## Milestone-based human playtesting
+
+Run automated Unity Editor and multiplayer checks after each implementation. Record the results and carry forward unanswered human questions. Earlier open crew checks feed the relevant milestone below. They do not require separate sessions or block the intervening subphases.
+
+| When | Human session | Decision |
+|---|---|---|
+| After 3.4G | Combined gameplay and layout trial across 3.4B–G. Include unresolved 3.2 handoff and navigation questions. | Assess order changes, tips, restaurant events, between-day choices and role workload together. Approve routes and coordination challenges before balance and final art. |
+| 3.5 | Full nine-day campaign with fresh and returning crews. | Check quota feasibility, optional earnings, pacing, recovery and difficulty across restaurants. |
+| Phase 4 | Pre-release trial with 3.6 visuals, training and accessibility options. | Verify independent onboarding, readability, navigation, alternate cues and recovery with the finished presentation. |
+| Phase 5 | Final acceptance on a packaged release candidate. | Confirm the end-to-end campaign, reconnect and replay experience on the intended machines. |
+
+Use free play first, then targeted scenarios for missing evidence. Treat the [3.4B guide](Playtests/3.4B/Host.txt) as optional comparison material. Keep old builds isolated from milestone builds. Never count an automated pass as human feedback.
 
 ## 1 · P0 — Make a shift reliable
 
@@ -111,7 +128,7 @@ See the [baseline report, frames and data](Baseline/README.md). The visible and 
 - [ ] Check that the Waiter's news changes the Manager's priorities, the Chef can change the plan and the answer affects the Waiter's route. Revise any role consistently described as waiting, copying or following instructions. Watch for one player directing every decision from a shared answer list.
 - [ ] Compare lost calls and conversation with 3.1. Keep slips if they reduce confusion while preserving communication. Remove acknowledgments if they become busywork. Cut distracting effects first when players miss essential cues.
 
-**Playtest gate.** A new trio corrects a wrong designation without losing the plate and delivers both overlapping orders to the right tables. Each player can explain a decision that changed a teammate's plan. Repeat without voice and without color, under latency and after a day change. Prefer the simpler version if crews find it clearer and equally exciting.
+**Playtest gate at 3.4G.** A new trio corrects a wrong designation without losing the plate and delivers both overlapping orders to the right tables. Each player can explain a decision that changed a teammate's plan. Repeat without voice and without color, under latency and after a day change. Prefer the simpler version if crews find it clearer and equally exciting.
 
 #### 3.2d · Simplify controls before the 3.2c human trial
 
@@ -122,7 +139,7 @@ See the [baseline report, frames and data](Baseline/README.md). The visible and 
 - [x] Show contextual prompts and hold progress. Offer clickable alternatives and local room cue and vibration options in pause.
 - [x] Verify input, role views, shift changes, privacy and overlapping deliveries in the Unity Editor and three standalone players. [Phase 3.2d results](Baseline/Overlapping-Orders.md#phase-32d-verification) cover 22 input checks, 15 preflight checks and 16 multiplayer checks.
 - [x] Record the [first 3.2d human session](Baseline/Overlapping-Orders.md#phase-32d-human-playtest). The organizer reported no major gameplay complaints. The players noticed inconsistent UI.
-- [ ] Run the remaining 3.2c checks with a fresh trio. Collect individual answers on missed prompts, accidental holds, menu friction and decisions that changed a teammate's plan. Verify wrong-order recovery, silent service and both cue modes. The human playtest gate remains open.
+- [ ] Run the remaining 3.2c checks with a fresh trio. Collect individual answers on missed prompts, accidental holds, menu friction and decisions that changed a teammate's plan. Verify wrong-order recovery, silent service and both cue modes. Include the remaining questions in the 3.4G milestone.
 
 ### 3.3 · Establish one playable art reference
 
@@ -157,55 +174,112 @@ See the [baseline report, frames and data](Baseline/README.md). The visible and 
 
 ### 3.4 · Test pressure, recovery and progression
 
-Run A–E in order after ordinary service works. Change one rule at a time and hold the other guest and supply events fixed. The numbers below are starting values for comparisons. Check quota feasibility using 3.5 before each human trial.
+Run A–E in order after ordinary service works. Change one rule at a time and hold the other guest and restaurant events fixed. The numbers below are starting values for comparisons. Use automated feasibility checks during implementation. Reserve human feedback for the combined 3.4G trial and campaign balance for 3.5.
 
 #### 3.4A · Rhythm and last call
 
-- [ ] Keep the 180-second day. Compare nine evenly spaced guests against nine arrivals at 8, 28, 48, 60, 72, 98, 118, 130 and 142 seconds. Ask crews to identify both rushes and what they used the lull for. Establish whether a fixed schedule helps before considering adaptive pacing.
-- [ ] Test one deferred arrival separately. Hold one blocked guest until both a seat and the window are free. Compare blocked time and lost opportunities with the current skipped interval. Prevent a backlog from piling up at closing.
-- [ ] Announce last call. Set the cutoff from measured walking, ordering, seating and service times. Check the final guest can finish a normal route, including a deferred arrival. The [baseline](Baseline/README.md) left the last seated guest about 0.37 seconds.
+[Trial guide, timing basis and measurements](Baseline/Rhythm.md) · Level 1 only. The original comparison runs shared a 180-second clock, nine opportunities and the existing quotas.
+
+- [x] Implement the steady comparison (8 to 142 seconds at 16.75-second intervals) and the two rushes (8, 28, 48, 60, 72, 98, 118, 130 and 142 seconds). Compare with the same guests before considering adaptive pacing.
+- [x] Compare skipped arrivals with one deferred guest under identical capacity blocks. Count blocked seconds and lost opportunities. Require a free window, available seat and ticket capacity. Expire any reservation at the cutoff.
+- [x] Announce last call at 0:38 and close admissions at 0:30 using the measured service budget. Verify the final deferred guest can still be served and the next day starts empty. The [baseline](Baseline/README.md) left about 0.37 seconds after seating.
+- [x] [Crew feedback](Baseline/Rhythm.md#phase-34a-crew-playtest) identified that an unattended order prevents a visible rush. No preference between the fixed schedules was established.
+
+#### 3.4A.1 · Natural customer flow and waiting queues
+
+[Natural flow and crew retest](Baseline/Rhythm.md#natural-flow) · Level 1 only. Eleven opportunities, four counter spots and 42 seconds of waiting patience are provisional tuning values.
+
+- [x] Vary arrivals within two rushes and a lull. Decouple entry from order taking. Show a bounded physical line that advances in order.
+- [x] Add visible waiting behavior, patience and abandonment. Keep the two-ticket limit, 180-second shift and last-call cutoff.
+- [x] Verify blocked-window pressure, route clearance, synchronized advancement, expiry, capacity and day reset.
+- [x] [Crew retest](Baseline/Rhythm.md#phase-34a1-crew-result) found the rush more natural and enjoyable. Keep the independent arrivals.
+- [x] Start patience at the first reached spot. Verify approach, promotion and expiry automatically.
 
 #### 3.4B · Guest choice and plate redirection
 
-- [ ] Compare the forced mid-patience change with a single request before plating. Let the Manager keep the original or accept a new dish for a visible shared bonus. Silence keeps the original. On acceptance, renew enough patience to finish, revise the ticket and prevent a double penalty.
-- [ ] Revisit the 3.2c situation with a guest asking to switch from Tapa to Lumpia. Let the Chef signal a late batch, the Waiter estimate travel and the Manager decide whether to redirect the ready plate. Keep the food usable either way.
-- [ ] Check crews sometimes accept and sometimes decline, can explain their choice and can reuse food already made. Reward an optional success with a shared tip. Avoid a generic combo meter.
+[Rules, comparison procedure and feedback questions](Baseline/Guest-Choice.md)
+
+- [x] Compare the forced mid-patience change with a single request before plating. Let the Manager keep the original or accept a new dish for a visible shared bonus. Silence keeps the original. On acceptance, renew enough patience to finish, revise the ticket and prevent a double penalty.
+- [x] Revisit the 3.2c situation with a guest asking to switch from Tapa to Lumpia. Let the Chef signal a late batch, the Waiter estimate travel and the Manager decide whether to redirect the ready plate. Keep the food usable either way.
+- [ ] At 3.4G, compare with a crew in paired shifts and free play. Check crews sometimes accept and sometimes decline, can explain their choice and can reuse food already made. Reward an optional success with a shared tip. Avoid a generic combo meter.
+
+- [ ] At 3.4G, collect [Waiter](Playtests/3.4B/Waiter.txt), [Chef](Playtests/3.4B/Chef.txt) and [Manager](Playtests/3.4B/Manager.txt) responses independently. Identify one choice that changed the plan and any time lost to unclear information. Separate rehearsed actions from voluntary decisions.
 
 #### 3.4C · Earned tips
 
-- [ ] Compare random triple-pay VIPs with one announced reservation per day. Show a specific condition such as serving before a marked patience line. Trial a fixed $20 bonus on top of base pay. Correct service still earns base pay after the bonus expires.
-- [ ] Compare equally skilled runs with different guest draws. Keep the change if results follow service quality more closely and a missed bonus leaves a viable day.
+[Reservation rules, verification and quota sensitivity](Baseline/Earned-Tips.md)
 
-#### 3.4D · Shortages and recovery
+- [ ] At 3.4G, observe when a crew willingly gives up a tip to protect another order. Check that everyone understands what remains payable.
 
-- [ ] Announce shortages before service and keep the $20 bulk restock. When the crew cannot afford it, test spending a few seconds at the shelf for one ingredient at a time. Require an open order, zero stock of that ingredient and no usable item already in progress.
-- [ ] Test whether recovery works during an order change and whether repeated use undermines the bulk restock. Every stranded order needs a way forward while buying supplies and planning stock remain worthwhile.
+- [x] Replace random triple-pay VIPs with one announced reservation for the third admission each day. Deliver within 30 seconds of seating for a $20 team tip. Preserve base pay after expiry.
+- [x] Compare matched deliveries across guest draws. On-time Tapa paid $60 in both runs and late Tapa paid $40. Duplicate delivery paid nothing extra.
+- [ ] At 3.5, verify that missed tips leave a viable campaign in all three restaurants.
+
+#### 3.4D · Restaurant events and stock management
+
+The [original shortage trial](Baseline/Shortages.md) is retired. A crew with cash could pay away the scripted setback immediately. Give crews a reason to anticipate demand, communicate and rearrange work.
+
+- [x] **3.4D.1 · Ordinary stock.** Remove forced shortages, forecasts and free emergency portions. Keep real consumption, waste, returns, carryover and the $20 box. Verify empty and partial crates, insufficient cash and purchase across clients. See [verification and financial risk](Baseline/Stock.md).
+- [x] **3.4D.2 · Daily event framework.** The host announces one shared event before service, including its effect and duration. Day 1 stays normal, Day 2 introduces moderate pressure and Day 3 raises it. Vary eligible events between runs without repeating within a restaurant. Support fixed test sequences and a normal fallback. [Rules and verification](Baseline/Events.md).
+- [x] **3.4D.3 · Dish of the Day.** Choose a stocked recipe, show crate coverage and cap consecutive featured standard orders at two. [Compare demand, variety, advance prep waste and sales](Baseline/Dish-of-the-Day.md) across all three menus. At 3.4G ask if crews changed prep or restock decisions and if Banquet retained enough variety.
+- [x] **3.4D.4 · Lunch Break Crowd.** [Schedule and verification](Baseline/Lunch.md). Five or six irregular opportunities, 37s or 34s of standard queue patience from first arrival and at least 25s without new admissions. Verified full lines with two open tickets, last call and service resumption. Check pace and clarity at 3.4G.
+- [x] **3.4D.5 · Supplier delays and equipment faults.** [Rules and verification](Baseline/Maintenance.md). Delay $20 restocks by 10s or 15s. Return unclaimed payments before quota evaluation. On a separate day, keep Hob 1 offline for 40s or 60s with a confirmed $15 immediate repair. Keep another hob and the pot available. Revisit timing and fees with crew data.
+- [x] **3.4D.6 · Fairness and multiplayer.** [Verification and limitations](Baseline/Event-Fairness.md). Checked all 28 featured menu and day combinations, single-event timing, role cues, concurrent purchases, teammate pickup, lobby recovery, guest choices, tips and day transitions. At 3.4G ask how each role adapted and whether the crew could anticipate the cost.
+
+| Restaurant (all three days) | Eligible pool after Day 1 |
+| --- | --- |
+| Diner / Carinderia | Dish of the Day, Lunch Break Crowd |
+| Bistro and Banquet | Both Diner events, supplier delay, equipment fault |
+
+All four events are implemented. Diner keeps its two guest events. Only standard guests receive the featured draw or shorter lunch budget. A delay needs a working terminal and a fault needs a spare hob. The host skips unavailable events.
+
+Defer price changes until balance data warrants them. Revisit large catering orders for Banquet and rain-related takeaway demand after the core pool works. An [exhausted kitchen at $19](Baseline/Stock.md) cannot earn its way back. At 3.5 measure how often crews lose every affordable route to a sale, including through missing shared ingredients. Consider limited supplier credit only if ordinary play reproduces the problem.
 
 #### 3.4E · One between-day choice
 
-- [ ] If crews want more strategy, offer one reversible choice between an extra portion of a named ingredient and a longer warning before the first burn. Expire the benefit after one day. Verify retry and day transitions cannot stack it.
+- [ ] At 3.4G ask what the crew expects to do differently tomorrow. Record time spent choosing, skips and whether the plan changed.
+
+- [x] [Optional between-day prototype and verification](Baseline/Between-Days.md). The host can select, change, undo or skip one shared benefit on the results screen. Offer one named portion or three extra seconds before the first freshly cooked dish burns. Benefits expire at closing. Repeated starts cannot stack them.
 - [ ] Keep the choice only if crews discuss a real tradeoff. Drop it if one option dominates or it slows replay. Defer an equipment economy until existing spending decisions are interesting.
 
 #### 3.4F · Give each restaurant a coordination challenge
 
-- [ ] **Diner.** Teach one complete handoff before introducing two simultaneous calls. Keep the three starter recipes and stable landmarks while learning routes.
-- [ ] **Bistro.** Add prep and contention for shared stations. Measure queues with two hobs before adding capacity. Check whether splitting work improves service.
-- [ ] **Banquet.** Once ordinary service works, test a party of two. Offer a shared tip when both plates arrive within a clearly marked interval. Measure a feasible interval for a Waiter carrying one plate at a time. Pay each successful delivery separately even when the pair misses the bonus.
-- [ ] Stagger new dishes, the first rush party and the first shortage across days. Keep a change only if players can explain the outcome and want another shift.
+- [x] Verify the Waiter's relay, the Manager's repeat and mark, the Chef's acknowledgement, and the one-plate handoff. See [restaurant rules and checks](Baseline/Restaurant-Coordination.md).
+- [ ] At 3.4G compare how returning crews recover from a missed call, measure station waits and delivery times, and ask if they want to play again.
+
+- [x] **Diner.** Guide one ticket on Day 1. Keep arrivals moving and hold queue patience while learning. Release the second call after the first sale or missed ticket. Keep the three starter recipes and stable landmarks.
+- [x] **Bistro.** Open with pot and hob work, then give two orders that need the shared pot. Keep two hobs and measure the first opportunity to clear a full station. Compare split prep with sequential prep at 3.4G.
+- [x] **Banquet.** Mark two opening tickets on Day 3. Pay each successful delivery separately. Start a provisional 15-second timer on the first paid plate and award one $20 tip for a timely second plate. Retest the interval on release routes.
+- [x] Introduce new recipes on Day 1, the first event on Day 2 and the first party on Banquet Day 3. Keep only changes that players can explain and enjoy.
+
+### 3.4G · Release level design and map overhaul
+
+- [ ] Distinguish time spent deciding which trip matters most from time lost to navigation errors. Retest missed cues and obstructed paths with the same workload.
+
+Follow the [layout research and comparison plan](Level-Design.md). Keep the existing maps for playtesting and regression checks. Use the floor studies to build the first prototypes.
+
+- [x] **3.4G.1** Defined the Diner handoff, Bistro prep split and Banquet paired delivery. Recorded [timings and obstacles](Baseline/Room-Routes.md) and an [interactive route atlas](Baseline/Route-Atlas.html). Keep all three test maps as controls.
+- [x] **3.4G.1a** Completed [architectural research and restaurant floor planning](Restaurant-Planning.md). Drew [two alternatives per restaurant](Restaurant-Plans.html) and checked static clearances with a full queue and occupied seats. Verify moving traffic and interactions in 3.4G.2–3.
+- [ ] **3.4G.2** Build two playable greyboxes per restaurant with named landmarks, room-specific queue spots and real cameras, movement and interactions.
+- [ ] **3.4G.3** Verify nonvisual return routes, alternate cues, signal visibility, order privacy, moving lines, seat access, network spawns and recovery from a wrong turn.
+- [ ] **3.4G.4** Run the combined 3.4B–G human milestone. Compare with current rooms using matched shifts, reversed test order and new and returning crews. Measure delays and missed signals. Ask which decisions changed because of a teammate.
+- [ ] **3.4G.5** Approve release geometry, stations, acoustic landmarks, lighting positions and camera bounds before 3.5. Retest after the 3.6 art pass and teach the approved layouts in Phase 4.
 
 ### 3.5 · Stabilize content and balance
 
+- [ ] Review team scores alongside each role’s effort, enjoyment and clarity. Investigate any role that is routinely overwhelmed or idle even on successful shifts.
+
 - [ ] Replace item-name substring decisions with recipe IDs. Preserve the prototype's separation of the guest's true request and the Manager's mark through the recipe ID migration. Drive the menu, chef guide, station combinations and HUD from the same data.
 - [ ] Define each restaurant's scene, quota, menu and event pool in one place. Verify every unlocked dish has reachable ingredients, a valid preparation chain and a plate. Test both input orders for combinations wherever the recipe permits them.
-- [ ] Cover all six dishes, a burnt pot, a wrong delivery, changing customer orders, VIP payouts, the $20 restock, shortages with insufficient funds and a final-day loss. Ensure a crew cannot become permanently stuck without a possible order or affordable recovery.
+- [ ] Cover all six dishes, a burnt pot, a wrong delivery, changing customer orders, earned and expired reservation tips, the $20 restock, depleted crates with insufficient funds and a final-day loss. Ensure a crew cannot become permanently stuck without a possible order or affordable recovery.
 - [ ] Measure attempted and completed orders, blocked-window time, order-to-serve time, waste, stockouts, net revenue and remaining quota per shift. Compare novice and returning crews. Test a fixed event sequence before tuning randomness.
 - [ ] Run the full nine-day campaign at normal speed without injected scores. Confirm $400, $750 and $1,100 targets, surplus transfer, dismissal, victory and a second run with no leaked state.
 
 #### 3.5a · Check fairness before adjusting quotas
 
-- [ ] Keep the $400, $750 and $1,100 quotas and surplus rules as the reference. Record the starting arrival interval of 15 seconds, 25% changing guests, 15% VIPs, $20 change reward, $30 timeout penalty and 35% shortage roll after day one. Compare matching seeds first, then vary guest draws and shortages independently.
+- [ ] Keep the $400, $750 and $1,100 quotas and surplus rules as the reference. Retain the original 15-second arrivals, 25% changing guests, 15% VIPs, $20 change reward, $30 fine and 35% shortage roll as historical controls. Test the current game with and without optional tip earnings. Compare matching seeds first, then vary guest draws and restaurant events independently.
 - [ ] Check the revenue ceiling of every planned guest sequence after changing arrivals or payouts. At 180 seconds the original clock offers 11 slots strictly before close. At a hypothetical $35 net per delivery and zero surplus, Level 3 needs 32 of 33 slots. Reject impossible schedules before testing and tune against achievable sales after movement, blocked tables, mistakes and restocks.
-- [ ] Stress-test dependence on luck. A $120 VIP Tapa is eight $15 Lumpia sales and 30% of the Diner quota. A $30 loss can erase two such sales. Compare similar crews across draws before raising targets.
+- [ ] Stress-test dependence on luck. In the earlier rules a $120 VIP Tapa represented 30% of the Diner quota. Verify that missing a $20 reservation tip still leaves a viable path in every restaurant. Compare similar crews across draws before raising targets.
 - [ ] Record offered revenue, base sales, bonuses, penalties, spending, surplus and quota remaining. Reconcile these figures with the shared receipt in Phase 4. Compare Bistro station queues, Banquet throughput and time lost to single-plate trips.
 - [ ] Time the first interaction and first successful delivery after each restart. The earlier day-two stall did not recur in the scripted control. Repeat with real crews and investigate any recurrence using role, station and shift state.
 
@@ -218,7 +292,7 @@ Run A–E in order after ordinary service works. Change one rule at a time and h
 - [ ] Reconcile every scene and runtime renderer with the inventory. Require zero unclassified visible objects. Compare rig deformation, material count, occlusion and frame times in a crowded Level 3 against the baseline.
 - [ ] Compare all three restaurants side by side. Verify role-specific views, audio cues, accessibility, camera occlusion, rigging, networking, asset references and performance in a packaged multiplayer run. Repeat the campaign checks after asset changes.
 
-**Phase 3 exit.** The playtest, visual and balance gates pass. Every shipped asset family has a recorded source, review status and intended use. No unresolved placeholder, confusing dish pair or gameplay regression remains.
+**Phase 3 exit.** The combined gameplay and balance trials pass. Verify 3.6 visuals automatically and carry the human visual review into Phase 4. Every shipped asset family has a recorded source, review status and intended use. No unresolved placeholder, confusing dish pair or gameplay regression remains.
 
 ## 4 · P1 — Teach the game and make it recoverable
 
