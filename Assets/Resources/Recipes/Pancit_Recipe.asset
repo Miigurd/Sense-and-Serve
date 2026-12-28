@@ -17,6 +17,7 @@ MonoBehaviour:
   price: 35
   dishSprite: {fileID: 21300000, guid: ecee231a31239f54bab6ec6bbd3e1a10, type: 3}
   rawPrefab: {fileID: 4437372289578151825, guid: 7327c2339a08f7e4fa1c46a7bc24bdd8, type: 3}
+  secondRawPrefab: {fileID: 96796858861442257, guid: 2d5fb0f0fdcb1724cbf2f5957ee59c07, type: 3}
   cookedPrefab: {fileID: 5720507515014461881, guid: 03aab92ca0a87e249af8721dc9974c3e, type: 3}
   platedPrefab: {fileID: 2786773287613651100, guid: 058882911d3d09f49b38df2d2f7295c5, type: 3}
   cookTime: 5
