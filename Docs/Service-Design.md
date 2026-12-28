@@ -4,6 +4,23 @@
 
 [Roadmap](Completion-Roadmap.md) · [Visual direction](Art-Direction.md) · [Existing multiplayer evidence](Multiplayer-Verification.md)
 
+## Core design principle
+
+**Easy to understand, difficult to coordinate, satisfying to master.**
+
+Keep controls simple. Let the work of remembering orders, reading the room, negotiating priorities and recovering together create the challenge. Players can enjoy feeling stretched even when they lose a sale. Mastery means a crew can spot a problem earlier, adapt its plan and explain how someone helped.
+
+Use a close call to diagnose the difficulty. Ask the players separately what they knew, what they were trying to do and what changed their plan.
+
+| What happened | Design response |
+|---|---|
+| The Waiter knew where the plate belonged, then a teammate made a case for serving another guest first. | Preserve the choice. Check whether both plans can work in different situations. |
+| The Waiter missed a silent destination change or the Chef could not tell which ticket was selected. | Repair the feedback and repeat the same challenge before reducing pressure. |
+| Everyone understood the tradeoff but one role could only watch. | Give that player useful information or a way to influence the outcome through an existing action. |
+| A mistake left no way back, even when the crew recognized it immediately. | Test a recovery that costs time or a missed opportunity. Make the consequence understandable. |
+
+Measure mental effort, enjoyment and clarity separately. A demanding shift can be a success. A high score alone cannot tell us whether the decisions were interesting. Teach the ordinary handoff first, add one source of pressure at a time, then combine familiar demands.
+
 ## The moment to build first
 
 A plate of Lumpia is ready for table 2. The Waiter hears the pass, but also knows there's a new guest at the window. The Manager sees that table 2 still has time and marks the window first. The Waiter takes the order and calls “Tapa, ticket four.” The Chef sees the new slip, taps “Next” and lifts a pan just before it burns.
@@ -60,7 +77,9 @@ Keep the cast skilled and expressive. Use Waiter, Chef and Manager as the promin
 
 ## Pressure, recovery and money
 
-[CustomerManager](../Assets/Scripts/Mechanics/CustomerManager.cs) schedules every 15 seconds, skips blocked opportunities and rolls 25% changing guests and 15% VIPs. [Customer](../Assets/Scripts/Mechanics/Customer.cs) changes a difficult guest's request at half patience, adds $20 on success or takes $30 at timeout, and pays triple for VIPs. [GameManager](../Assets/Scripts/Mechanics/GameManager.cs) can introduce a 35% shortage roll after day one. The [recipe assets](../Assets/Resources/Recipes) and current payouts expose two useful stress tests.
+**Current prototype.** The Diner has [variable arrival windows](Baseline/Rhythm.md#natural-flow). Guests can [request a switch](Baseline/Guest-Choice.md), and the [third admitted guest](Baseline/Earned-Tips.md) offers a time-sensitive team tip. The two types of tip apply to different guests. Unused stock carries over. A $20 box refills one crate. [Restaurant events](Baseline/Events.md) can favor a dish or bring a [lunch crowd](Baseline/Lunch.md) followed by a pause. Standard guests reaching the line during lunch have less queue time. Seated patience stays unchanged. Bistro and Banquet can instead require [ordering supplies ahead or working around a broken hob](Baseline/Maintenance.md). Keep base service valuable. Ask about priorities during the combined 3.4G trial and verify campaign affordability in 3.5.
+
+**Historical comparison.** The original [CustomerManager](../Assets/Scripts/Mechanics/CustomerManager.cs) schedules every 15 seconds, skips blocked opportunities and rolls 25% changing guests and 15% VIPs. [Customer](../Assets/Scripts/Mechanics/Customer.cs) changes a difficult guest's request at half patience, adds $20 on success or takes $30 at timeout, and pays triple for VIPs. [GameManager](../Assets/Scripts/Mechanics/GameManager.cs) previously used a 35% shortage roll after day one. The [recipe assets](../Assets/Resources/Recipes) and current payouts expose two useful stress tests.
 
 - One Level 1 VIP Tapa pays $120, equal to eight standard Lumpia or 30% of the $400 target. At Level 1 Tapa is the only dish meeting the VIP price threshold. A $30 penalty removes two standard Lumpia sales when funds allow. Compare two equally skilled runs with different guest mixes before raising quotas.
 - A 180-second day starts the first arrival timer at 15 seconds. Only 11 scheduled ticks occur strictly before closing. The last at 165 leaves 15 seconds for walking, the eight-second order, seating and service. At a hypothetical $35 net per delivery, Level 3 needs 32 of 33 such slots across three days from zero surplus. This is a sensitivity check, not an observed win rate. A blocked window costs a whole interval.
@@ -69,13 +88,13 @@ Keep the cast skilled and expressive. Use Waiter, Chef and Manager as the promin
 |---|---|---|
 | A. Rhythm | Keep 180 seconds. Compare equal counts of guests in a steady schedule and a wave. Try arrivals at 8, 28, 48, 60, 72, 98, 118, 130 and 142 seconds. Hold one deferred arrival until a seat and window free up. Mark last call. | Players recognize two rushes and can use the lull. No new guest arrives too late to finish a normal route. Set final cutoff from measured service times. |
 | B. Guest choice | Replace the forced “Karen” switch with a guest who asks once before plating. Manager can keep the original or accept a different dish for a visible bonus. Silence keeps the original. On acceptance refresh enough patience to finish. No double penalty. | The group sometimes says yes and sometimes no, can explain the decision and can redirect existing food. |
-| C. Earned tips | Compare current VIPs with one announced reservation per day paying base price plus a fixed $20 for meeting a clear condition. Example: serve before the marked patience line. Pay base for ordinary correct service. | Results track service quality more closely than the random draw. A missed bonus still leaves a viable day. |
-| D. Recovery | Announce shortages before service. Keep the $20 bulk restock. If cash is low, allow one ingredient at a time by spending a few seconds at the supply shelf. Limit to an outstanding order with zero stock and no usable item in progress. | No unwinnable order remains stranded and free supplies don't replace normal planning. |
+| C. Earned tips | Compare the old VIP draw against one reservation per day. Deliver in the first 30 seconds after seating for $20 extra. A later correct delivery still earns base price. | Results track service quality more closely than the random draw. A missed bonus still leaves a viable day. |
+| D. Restaurant events | Announce one change before service. Let the crew anticipate demand and manage real stock. | Players can explain how the event influenced preparation, spending and coordination. |
 | E. Between days | Test a choice between one extra portion of a named ingredient and a longer warning before the first burn. Expire it after one day. | Players discuss a real tradeoff. Drop it if one option always wins or it slows replay. |
 
-Change one rule at a time. Freeze the guest mix and supply events for comparisons. Keep $400/$750/$1,100 and surplus as the reference settings. Recheck that the full planned deck actually supports each target after changing payouts or arrival counts. Reject mathematically impossible schedules before playtesting. Use expected feasible sales after walking, blocked tables, mistakes and supply cost for final targets.
+Change one rule at a time. Freeze the guest mix, starting stock and restaurant events for comparisons. Keep $400/$750/$1,100 and surplus as the reference settings. Recheck that the full planned deck actually supports each target after changing payouts or arrival counts. Reject mathematically impossible schedules before playtesting. Use expected feasible sales after walking, blocked tables, mistakes and supply cost for final targets.
 
-**Restaurant progression.** Diner teaches one handoff, then two simultaneously. Bistro adds prep and shared station contention. Banquet tries a party of two with a shared tip if two plates land close together. Both dishes still earn base pay separately. Test this late because the Waiter carries one item at a time. Don't introduce a new dish, a rushing party and a first shortage on the same day.
+**[Restaurant progression](Baseline/Restaurant-Coordination.md).** Diner guides one ticket before unlocking two. Bistro opens with parallel pot and hob work, then tests two orders sharing the pot. Banquet introduces Pork Sinigang on Day 1, an event on Day 2 and a pair on Day 3. Each successful delivery pays immediately. A second delivery within 15 seconds adds a shared $20 tip. Recheck the timer with a Waiter carrying one plate at a time on the release layout.
 
 ## How to decide what survives
 
