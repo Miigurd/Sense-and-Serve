@@ -97,6 +97,14 @@ public sealed partial class TicketHUD
         string status=waiter?(repeat?"REPEAT":c.Relayed.Length>0?"SENT":"PRIVATE"):
             c.Reply==Customer.KitchenReply.Out?"OUT OF STOCK":c.Reply==Customer.KitchenReply.Next?"NEXT":
             !chef&&c.Relayed.Length>0?"Call   "+c.Relayed:"";
+        if (!waiter && c.Reply == Customer.KitchenReply.Late) status = "LATE";
+        if (c.ChoiceOpen && role == PlayerRole.Mute)
+        {
+            status = $"Tab   Switch? {c.ChoiceSeconds}s";
+            urgent = true;
+        }
+        else if (c.ChoiceOpen && chef && status == "") status = "Switch pending";
+        else if (c.TipEligible && status == "") status = "+$20 on service";
         Block(new Rect(0,y,540,40),Cream);
         Block(new Rect(0,y,70,40),chosen?Brass:Carbon);
         Print(new Rect(7,y,60,40),(chosen?"> ":"")+"#"+c.Ticket,chosen?Carbon:Cream,19);

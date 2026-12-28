@@ -9,6 +9,12 @@ internal sealed class StationReadout
     private readonly Appliance[] stations = Object.FindObjectsByType<Appliance>(FindObjectsSortMode.None)
         .OrderBy(a => a.name).ToArray();
     private readonly List<string> parts = new();
+    private readonly IngredientCrate[] crates;
+    private RecipeData special;
+    private int menuDay;
+
+    internal StationReadout() => crates = stations.OfType<IngredientCrate>().ToArray();
+
     internal readonly List<string> Rows = new();
 
     internal void Refresh(PlayerRole role)
@@ -29,6 +35,20 @@ internal sealed class StationReadout
             Flush("Seats");
         }
         if (role != PlayerRole.Deaf) return;
+        var game = GameManager.Instance;
+        if (game && game.Today.Kind == RestaurantEventKind.FeaturedDish)
+        {
+            if (menuDay != game.ShiftNumber)
+            {
+                special = RecipeDatabase.Instance.GetRecipeByName(game.Today.Dish.ToString());
+                menuDay = game.ShiftNumber;
+            }
+            if (special)
+            {
+                int count = special.Portions(crates);
+                Rows.Add($"Special / {special.recipeName} / {count} in crates" + (count <= 2 ? " / Low" : ""));
+            }
+        }
         foreach (var a in stations)
         {
             if (!a || !a.Object || !a.Object.IsValid) continue;
@@ -53,6 +73,9 @@ internal sealed class StationReadout
             parts.Add(crate.ingredientPrefab.name + " " + crate.currentStock);
         }
         Flush("Stock");
+        if (stations.Any(a => a is IngredientCrate c && c && c.Object && c.Object.IsValid &&
+            !c.isInfiniteStock && c.currentStock == 0))
+            Rows.Add($"Empty crate   /   Restock box ${RestockStation.BulkCost}");
     }
 
     private void Flush(string title)

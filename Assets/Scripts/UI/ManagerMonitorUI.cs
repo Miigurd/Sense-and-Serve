@@ -352,12 +352,15 @@ public class ManagerMonitorUI : MonoBehaviour
         if (tabIndex == 1 && dishesScrollRect != null) dishesScrollRect.verticalNormalizedPosition = 1f;
     }
 
+    private OrderWindow lineWindow;
     private void UpdateLiveStatus()
     {
         // 1. Order Window & Serving Window (intentionally show NO customer archetypes or orders; Blind Waiter communicates by mouth)
         if (orderWindowStatusText != null)
         {
-            orderWindowStatusText.text = "";
+            if (!lineWindow) lineWindow = Object.FindFirstObjectByType<OrderWindow>();
+            orderWindowStatusText.text = lineWindow && lineWindow.Object && lineWindow.Object.IsValid && lineWindow.WaitingCount > 0
+                ? $"{lineWindow.WaitingCount} in line" + (lineWindow.AtCapacity ? " · Hold" : "") : "";
         }
         if (servingWindowStatusText != null)
         {

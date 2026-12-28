@@ -69,9 +69,12 @@ public sealed partial class TicketHUD
         int depth = GUI.depth;
         GUI.depth = -10;
         float height = 412 + 36 * Mathf.CeilToInt(menu.Count / 3f);
-        float scale = Mathf.Min(Screen.width / 870f, Screen.height / (height + 32), 1.6f);
+        float choicesY = height;
+        foreach (var guest in calls)
+            if (Live(guest) && guest.ChoiceOpen) height += 44;
+        float scale = Mathf.Min(Screen.width / 870f, Screen.height / (choicesY + 120), 1.6f);
         GUI.matrix = Matrix4x4.TRS(new Vector3((Screen.width - 824*scale)/2,
-            (Screen.height - height*scale)/2,0), Quaternion.identity, Vector3.one * scale);
+            (Screen.height - (choicesY+88)*scale)/2,0), Quaternion.identity, Vector3.one * scale);
         var ink = new Color32(29,40,49,255);
         var paper = new Color32(255,241,210,255);
         var accent = new Color32(250,184,88,255);
@@ -101,13 +104,15 @@ public sealed partial class TicketHUD
 
         Fill(new Rect(0,0,824,height),ink);
         if(diner) Fill(new Rect(0,0,824,5),Brass);
-        Label(18,10,"SERVICE    /    Dispatch" + priority,accent);
+        var challenge = ChallengeLine(game);
+        Label(18,10,challenge.Length > 0 ? challenge : "SERVICE    /    Dispatch" + priority,accent);
         if (Click(500,10,152,"Floor & signals")) monitor.ShowFloor(true);
         if (Click(658,10,148,"Close   [Tab]")) monitor.CloseMonitor();
         Label(18,50,ready + "      " + (route ?? "Waiter empty-handed"),paper);
         if (Click(18,88,180,"Window first")) actor.Send(game,Command.WindowFirst);
         if (Click(204,88,180,"Pass first")) actor.Send(game,Command.PassFirst);
-        Label(402,88,"Choose the same priority again to clear it.",paper);
+        var booking = ReservationLine(game);
+        Label(402,88,booking.Length > 0 ? booking : "Choose the same priority again to clear it.",accent);
         float y = 136;
         if (calls.Count == 0) Label(18,y,"Waiting for the first order at the window.",paper);
         foreach (var c in calls)
@@ -115,10 +120,11 @@ public sealed partial class TicketHUD
             if (!Live(c)) continue;
             Fill(new Rect(18,y,788,34), c == selected ? accent : paper);
             string seat = c.assignedTable ? c.assignedTable.name.Replace("DiningTable_", "T") : "Seating";
+            if (c.PartyMember) seat += " Pair";
             string call = c.Relayed.Length > 0 ? c.Relayed.ToString() : c.RepeatRequested ? "Repeat requested" : "No relay";
             string job = c.Posted.Length > 0 ? c.Posted.ToString() : "Unposted";
             string reply = c.Reply == Customer.KitchenReply.Out ? "Out of stock" :
-                c.Reply == Customer.KitchenReply.Next ? "Next" : "";
+                c.Reply == Customer.KitchenReply.Next ? "Next" : c.Reply == Customer.KitchenReply.Late ? "Late" : "";
             Label(28,y,$"{(c.Priority ? "!" : "")} #{c.Ticket}   {seat}    {c.currentPatience:0}s",ink);
             Label(228,y,call,ink);
             if(diner) DishMark(job,383,y+2,29);
@@ -140,7 +146,7 @@ public sealed partial class TicketHUD
                 }
                 if(diner) DishMark(dish,30+264*(i%3),262+36*(i/3),28);
             }
-            y = height - 136;
+            y = choicesY - 136;
             if (Click(18,y,258,"Prioritize this ticket")) actor.Send(selected,Command.Priority);
             if (Click(282,y,258,"Ask for repeat")) actor.Send(selected,Command.Repeat);
             if (Click(546,y,260,"Clear posting",selected.Posted.Length>0)) actor.Send(selected,Command.Designate);
@@ -154,6 +160,19 @@ public sealed partial class TicketHUD
             Redirect(Command.RoutePass,18,"Route pass plate here");
             Redirect(Command.RouteHands,416,"Route held plate here");
             Label(18,y+82,"Redirect only a matching dish. The Waiter chooses where to walk.",paper);
+        }
+        foreach (var guest in calls)
+        {
+            if (!Live(guest) || !guest.ChoiceOpen) continue;
+            bool known = !string.IsNullOrEmpty(guest.Proposal);
+            Label(18, choicesY, $"#{guest.Ticket}   Switch to {guest.Proposal}?   {guest.ChoiceSeconds}s   /   No reply keeps order", accent);
+            if (Click(480, choicesY, 128, "Keep original", known)) actor.Send(guest, Command.KeepOrder);
+            if (Click(614, choicesY, 192, $"Switch   +${Customer.ChangeTip} if served", known))
+            {
+                selected = guest;
+                actor.Send(guest, Command.AcceptChange);
+            }
+            choicesY += 44;
         }
         GUI.matrix = old;
         GUI.color = color;

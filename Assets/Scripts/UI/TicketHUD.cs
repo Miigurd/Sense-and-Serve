@@ -20,6 +20,18 @@ public sealed partial class TicketHUD : MonoBehaviour
     private Fusion.NetworkId passId;
     private string route, priority;
     private AudioClip bell;
+    private int announcedShift, cueShift;
+    private EventCue lastCue;
+
+    public static int EventSound(EventCue signal, PlayerRole role) =>
+        role == PlayerRole.Deaf ? -1 : signal switch
+        {
+            EventCue.Briefing => 5,
+            EventCue.Pressure => 6,
+            EventCue.Ready => 7,
+            EventCue.Paid => 8,
+            _ => -1
+        };
     private WaiterNavigation navigation;
     private bool spatial = true;
 
@@ -125,10 +137,12 @@ public sealed partial class TicketHUD : MonoBehaviour
         passId = id;
         ready = plate ? "READY  " + plate.recipeName + Destination(onPass) :
             onPass ? "Pass occupied" : "Pass clear";
-        if (local.Role == PlayerRole.Mute && window)
+        if (local.Role == PlayerRole.Mute && window && window.Object && window.Object.IsValid)
         {
+            if (window.WaitingCount > 0)
+                ready += $"   / Line {window.WaitingCount}" + (window.AtCapacity ? " · Hold" : "");
             var guest = window.GetWaitingCustomer();
-            if (guest && guest.Object && guest.Object.IsValid && guest.CurrentState == Customer.CustomerState.WaitingToOrder)
+            if (window.WaitingCount == 0 && guest && guest.Object && guest.Object.IsValid && guest.CurrentState == Customer.CustomerState.WaitingToOrder)
                 ready += "   / Guest waiting";
         }
 
@@ -216,6 +230,8 @@ public sealed partial class TicketHUD : MonoBehaviour
         ? focus == Focus.Table && !string.IsNullOrEmpty(selected.WaiterRequest)
         : role == PlayerRole.Deaf && selected.Posted.Length > 0);
 
+    private bool OfferLate => Live(selected) && selected.ChoiceOpen && selected.Reply == Customer.KitchenReply.Next;
+
     private void Respond(PlayerRole role, bool held)
     {
         pressing = false;
@@ -223,7 +239,7 @@ public sealed partial class TicketHUD : MonoBehaviour
         if (!CanRespond(role)) return;
         var actor = NetworkPlayerController.Local.GetComponent<PlayerInteract>();
         if (role == PlayerRole.Blind) actor.Send(selected, Command.Call, selected.WaiterRequest);
-        else actor.Send(selected, held ? Command.Out : Command.Next);
+        else actor.Send(selected, held ? Command.Out : OfferLate ? Command.Late : Command.Next);
     }
 
     private void Update()
@@ -238,6 +254,29 @@ public sealed partial class TicketHUD : MonoBehaviour
         if (Time.unscaledTime >= refresh || day != game.ShiftNumber || lastRole != NetworkPlayerController.Local.Role) Refresh();
         var player = NetworkPlayerController.Local;
         var role = player.Role;
+        var signal = game.CurrentCue;
+        if (signal != lastCue || cueShift != game.ShiftNumber)
+        {
+            int sound = EventSound(signal, role);
+            // Collection restores the standing supplier reminder without replaying the briefing.
+            if (sound >= 0 && !Application.isBatchMode &&
+                (signal != EventCue.Briefing || cueShift != game.ShiftNumber))
+            {
+                EnsureAudio();
+                result.PlayOneShot(clips[sound], .45f);
+            }
+            lastCue = signal;
+            cueShift = game.ShiftNumber;
+        }
+        if (game.LastCall && announcedShift != game.ShiftNumber && !Application.isBatchMode)
+        {
+            announcedShift = game.ShiftNumber;
+            if (role != PlayerRole.Deaf)
+            {
+                EnsureAudio();
+                result.PlayOneShot(clips[4], .55f);
+            }
+        }
         var keys = Keyboard.current;
         if (role == PlayerRole.Blind && !Application.isBatchMode)
         {
@@ -309,7 +348,8 @@ public sealed partial class TicketHUD : MonoBehaviour
         {
             cue = gameObject.AddComponent<AudioSource>();
             result = gameObject.AddComponent<AudioSource>();
-            clips = new[] { Tone(360, .05f), Tone(880, .27f), Tone(1320, .12f), Tone(580, .08f, true) };
+            clips = new[] { Tone(360, .05f), Tone(880, .27f), Tone(1320, .12f), Tone(580, .08f, true), Tone(460, .29f, true),
+                Tone(715, .17f), Tone(285, .14f, true), Tone(1080, .22f, true), Tone(510, .12f) };
         }
     }
 
@@ -353,14 +393,70 @@ public sealed partial class TicketHUD : MonoBehaviour
     internal static string Slip(Customer c, PlayerRole role)
     {
         var seat = c.assignedTable ? c.assignedTable.name.Replace("DiningTable_", "T") : "Seating";
-        string line = $"#{c.Ticket}  {seat}  " + (c.Priority ? "! " : "");
+        string line = $"#{c.Ticket}  {seat}  " + (c.PartyMember ? "Pair / " : "") + (c.Priority ? "! " : "");
         if (role == PlayerRole.Blind)
             return line + (c.RequestVersion > 1 ? "Changed: " : "") + c.WaiterRequest +
                 (c.RepeatRequested ? "  / Repeat!" : c.Relayed.Length > 0 ? "  / Sent" : "");
         if (role == PlayerRole.Mute && c.Relayed.Length > 0) line += c.Relayed + " > ";
         line += c.Posted.Length == 0 ? (c.RequestVersion > 1 ? "Changed" : "Awaiting mark") : c.Posted.ToString();
         if (c.Reply != Customer.KitchenReply.None) line += " / " + c.Reply;
+        if (role == PlayerRole.Mute && c.ChoiceOpen) line += $" / Tab: switch? {c.ChoiceSeconds}s";
         return line;
+    }
+
+    // No dish, table assignment or hidden request is exposed by the announcement.
+    public static string ChallengeLine(GameManager shift)
+    {
+        if (!shift.IsServing) return "";
+        if (shift.GuidedOpening)
+        {
+            var first = shift.GuidedOrder;
+            if (!first || !first.Object || !first.Object.IsValid) return "First order / Waiter takes the window call";
+            if (first.Posted.Length > 0) return "Chef plates at pass / Waiter serves #" + first.Ticket;
+            if (first.RepeatRequested) return "Waiter repeats the call / Manager checks it";
+            return first.Relayed.Length == 0 ? "Waiter relays / Manager checks dispatch" : "Manager marks the dish for the Chef";
+        }
+        if (shift.currentLevel == 2 && shift.ShiftNumber == 1)
+        {
+            if (shift.Admissions <= 2) return "Split prep / One board, one pot, two hobs";
+            if (shift.Admissions <= 5) return "Share the pot / Clear it before the next batch";
+        }
+        return shift.Party switch
+        {
+            GameManager.PairState.Expected or GameManager.PairState.Together =>
+                $"Pair / Serve both within {GameManager.PairSeconds}s for +${GameManager.PairTip}",
+            GameManager.PairState.FirstPaid when shift.PairRemaining > 0 =>
+                $"Pair / First paid / {Mathf.CeilToInt(shift.PairRemaining)}s left for +${GameManager.PairTip}",
+            GameManager.PairState.Tipped => $"Pair served / +${GameManager.PairTip} team tip",
+            GameManager.PairState.FirstPaid or GameManager.PairState.Missed => "Pair tip missed / Each sale still pays",
+            _ => ""
+        };
+    }
+
+    public static string ReservationLine(GameManager shift)
+    {
+        switch (shift.Booking)
+        {
+            case GameManager.BookingState.Expected:
+                return $"3rd guest reserved   /   +${Customer.ReservationTip} in {Customer.ReservationSeconds}s seated";
+            case GameManager.BookingState.Tipped:
+                return $"Reservation served   /   +${Customer.ReservationTip} team tip";
+            case GameManager.BookingState.BaseOnly:
+                return "Reservation served   /   Base price paid";
+            case GameManager.BookingState.Missed:
+                return "Reservation left   /   No sale";
+            case GameManager.BookingState.Active:
+                var guest = shift.ReservedGuest;
+                if (!guest || !guest.Object || !guest.Object.IsValid || guest.Ticket == 0)
+                    return $"Reserved guest   /   +${Customer.ReservationTip} in {Customer.ReservationSeconds}s seated";
+                string label = $"Reservation #{guest.Ticket}   /   ";
+                if (guest.CurrentState != Customer.CustomerState.WaitingForFood)
+                    return label + $"+${Customer.ReservationTip} in {Customer.ReservationSeconds}s seated";
+                int left = Mathf.CeilToInt(Mathf.Min(guest.TipSecondsLeft, shift.timeRemaining));
+                return label + (left > 0 ? $"Serve in {left}s for +${Customer.ReservationTip}" : "Tip expired, base pay remains");
+            default:
+                return "";
+        }
     }
 
     private void OnGUI()
@@ -391,7 +487,10 @@ public sealed partial class TicketHUD : MonoBehaviour
         float scale = Mathf.Clamp(Screen.width / 1280f, .65f, 1.5f);
         bool manager = role == PlayerRole.Mute;
         bool waiter = role == PlayerRole.Blind;
-        int extraRows = stations.Rows.Count + (manager || waiter ? 1 : 0) + (route != null && role != PlayerRole.Blind ? 1 : 0);
+        string booking = ReservationLine(game);
+        string challenge = ChallengeLine(game);
+        var supply = NetworkPlayerController.Local.GetComponent<PlayerInteract>().SupplyPrompt;
+        int extraRows = (challenge.Length > 0 ? 1 : 0) + (supply.Length > 0 ? 1 : 0) + (booking.Length > 0 ? 1 : 0) + stations.Rows.Count + (manager || waiter ? 1 : 0) + (route != null && role != PlayerRole.Blind ? 1 : 0);
         int height=148 + extraRows * 27 + (diner ? (calls.Count-2)*27+calls.Count*15 : 0);
         scale = Mathf.Min(scale, (Screen.width - 24) / 540f, Screen.height * .60f / height);
         GUI.matrix = Matrix4x4.TRS(new Vector3(12, Screen.height - height * scale, 0), Quaternion.identity,
@@ -418,6 +517,13 @@ public sealed partial class TicketHUD : MonoBehaviour
         }
         Row(0, (diner?(waiter?"WAITER     /     ":manager?"MANAGER     /     ":"CHEF     /     "):"")+ ready + priority, false);
         int y = 27;
+        if (supply.Length > 0) { Row(y, supply, true); y += 27; }
+        if (challenge.Length > 0) { Row(y, challenge, true); y += 27; }
+        if (booking.Length > 0)
+        {
+            Row(y, booking, true);
+            y += 27;
+        }
         foreach (var c in calls)
         {
             if (!c || !c.Object || !c.Object.IsValid || !c.Open) continue;
@@ -443,7 +549,7 @@ public sealed partial class TicketHUD : MonoBehaviour
         if (!manager)
         {
             bool available = CanRespond(role);
-            string tap = waiter ? "Replay" : "Next";
+            string tap = waiter ? "Replay" : OfferLate ? "Late" : "Next";
             string hold = waiter ? "Relay" : "Out of stock";
             Row(y, available ? (waiter ? "" : "Q Job   ") + $"E {tap}    Hold E {hold}" :
                 waiter ? "E   Replay cue" : "Waiting for a posted job", false);
