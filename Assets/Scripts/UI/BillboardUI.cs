@@ -222,7 +222,8 @@ public class BillboardUI : MonoBehaviour
         var local = NetworkPlayerController.Local;
         if (local && local.Object && local.Object.IsValid)
         {
-            if (local.Role == targetRole)
+            // Manual purchase and refill panels belong to the person who opened them.
+            if (isManuallyOpen || local.Role == targetRole)
                 return local.transform;
             return null; // Local player has a different role
         }
