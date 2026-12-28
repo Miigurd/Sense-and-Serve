@@ -6,8 +6,10 @@ public class CustomerManager : NetworkBehaviour
     [Tooltip("The Customer prefab to spawn.")]
     public GameObject customerPrefab;
     
-    [Tooltip("The Transform where customers enter and exit the restaurant.")]
+    [Tooltip("Entry point and fallback exit for rooms with a shared doorway.")]
     public Transform spawnPoint;
+    public Transform exitPoint;
+    private Transform GuestExit => exitPoint ? exitPoint : spawnPoint;
     
     [Tooltip("The Order Window that customers will walk to.")]
     public OrderWindow orderWindow;
@@ -17,6 +19,73 @@ public class CustomerManager : NetworkBehaviour
 
     private int scheduledShift;
     private TickTimer nextArrival;
+    public DinerRhythm Rhythm { get; private set; }
+    bool reported;
+    bool steady, skip, comparison = false;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+    bool matched;
+    static bool Flag(string name) => System.Array.IndexOf(System.Environment.GetCommandLineArgs(),name)>=0;
+    static readonly string[] TrialMenu = { "Lumpia","Beef Tapa","Tocino","Lumpia","Tocino","Beef Tapa","Lumpia","Beef Tapa","Tocino" };
+    public override void Spawned()
+    {
+        steady = Flag("-steadyArrivals");
+        skip = Flag("-skipBlocked");
+        matched = Flag("-rhythmTrial");
+        comparison = steady || skip || matched || Flag("-crewBaseline") || practice;
+    }
+#else
+    public override void Spawned() { steady = skip = false; }
+#endif
+
+    private void StepSchedule(GameManager game)
+    {
+        if (Rhythm == null || scheduledShift != game.ShiftNumber)
+        {
+            scheduledShift = game.ShiftNumber;
+            Rhythm = comparison ? new DinerRhythm(steady, !skip) : new DinerRhythm(new System.Random(), game.Today, game.PairDay);
+            reported = false;
+        }
+        float elapsed = DinerRhythm.Duration - game.timeRemaining;
+        if (Rhythm.NeedsCheck(elapsed))
+        {
+            bool available = elapsed < DinerRhythm.Cutoff && customerPrefab && spawnPoint && orderWindow &&
+                (Rhythm.Natural ? orderWindow.HasRoom :
+                    !orderWindow.currentCustomer && HasAvailableTable() && Customer.CanOpen(Runner));
+#if DEVELOPMENT_BUILD && !UNITY_EDITOR
+            // Isolated route check: keep the last slot blocked until just before closing.
+            if (ServiceBaseline.Automated && holdFinal && elapsed >= DinerRhythm.LastCall && elapsed < 149.8f)
+                available = false;
+#endif
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            int attempts = Rhythm.Attempts;
+#endif
+            int slot = Rhythm.Advance(elapsed, available);
+#if DEVELOPMENT_BUILD && !UNITY_EDITOR
+            if (slot >= 0) ServiceBaseline.Arrival("open");
+            else if (Rhythm.Attempts > attempts) ServiceBaseline.Arrival(orderWindow && orderWindow.currentCustomer ? "window" : "capacity");
+#endif
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (slot >= 0 || attempts != Rhythm.Attempts)
+                Debug.Log(System.FormattableString.Invariant($"[Rhythm] day={scheduledShift} t={elapsed:F2} attempts={Rhythm.Attempts} slot={slot+1} pending={Rhythm.Pending+1} lost={Rhythm.Lost}"));
+            if (available && slot >= 0 && practice && scheduledShift == 1)
+            {
+                practice = false;
+                if (StageHandoff()) return;
+            }
+#endif
+            if (slot >= 0) SpawnCustomer(slot);
+        }
+        if (!reported && elapsed >= DinerRhythm.Cutoff)
+        {
+            reported = true;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            Debug.Log(System.FormattableString.Invariant($"[Rhythm] closed day={scheduledShift} natural={Rhythm.Natural} steady={steady} defer={Rhythm.Defer} admitted={Rhythm.Admitted} blocked={Rhythm.Blocked} blockedSeconds={Rhythm.BlockedSeconds:F2} recovered={Rhythm.Recovered} lost={Rhythm.Lost}"));
+#endif
+        }
+    }
+#if DEVELOPMENT_BUILD && !UNITY_EDITOR
+    readonly bool holdFinal = Flag("-probeLastCall");
+#endif
 
     public override void FixedUpdateNetwork()
     {
@@ -24,6 +93,10 @@ public class CustomerManager : NetworkBehaviour
         if (CrewProbe.TicketTrialEnabled) return;
 #endif
         if (!HasStateAuthority || !GameManager.ActionsAllowed) return;
+        var game = GameManager.Instance;
+        if (!game) return;
+        if (game.UsesArrivalSchedule) { StepSchedule(game); return; }
+        Rhythm = null;
         int shift = GameManager.CurrentShift;
         if (scheduledShift != shift || !nextArrival.IsRunning)
         {
@@ -37,14 +110,13 @@ public class CustomerManager : NetworkBehaviour
 #if DEVELOPMENT_BUILD && !UNITY_EDITOR
         ServiceBaseline.Arrival(available ? "open" : orderWindow && orderWindow.currentCustomer ? "window" : "tables");
 #endif
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-        if (available && practice && shift == 1 && GameManager.Instance.currentLevel == 1)
+        if (available)
         {
-            practice = false;
-            if (StageHandoff()) return;
+            SpawnCustomer();
+            // Put the second call close behind the first without changing the station count.
+            if (game.currentLevel == 2 && shift == 1 && (game.Admissions == 1 || game.Admissions == 4))
+                nextArrival = TickTimer.CreateFromSeconds(Runner, Random.Range(8f, 10f));
         }
-#endif
-        if (available) SpawnCustomer();
     }
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
@@ -67,7 +139,7 @@ public class CustomerManager : NetworkBehaviour
             !lumpia || !lumpia.platedPrefab || !tapa || !tapa.rawPrefab) return false;
 
         var first = Runner.Spawn(customerPrefab, seat.seatPosition.position, Quaternion.identity).GetComponent<Customer>();
-        first.Initialize(null, spawnPoint);
+        first.Initialize(null, GuestExit);
         first.SetCustomerType(Customer.CustomerType.Standard);
         first.myOrder = lumpia.recipeName;
         first.assignedTable = seat;
@@ -80,8 +152,8 @@ public class CustomerManager : NetworkBehaviour
 
         var second = Runner.Spawn(customerPrefab, orderWindow.customerStandPoint.position, Quaternion.identity)
             .GetComponent<Customer>();
-        second.Initialize(orderWindow, spawnPoint);
-        second.SetCustomerType(Customer.CustomerType.Standard);
+        second.Initialize(orderWindow, GuestExit);
+        second.SetCustomerType(Flag("-choiceTrial") ? Customer.CustomerType.Karen : Customer.CustomerType.Standard);
         second.myOrder = tapa.recipeName;
         second.CurrentState = Customer.CustomerState.WaitingToOrder;
         orderWindow.TryAssignCustomer(second);
@@ -94,30 +166,27 @@ public class CustomerManager : NetworkBehaviour
     {
         foreach (var table in Table.allTables)
         {
-            if (table.IsAvailable()) return true;
+            if (table && table.Runner == Runner && table.IsAvailable()) return true;
         }
         return false;
     }
 
-    private void SpawnCustomer()
+    private void SpawnCustomer(int slot = -1)
     {
         if (customerPrefab == null || spawnPoint == null) return;
 
-        // Roll customer event type
-        Customer.CustomerType chosenType = Customer.CustomerType.Standard;
-        float roll = Random.value;
-        if (roll < 0.25f)
-        {
-            chosenType = Customer.CustomerType.Karen;
-        }
-        else if (roll < 0.40f)
-        {
-            chosenType = Customer.CustomerType.VIP;
-        }
+        // Count successful entries, independent of skipped slots and queue position.
+        var game = GameManager.Instance;
+        var chosenType = game.OpeningStandard ? Customer.CustomerType.Standard : game.NextGuest(Random.value);
 #if DEVELOPMENT_BUILD && !UNITY_EDITOR
+        if (Application.isBatchMode && CrewProbe.LunchTrial) chosenType = game.NextGuest(.8f);
         if (ServiceBaseline.FixedDeck) chosenType = ServiceBaseline.GuestType;
 #endif
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        if (slot >= 0 && matched)
+            chosenType = slot == 5 ? Customer.CustomerType.VIP : Customer.CustomerType.Standard;
+#endif
         // MIGRATION NOTE: Spawning via Fusion with onBeforeSpawned to configure properties before Spawned()
         NetworkObject netObj = Runner.Spawn(customerPrefab, spawnPoint.position, Quaternion.identity, null, (runner, obj) =>
         {
@@ -133,17 +202,24 @@ public class CustomerManager : NetworkBehaviour
         if (customer != null)
         {
             customer.SetCustomerType(chosenType);
+            game.ConfigureArrival(customer);
+            game.Admit(customer);
 #if DEVELOPMENT_BUILD && !UNITY_EDITOR
             if (ServiceBaseline.FixedDeck) customer.myOrder = ServiceBaseline.Dish;
 #endif
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (slot >= 0 && matched) customer.myOrder = TrialMenu[slot];
+#endif
             if (orderWindow != null)
             {
-                // The OrderWindow officially takes ownership of them while they wait
-                orderWindow.TryAssignCustomer(customer);
-                
-                // Tell the customer where to go!
-                customer.Initialize(orderWindow, spawnPoint);
+                if (slot >= 0 && Rhythm.Natural)
+                    orderWindow.JoinLine(customer, GuestExit);
+                else
+                {
+                    orderWindow.TryAssignCustomer(customer);
+                    customer.Initialize(orderWindow, GuestExit);
+                }
             }
         }
     }

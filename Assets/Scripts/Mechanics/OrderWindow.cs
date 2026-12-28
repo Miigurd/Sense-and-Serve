@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Fusion;
 using UnityEngine;
 
@@ -12,15 +13,80 @@ public class OrderWindow : NetworkBehaviour, IInteractable
 
     [Tooltip("The transform where the customer should stand when ordering.")]
     public Transform customerStandPoint;
+    public Transform[] queueSpots;
 
     [Tooltip("The customer currently waiting at the window.")]
     public Customer currentCustomer;
 
+    // Only the host moves guests. A guest giving their order keeps the front
+    // spot until they start walking to the table, but no longer counts as waiting.
+    public const int Capacity = 4;
+    readonly List<Customer> line = new(Capacity);
+    public bool HasRoom => line.Count < Capacity;
+    [Networked] public int WaitingCount { get; private set; }
+    [Networked] public int Walkouts { get; private set; }
+    [Networked] public NetworkBool AtCapacity { get; private set; }
+
+    internal void JoinLine(Customer guest, Transform exit)
+    {
+        line.Add(guest);
+        guest.Initialize(this, exit, line.Count);
+        RefreshLine();
+    }
+
+    internal Vector3 Spot(int position)
+    {
+        if (queueSpots != null && position >= 1 && position <= queueSpots.Length && queueSpots[position-1])
+            return queueSpots[position-1].position;
+        // Keep the tail on the dining floor, away from the Banquet tables.
+        Vector3 direction = gameObject.scene.name switch
+        {
+            "Level2" => Vector3.right,
+            "Level3" => Quaternion.Euler(0, 20, 0) * Vector3.right,
+            _ => Vector3.left
+        };
+        return customerStandPoint.position + direction * (1.35f * (position - 1));
+    }
+
+    internal void ClearLine()
+    {
+        line.Clear();
+        currentCustomer = null;
+        WaitingCount = Walkouts = 0;
+        AtCapacity = false;
+    }
+
+    internal void RemoveGuest(Customer guest, bool abandoned = false)
+    {
+        if (!line.Remove(guest)) return;
+        if (abandoned) Walkouts++;
+        RefreshLine();
+    }
+
+    void RefreshLine()
+    {
+        bool ordering = line.Count > 0 && line[0].CurrentState == Customer.CustomerState.Ordering;
+        WaitingCount = line.Count - (ordering ? 1 : 0);
+        currentCustomer = ordering || line.Count == 0 ? null : line[0];
+        for (int i = 0; i < line.Count; i++)
+            if (line[i].LinePosition != i + 1) line[i].MoveInLine(i + 1);
+    }
+
+    internal bool CanTake(Customer guest)
+    {
+        if (guest != currentCustomer || guest.CurrentState != Customer.CustomerState.WaitingToOrder ||
+            !Customer.CanOpen(Runner)) return false;
+        foreach (var table in Table.allTables)
+            if (table && table.Runner == Runner && table.IsAvailable()) return true;
+        return false;
+    }
+
     public override void FixedUpdateNetwork()
     {
-        // AUTOMATIC RINGING REMOVED per game design:
-        // When a customer is at the order window, it must NOT ring automatically.
-        // The Mute Manager manually rings it through the Dispatch Monitor.
+        if (!HasStateAuthority || !GameManager.ActionsAllowed) return;
+        // Never ring automatically. The Manager decides when to dispatch.
+        AtCapacity = WaitingCount > 0 && currentCustomer &&
+            currentCustomer.CurrentState == Customer.CustomerState.WaitingToOrder && !CanTake(currentCustomer);
     }
 
     /// <summary>
@@ -68,7 +134,7 @@ public class OrderWindow : NetworkBehaviour, IInteractable
 
         foreach (var c in allCustomers)
         {
-            if (c == null) continue;
+            if (!c || !c.Object || !c.Object.IsValid || c.Runner != Runner) continue;
             if (c.CurrentState == Customer.CustomerState.WaitingToOrder || c.CurrentState == Customer.CustomerState.WalkingToWindow)
             {
                 float d = Vector3.Distance(c.transform.position, windowPos);
@@ -100,7 +166,9 @@ public class OrderWindow : NetworkBehaviour, IInteractable
         if (!target || !target.Object || !target.Object.IsValid || target.Object.Id != expected ||
             target.CurrentState != Customer.CustomerState.WaitingToOrder) return;
         target.OnOrderTaken();
-        if (target.CurrentState == Customer.CustomerState.Ordering) currentCustomer = null;
+        if (target.CurrentState != Customer.CustomerState.Ordering) return;
+        if (line.Count > 0) RefreshLine();
+        else currentCustomer = null;
     }
 
     // MIGRATION NOTE: Unified RPC attribute targets all clients

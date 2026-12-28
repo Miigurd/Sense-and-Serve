@@ -6,7 +6,8 @@ public class Hob : Appliance
     [Tooltip("How many seconds it takes to cook a raw ingredient.")]
     public float timeToCook = 5f;
     
-    [Tooltip("How many seconds before a cooked item bursts into flames and burns!")]
+    [Networked] public float ExtraWarning { get; private set; }
+    public float BurnWindow => timeToBurn + ExtraWarning;
     public float timeToBurn = 5f;
 
     [Header("Visual UI for Deaf Chef")]
@@ -16,12 +17,57 @@ public class Hob : Appliance
     [Networked] private NetworkBool isCooking { get; set; }
     [Networked] private NetworkBool isBurning { get; set; }
 
+    internal bool IsFirst => name == "CookingHob_1";
+    private bool Down => IsFirst && GameManager.Instance && GameManager.Instance.HobDown;
+    private PlayerInteract confirming;
+    private TickTimer confirmUntil;
+
+    internal override void ResetForShift()
+    {
+        base.ResetForShift();
+        confirming = null;
+        confirmUntil = default;
+    }
+
+    protected override void ProcessInteraction(PlayerInteract player)
+    {
+        if (!Down)
+        {
+            base.ProcessInteraction(player);
+            return;
+        }
+        if (player.heldItem)
+        {
+            confirming = null;
+            player.SupplyMessage("Hob 1 offline / Use another hob");
+            return;
+        }
+        if (confirming != player || confirmUntil.ExpiredOrNotRunning(Runner))
+        {
+            confirming = player;
+            confirmUntil = TickTimer.CreateFromSeconds(Runner, 3);
+            player.SupplyMessage($"Space again to fix Hob 1 for ${RestaurantEvent.RepairCost}");
+            return;
+        }
+        confirming = null;
+        player.SupplyMessage(GameManager.Instance.Expedite() ? "Hob 1 repaired" : "Not enough funds / Free repair pending");
+    }
+
+    private void OnGUI()
+    {
+        if (!Object || !Object.IsValid || !Down || !Camera.main) return;
+        var local = NetworkPlayerController.Local;
+        if (!local || !local.Object || !local.Object.IsValid || local.Role == PlayerRole.Blind) return;
+        var point = Camera.main.WorldToScreenPoint(transform.position + Vector3.up * 1.35f);
+        if (point.z > 0) GUI.Box(new Rect(point.x - 53, Screen.height - point.y - 13, 106, 26), "H1 / OFFLINE");
+    }
+
     internal bool Heating => isCooking;
     internal bool Ready => isBurning;
-    internal float SecondsLeft => Mathf.Max(0,(isCooking ? timeToCook : timeToBurn) - currentTimer);
+    internal float SecondsLeft => Mathf.Max(0,(isCooking ? timeToCook : BurnWindow) - currentTimer);
 
-    internal string QueueStatus => isCooking ? $"{currentItem?.itemName} ready in {Mathf.CeilToInt(Mathf.Max(0, timeToCook - currentTimer))}s" :
-        isBurning ? $"Ready / burns in {Mathf.CeilToInt(Mathf.Max(0, timeToBurn - currentTimer))}s" :
+    internal string QueueStatus => Down ? "Offline / Space for repair" : isCooking ? $"{currentItem?.itemName} ready in {Mathf.CeilToInt(Mathf.Max(0, timeToCook - currentTimer))}s" :
+        isBurning ? $"Ready / burns in {Mathf.CeilToInt(Mathf.Max(0, BurnWindow - currentTimer))}s" :
         currentItem ? currentItem.itemName : "";
 
     private void Start()
@@ -56,7 +102,7 @@ public class Hob : Appliance
         else if (isBurning && currentItem != null)
         {
             progressBar.barType = CookingProgressBar.BarType.Cooking;
-            float burnProgress = timeToBurn > 0 ? Mathf.Clamp01(currentTimer / timeToBurn) : 1f;
+            float burnProgress = BurnWindow > 0 ? Mathf.Clamp01(currentTimer / BurnWindow) : 1f;
             progressBar.SetColor(CookingProgressBar.RedColor);
             progressBar.SetProgress(burnProgress);
         }
@@ -88,14 +134,16 @@ public class Hob : Appliance
                     TransformItem(currentItem.cookedPrefab);
                     
                     isCooking = false;
-                    isBurning = true; // Instantly start the burn timer!
+                    isBurning = true;
+                    if (currentItem && GameManager.Instance)
+                        ExtraWarning = GameManager.Instance.ClaimBuffer();
                     currentTimer = 0f;
                 }
             }
             else if (isBurning)
             {
                 currentTimer += Runner.DeltaTime;
-                if (currentTimer >= timeToBurn)
+                if (currentTimer >= BurnWindow)
                 {
                     TransformItem(currentItem.burntPrefab);
                     isBurning = false; // It's ruined, stop burning
@@ -124,6 +172,7 @@ public class Hob : Appliance
 
     protected override void OnItemRemoved()
     {
+        ExtraWarning = 0;
         // Stop all timers when picked up
         isCooking = false;
         isBurning = false;

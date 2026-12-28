@@ -184,7 +184,7 @@ public class CrateInventoryUI : MonoBehaviour
         }
     }
 
-    public void UpdateStock(string itemName, int currentStock, int maxStock, bool isInfinite, bool isShortage = false)
+    public void UpdateStock(string itemName, int currentStock, int maxStock, bool isInfinite)
     {
         EnsureUI();
 
@@ -207,12 +207,6 @@ public class CrateInventoryUI : MonoBehaviour
         if (isInfinite)
         {
             if (stockCountText != null) stockCountText.text = "<color=#60A5FA><b>∞</b></color>";
-            return;
-        }
-
-        if (isShortage && currentStock <= 0)
-        {
-            if (stockCountText != null) stockCountText.text = "<color=#EF4444><b>0</b></color>";
             return;
         }
 

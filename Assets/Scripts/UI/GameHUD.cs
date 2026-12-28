@@ -1,5 +1,6 @@
 using UnityEngine;
 using TMPro;
+using UnityEngine.UI;
 
 public class GameHUD : MonoBehaviour
 {
@@ -20,6 +21,59 @@ public class GameHUD : MonoBehaviour
 
     private TextMeshProUGUI restartButtonText;
     private UnityEngine.UI.Button restartButton;
+
+    private Button portionButton, bufferButton;
+    private int displayedShift;
+
+    private Button PrepButton(PrepChoice option, float x)
+    {
+        var go = new GameObject(option.ToString(), typeof(RectTransform), typeof(Image), typeof(Button));
+        var rect = (RectTransform)go.transform;
+        rect.SetParent(restartButton.transform.parent, false);
+        rect.anchoredPosition = new Vector2(x, -91);
+        rect.sizeDelta = new Vector2(306, 60);
+        var button = go.GetComponent<Button>();
+        button.targetGraphic = go.GetComponent<Image>();
+        button.onClick.AddListener(() => GameManager.Instance.TogglePrep(option, displayedShift));
+        var label = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
+        label.rectTransform.SetParent(rect, false);
+        label.rectTransform.sizeDelta = new Vector2(294, 54);
+        label.font = restartButtonText.font;
+        label.alignment = TextAlignmentOptions.Center;
+        label.enableAutoSizing = true;
+        label.fontSizeMin = 13;
+        label.fontSizeMax = 18;
+        label.raycastTarget = false;
+        return button;
+    }
+
+    private void ShowPlan(GameManager game)
+    {
+        if (!game.CanPlan)
+        {
+            if (portionButton) portionButton.gameObject.SetActive(false);
+            if (bufferButton) bufferButton.gameObject.SetActive(false);
+            return;
+        }
+        if (!portionButton)
+        {
+            portionButton = PrepButton(PrepChoice.Portion, -159);
+            bufferButton = PrepButton(PrepChoice.BurnBuffer, 159);
+        }
+        displayedShift = game.ShiftNumber;
+        void Paint(Button button, PrepChoice choice, string offer)
+        {
+            button.gameObject.SetActive(true);
+            bool selected = game.Selection == choice;
+            button.interactable = game.HasStateAuthority;
+            button.transition = game.HasStateAuthority ? Selectable.Transition.ColorTint : Selectable.Transition.None;
+            button.targetGraphic.color = selected ? new Color32(21, 104, 75, 255) : new Color32(67, 48, 36, 255);
+            button.GetComponentInChildren<TextMeshProUGUI>().text =
+                (selected ? "<b>SELECTED</b>" : choice == PrepChoice.Portion ? "EXTRA STOCK" : "MORE TIME") + "\n" + offer;
+        }
+        Paint(portionButton, PrepChoice.Portion, "+1 " + game.PrepCrate.SupplyName);
+        Paint(bufferButton, PrepChoice.BurnBuffer, $"+{GameManager.ExtraSeconds}s before first dish burns");
+    }
 
     private void Start() 
     { 
@@ -59,24 +113,33 @@ public class GameHUD : MonoBehaviour
         if (GameManager.Instance != null && GameManager.Instance.Object != null && GameManager.Instance.Object.IsValid)
         {
             float time = GameManager.Instance.timeRemaining;
-            int minutes = Mathf.FloorToInt(time / 60);
-            int seconds = Mathf.FloorToInt(time % 60);
+            // Keep 0:30 and 0:00 aligned with admission close and the payment deadline.
+            int remaining = Mathf.CeilToInt(Mathf.Max(0f, time));
+            int minutes = remaining / 60;
+            int seconds = remaining % 60;
             
             if (timerText != null) 
             {
-                string shortageNotice = "";
-                if (GameManager.Instance.isShortageActive)
+                string closingNotice = "";
+                var game = GameManager.Instance;
+                if (game.LastCall)
                 {
-                    shortageNotice = $"\n<size=17><color=#C42B2B><b>⚠ SHORTAGE: {GameManager.Instance.shortageIngredientName}!</b></color></size>";
+                    string message = game.DoorsClosed ? "DOORS CLOSED  /  Finish orders" : "LAST CALL  /  Doors close at 0:30";
+                    closingNotice = $"\n<size=16><color=#9C2731><b>{message}</b></color></size>";
                 }
-                
-                int dayNum = Mathf.Clamp(4 - GameManager.Instance.daysRemaining, 1, 3);
+                else if (game.IsServing)
+                {
+                    string reminder = game.EventReminder;
+                    if (reminder.Length > 0)
+                        closingNotice = $"\n<size=16><color=#734118><b>{reminder}</b></color></size>";
+                }
+                int dayNum = Mathf.Clamp(game.ShiftNumber, 1, 3);
                 timerText.text = string.Format("<size=19><b>Workplace {0}  |  Day {1}/3  |  {2}:{3:00}</b></size>{4}", 
                     GameManager.Instance.currentLevel, 
                     dayNum, 
                     minutes, 
                     seconds, 
-                    shortageNotice);
+                    closingNotice);
             }
 
             if (scoreText != null) 
@@ -89,6 +152,7 @@ public class GameHUD : MonoBehaviour
             if (restartButtonText == null) CacheButtonText();
             if (restartButton) restartButton.interactable = GameManager.Instance.HasStateAuthority;
 
+            if (restartButtonText) ShowPlan(GameManager.Instance);
             if (GameManager.Instance.isFired)
             {
                 if (gameOverPanel != null && !gameOverPanel.activeSelf)
@@ -157,7 +221,13 @@ public class GameHUD : MonoBehaviour
 
                 if (finalScoreText != null)
                 {
-                    finalScoreText.text = $"Shift service concluded for Day {dayCompleted}.\n\n<size=26><color=#1A6B2A><b>Current Profit: ${GameManager.Instance.teamScore}</b></color></size> / ${GameManager.Instance.currentQuota} Quota\n\n<size=20><b>{GameManager.Instance.daysRemaining} Day(s) Remaining</b> to meet workplace quota.</size>";
+                    var game = GameManager.Instance;
+                    finalScoreText.text = $"<size=26><b>Profit   ${game.teamScore} / ${game.currentQuota}</b></size>   {game.daysRemaining} {(game.daysRemaining == 1 ? "day" : "days")} left\n<size=22><b>Day {nextDay} / {game.Tomorrow.Title}</b></size>\n<size=18>{game.Tomorrow.Briefing}</size>\n<size=17>Unused stock carries over / ${RestockStation.BulkCost} per refill</size>";
+                    if (game.currentLevel == 3 && nextDay == 3)
+                        finalScoreText.text += $"\n<size=17><b>Opening pair / Serve within {GameManager.PairSeconds}s of each other for +${GameManager.PairTip}</b></size>";
+                    if (game.CanPlan) finalScoreText.text += game.HasStateAuthority
+                        ? "\n<size=17><b>Tomorrow only / Pick one or skip. Click again to undo.</b></size>"
+                        : "\n<size=17><b>Tomorrow only / Host can choose one or skip.</b></size>";
                 }
                 if (restartButtonText != null)
                 {

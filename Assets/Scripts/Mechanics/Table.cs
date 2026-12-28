@@ -203,7 +203,7 @@ public class Table : Appliance
         }
 
         if (seatPosition && customer && customer.Open && Customer.Plate(item))
-            customer.RPC_ServiceResult(customer.Ticket, customer.Revision, false);
+            customer.RPC_ServiceResult(customer.Ticket, customer.Revision, false, 0);
 
         if (HoldableItem.IsPlatedDish(item))
         {

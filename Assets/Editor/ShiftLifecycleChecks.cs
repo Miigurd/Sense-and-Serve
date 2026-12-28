@@ -132,8 +132,7 @@ public static class ShiftLifecycleChecks
               Field(pot, "firstIngredientName") == "", "Shift reset failed");
         foreach (var crate in crates)
         {
-            bool shortage = game.isShortageActive && crate.MatchesShortage(game.shortageIngredientName.ToString());
-            Check(crate.currentStock == (shortage ? 0 : 2), "Incorrect stock carryover");
+            Check(crate.currentStock == 2, "Incorrect stock carryover");
         }
         await Task.Yield();
         Check(!Object.FindFirstObjectByType<Customer>() && !Object.FindFirstObjectByType<HoldableItem>(),

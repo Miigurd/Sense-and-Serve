@@ -200,11 +200,11 @@ namespace SenseAndServe.Editor
             Assert(crate != null && crate.inventoryUI != null, "Item 5: IngredientCrate inventory UI exists");
             if (crate != null && crate.inventoryUI != null)
             {
-                crate.inventoryUI.UpdateStock("Tomato", 0, 5, false, false);
+                crate.inventoryUI.UpdateStock("Tomato", 0, 5, false);
                 Assert(crate.inventoryUI.stockCountText.text.Contains("0") && !crate.inventoryUI.stockCountText.text.Contains("EMPTY"), "Item 5: 0 stock shows number 0 only without EMPTY text");
-                crate.inventoryUI.UpdateStock("Tomato", 2, 5, false, false);
+                crate.inventoryUI.UpdateStock("Tomato", 2, 5, false);
                 Assert(crate.inventoryUI.stockCountText.text.Contains("2") && !crate.inventoryUI.stockCountText.text.Contains("LOW"), "Item 5: Low stock shows number 2 only without LOW text");
-                crate.inventoryUI.UpdateStock("Tomato", 5, 5, false, false);
+                crate.inventoryUI.UpdateStock("Tomato", 5, 5, false);
                 Assert(crate.inventoryUI.stockCountText.text.Contains("5"), "Item 5: Normal stock shows number 5 in green");
             }
 

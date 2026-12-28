@@ -11,7 +11,7 @@ public class Customer : NetworkBehaviour, IInteractable
     [Tooltip("Drag your two child customer models here in the inspector.")]
     public GameObject[] visualModels;
 
-    public enum CustomerType { Standard, Karen, VIP }
+    public enum CustomerType { Standard, Karen, VIP, Reservation }
 
     [Header("Customer Events")]
     [Networked, OnChangedRender(nameof(OnCustomerTypeChanged))]
@@ -93,7 +93,7 @@ public class Customer : NetworkBehaviour, IInteractable
     }
     private Transform exitPoint;
 
-    public enum CustomerState { WalkingToWindow, WaitingToOrder, Ordering, WalkingToTable, WaitingForFood, Eating, Leaving }
+    public enum CustomerState { WalkingToWindow, WaitingToOrder, Ordering, WalkingToTable, WaitingForFood, Eating, Leaving, Queued }
     
     [Networked] private CustomerState _networkedCurrentState { get; set; } = CustomerState.WalkingToWindow;
     private CustomerState _offlineCurrentState = CustomerState.WalkingToWindow;
@@ -128,6 +128,7 @@ public class Customer : NetworkBehaviour, IInteractable
     }
 
     // The guest owns one call for its lifetime. Only the host holds the answer.
+    [Networked] public NetworkBool PartyMember { get; internal set; }
     [Networked] public int Ticket { get; private set; }
     [Networked] public int Revision { get; private set; }
     [Networked] public int RequestVersion { get; private set; }
@@ -137,7 +138,7 @@ public class Customer : NetworkBehaviour, IInteractable
     [Networked] public NetworkBool RepeatRequested { get; private set; }
     public bool Priority => Ticket > 0 && GameManager.Instance.DispatchPriority == Ticket;
     [Networked] public NetworkId RoutedPlate { get; internal set; }
-    public enum KitchenReply { None, Next, Out }
+    public enum KitchenReply { None, Next, Out, Late }
     public bool Open => Ticket > 0 && (CurrentState == CustomerState.Ordering ||
         CurrentState == CustomerState.WalkingToTable || CurrentState == CustomerState.WaitingForFood);
 
@@ -147,10 +148,107 @@ public class Customer : NetworkBehaviour, IInteractable
 
     internal static bool CanOpen(NetworkRunner runner)
     {
+        var game = GameManager.Instance;
+        if (game && game.Runner == runner && game.GuidedOpening && game.GuidedOrder && game.GuidedOrder.Open) return false;
         int count = 0;
         foreach (var c in FindObjectsByType<Customer>(FindObjectsSortMode.None))
             if (c.Object && c.Object.IsValid && c.Runner == runner && c.Open && ++count >= 2) return false;
         return true;
+    }
+
+    public const int ReservationTip = 20;
+    public const int ReservationSeconds = 30;
+    // Food patience only runs once seated. No separate, drifting countdown.
+    public float TipSecondsLeft => Mathf.Max(0, currentPatience - (maxPatience - ReservationSeconds));
+    public static int ReservationBonus(float remaining, float maximum) =>
+        remaining > maximum - ReservationSeconds ? ReservationTip : 0;
+
+    public const int ChangeTip = 20;
+    [Networked] public NetworkBool TipEligible { get; private set; }
+    [Networked] public TickTimer ChoiceDeadline { get; private set; }
+    public bool ChoiceOpen => Open && ChoiceDeadline.IsRunning && !ChoiceDeadline.Expired(Runner);
+    public int ChoiceSeconds => Mathf.CeilToInt(ChoiceDeadline.RemainingTime(Runner) ?? 0f);
+    public string Proposal { get; private set; }
+    private TickTimer considerChange, checkPlates;
+    private bool considered;
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+    // Preserve the earlier forced switch for paired runs and timing regressions.
+    private static readonly bool ForcedChange = System.Array.Exists(System.Environment.GetCommandLineArgs(),
+        arg => arg == "-forcedChanges" || arg == "-crewBaseline" || arg == "-rhythmTrial");
+#else
+    private static bool ForcedChange => false;
+#endif
+
+    private bool OriginalPlated()
+    {
+        // Include the Chef's hands and other stations, not just routed pass plates.
+        foreach (var item in FindObjectsByType<HoldableItem>(FindObjectsSortMode.None))
+            if (item.Object && item.Object.IsValid && item.Runner == Runner && Plate(item)?.recipeName == myOrder)
+                return true;
+        return false;
+    }
+
+    private string Alternative()
+    {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-choiceTrial") >= 0 &&
+            Ticket == 2 && myOrder == "Beef Tapa" && GetCurrentLevel() == 1) return "Lumpia";
+#endif
+        var menu = RecipeDatabase.Instance.GetRecipesForLevel(GetCurrentLevel())
+            .FindAll(r => r && r.platedPrefab && r.recipeName != myOrder);
+        if (menu.Count == 0) return null;
+        if (!ForcedChange)
+        {
+            var ready = Plate(PlateRoutes.Source(Runner, PlayerInteract.Command.RoutePass));
+            if (ready && menu.Contains(ready)) return ready.recipeName;
+        }
+        return menu[Random.Range(0, menu.Count)].recipeName;
+    }
+
+    private void StepChoice()
+    {
+        if (ChoiceDeadline.IsRunning)
+        {
+            if (!ChoiceOpen || GameManager.Instance.timeRemaining <= 20f)
+                CloseChoice();
+            else if (checkPlates.ExpiredOrNotRunning(Runner))
+            {
+                checkPlates = TickTimer.CreateFromSeconds(Runner, .25f);
+                if (OriginalPlated()) CloseChoice();
+            }
+            return;
+        }
+        if (considered || RequestVersion != 1 || !considerChange.Expired(Runner)) return;
+        considered = true;
+        if (GameManager.Instance.timeRemaining < 32f || OriginalPlated()) return;
+        Proposal = Alternative();
+        if (string.IsNullOrEmpty(Proposal)) return;
+        ChoiceDeadline = TickTimer.CreateFromSeconds(Runner, 12);
+        foreach (var owner in Runner.ActivePlayers)
+            if (Runner.TryGetPlayerObject(owner, out var avatar) && avatar &&
+                avatar.GetComponent<NetworkPlayerController>().Role == PlayerRole.Mute)
+                RPC_Proposal(owner, Proposal);
+    }
+
+    [Rpc(RpcSources.StateAuthority, RpcTargets.All)]
+    private void RPC_Proposal([RpcTarget] PlayerRef manager, string dish) => Proposal = dish;
+
+    private void CloseChoice()
+    {
+        ChoiceDeadline = default;
+    }
+
+    private void ResolveChoice(bool accept)
+    {
+        if (!ChoiceOpen || RequestVersion != 1 || currentPatience <= 0 || string.IsNullOrEmpty(Proposal)) return;
+        CloseChoice();
+        if (!accept || GameManager.Instance.timeRemaining <= 20f || OriginalPlated()) return;
+        TipEligible = true;
+        myOrder = Proposal;
+        hasChangedOrder = true;
+        maxPatience = currentPatience = Mathf.Max(65f, currentPatience);
+        IssueRequest();
     }
 
     internal void IssueRequest()
@@ -158,6 +256,9 @@ public class Customer : NetworkBehaviour, IInteractable
         if (!HasStateAuthority) return;
         if (Ticket == 0) Ticket = GameManager.Instance.NextTicket();
         RequestVersion++;
+        CloseChoice();
+        if (RequestVersion == 1 && customerType == CustomerType.Karen && !ForcedChange)
+            considerChange = TickTimer.CreateFromSeconds(Runner, 3);
         Relayed = "";
         RepeatRequested = false;
         GameManager.Instance.RetirePriority(Ticket);
@@ -180,7 +281,7 @@ public class Customer : NetworkBehaviour, IInteractable
         if (version <= receivedVersion) return;
         receivedVersion = version;
         receivedDish = dish;
-        if (version == 1 && CurrentState == CustomerState.Ordering) ShowOrderBubbleDirect(dish);
+        if (CurrentState == CustomerState.Ordering) ShowOrderBubbleDirect(dish);
     }
 
     internal void Post(string dish)
@@ -199,6 +300,13 @@ public class Customer : NetworkBehaviour, IInteractable
         if (!HasStateAuthority || !Open) return;
         switch (command)
         {
+            case PlayerInteract.Command.KeepOrder when role == PlayerRole.Mute:
+            case PlayerInteract.Command.AcceptChange when role == PlayerRole.Mute:
+                ResolveChoice(command == PlayerInteract.Command.AcceptChange);
+                break;
+            case PlayerInteract.Command.Late when role == PlayerRole.Deaf && ChoiceOpen && Posted.Length > 0:
+                Reply = KitchenReply.Late;
+                break;
             case PlayerInteract.Command.Call when role == PlayerRole.Blind:
                 if (dish != myOrder) return;
                 Relayed = dish;
@@ -238,10 +346,10 @@ public class Customer : NetworkBehaviour, IInteractable
     }
 
     [Rpc(RpcSources.StateAuthority, RpcTargets.All)]
-    internal void RPC_ServiceResult(int number, int revision, bool paid)
+    internal void RPC_ServiceResult(int number, int revision, bool paid, int tip)
     {
         if (Ticket == number && Revision == revision && GameManager.ActionsAllowed)
-            TicketHUD.Notify(number, paid);
+            TicketHUD.Notify(number, paid, tip);
     }
 
     public override void Spawned()
@@ -349,7 +457,21 @@ public class Customer : NetworkBehaviour, IInteractable
         }
     }
 
-    public void Initialize(OrderWindow window, Transform exit)
+    [Networked] public int LinePosition { get; private set; }
+    [Networked] public float LineRemaining { get; private set; }
+    [Networked] public NetworkBool StartedWaiting { get; private set; }
+    [Networked] public float LineBudget { get; private set; }
+    public const float LinePatience = 42f;
+    public bool InLine => LinePosition > 0 && CurrentState != CustomerState.Ordering;
+
+    internal void MoveInLine(int position)
+    {
+        LinePosition = position;
+        CurrentState = position == 1 ? CustomerState.WalkingToWindow : CustomerState.Queued;
+        agent.SetDestination(assignedWindow.Spot(position));
+    }
+
+    public void Initialize(OrderWindow window, Transform exit, int position = 0)
     {
         assignedWindow = window;
         exitPoint = exit;
@@ -362,6 +484,13 @@ public class Customer : NetworkBehaviour, IInteractable
             if (!agent.isOnNavMesh)
             {
                 Debug.LogError("CUSTOMER ERROR: NavMeshAgent is NOT on a NavMesh! Check if your SpawnPoint is floating in the air, underground, or outside the blue baked area.");
+            }
+
+            if (position > 0)
+            {
+                LineRemaining = LineBudget = LinePatience;
+                MoveInLine(position);
+                return;
             }
 
             bool canPath = agent.SetDestination(assignedWindow.customerStandPoint.position);
@@ -394,6 +523,46 @@ public class Customer : NetworkBehaviour, IInteractable
     {
         if (agent == null) return;
 
+        if (InLine)
+        {
+            var delta = assignedWindow.Spot(LinePosition) - transform.position;
+            delta.y = 0;
+            bool reached = delta.sqrMagnitude < .45f * .45f;
+            // A guest may change targets before reaching the line. Start only
+            // at the first spot actually reached, then count through promotions.
+            if (StartedWaiting)
+            {
+                if (!GameManager.Instance.GuidedOrder) LineRemaining = Mathf.Max(0f, LineRemaining - Runner.DeltaTime);
+            }
+            else if (reached)
+            {
+                var game = GameManager.Instance;
+                LineRemaining = LineBudget = game.Today.QueueBudget(customerType, DinerRhythm.Duration - game.timeRemaining);
+                StartedWaiting = true;
+            }
+            if (LineRemaining <= 0f)
+            {
+                LinePosition = 0;
+                assignedWindow.RemoveGuest(this, true);
+                GameManager.Instance.ResolveCall(this, false);
+                GameManager.Instance.FinishReservation(this, false, false);
+                CurrentState = CustomerState.Leaving;
+                agent.SetDestination(exitPoint.position);
+                return;
+            }
+
+            if (reached)
+            {
+                if (LinePosition == 1) CurrentState = CustomerState.WaitingToOrder;
+                var facing = LinePosition == 1 ? Quaternion.identity : Quaternion.Euler(0, 55, 0);
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, facing, 270 * Runner.DeltaTime);
+            }
+            else if (LinePosition == 1) CurrentState = CustomerState.WalkingToWindow;
+            return;
+        }
+
+        if (Open && customerType == CustomerType.Karen && !ForcedChange) StepChoice();
+
         switch (CurrentState)
         {
             case CustomerState.WalkingToWindow:
@@ -423,36 +592,23 @@ public class Customer : NetworkBehaviour, IInteractable
                 {
                     currentPatience -= Runner.DeltaTime;
 
-                    // Karen Event: mid-way order change tantrum!
-                    if (customerType == CustomerType.Karen && !hasChangedOrder && currentPatience <= (maxPatience * 0.5f))
+                    if (ForcedChange && customerType == CustomerType.Karen && !hasChangedOrder &&
+                        currentPatience <= maxPatience * .5f)
                     {
                         hasChangedOrder = true;
-                        int currentLvl = GetCurrentLevel();
-                        if (RecipeDatabase.Instance != null)
+                        var next = Alternative();
+                        if (!string.IsNullOrEmpty(next))
                         {
-                            var levelRecipes = RecipeDatabase.Instance.GetRecipesForLevel(currentLvl);
-                            if (levelRecipes.Count > 1)
-                            {
-                                RecipeData altRecipe = null;
-                                for (int i = 0; i < 10; i++)
-                                {
-                                    altRecipe = levelRecipes[Random.Range(0, levelRecipes.Count)];
-                                    if (altRecipe != null && altRecipe.recipeName != myOrder) break;
-                                }
-                                if (altRecipe != null)
-                                {
-                                    myOrder = altRecipe.recipeName;
-                                }
-                            }
+                            myOrder = next;
+                            IssueRequest();
                         }
-                        IssueRequest();
                     }
 
                     // Patience fully run out!
                     if (currentPatience <= 0)
                     {
                         currentPatience = 0;
-                        if (customerType == CustomerType.Karen)
+                        if (ForcedChange && customerType == CustomerType.Karen)
                         {
                             if (GameManager.Instance != null) GameManager.Instance.AddScore(-30);
                             RPC_ShowAngerBubble("TERRIBLE SERVICE! NEVER COMING BACK!");
@@ -509,12 +665,14 @@ public class Customer : NetworkBehaviour, IInteractable
         if (CurrentState == CustomerState.WaitingToOrder || CurrentState == CustomerState.WalkingToWindow)
         {
             if (Object && Object.IsValid && (!HasStateAuthority || !CanOpen(Runner))) return;
+            if (InLine && !assignedWindow.CanTake(this)) return;
             CurrentState = CustomerState.Ordering;
             if (agent != null && agent.isOnNavMesh) agent.ResetPath();
 
             if (Object != null && Object.IsValid)
             {
                 IssueRequest();
+                GameManager.Instance.Guide(this);
             }
             else
             {
@@ -543,6 +701,11 @@ public class Customer : NetworkBehaviour, IInteractable
             if (bubbleContainer != null) bubbleContainer.SetActive(false);
         }
 
+        if (LinePosition > 0)
+        {
+            LinePosition = 0;
+            assignedWindow.RemoveGuest(this);
+        }
         assignedTable = FindAvailableTable();
         if (assignedTable != null && assignedTable.seatPosition != null && agent != null)
         {
@@ -562,7 +725,7 @@ public class Customer : NetworkBehaviour, IInteractable
     {
         foreach (var table in Table.allTables)
         {
-            if (table.IsAvailable()) return table;
+            if (table && table.Runner == Runner && table.IsAvailable()) return table;
         }
         return null; // Restaurant is full!
     }
@@ -615,17 +778,29 @@ public class Customer : NetworkBehaviour, IInteractable
 
         var game = GameManager.Instance;
         if (!game || game.Runner != Runner) return false;
+        int tip = game.PairBonus(this);
+        if (customerType == CustomerType.Reservation && game.Booking == GameManager.BookingState.Active &&
+            game.ReservedGuest == this)
+            tip = ReservationBonus(currentPatience, maxPatience);
+        else if (customerType == CustomerType.Karen && TipEligible) tip = ChangeTip;
+
         int price = recipe.price;
         if (customerType == CustomerType.VIP) price *= 3;
-        else if (customerType == CustomerType.Karen) price += 20;
-        if (!game.TryAddScore(price)) return false;
+        else if (customerType == CustomerType.Karen && ForcedChange) price += ChangeTip;
+        if (!game.TryAddScore(price + tip)) return false;
+        game.ResolveCall(this, true);
+        game.RecordSale(recipe);
+        game.FinishReservation(this, true, tip > 0);
 
+        CloseChoice();
         CurrentState = CustomerState.Eating;
         GameManager.Instance.RetirePriority(Ticket);
-        if (Ticket > 0) RPC_ServiceResult(Ticket, Revision, true);
+        if (Ticket > 0) RPC_ServiceResult(Ticket, Revision, true, tip);
         table.designatedOrder = "";
         RPC_ShowOrderBubble(customerType == CustomerType.VIP ? "Magnificent! Keep the tip!" :
-            customerType == CustomerType.Karen ? "Acceptable. About time!" : "Delicious! Thank you!");
+            PartyMember && tip > 0 ? "Together! +$20 team tip!" :
+            customerType == CustomerType.Reservation && tip > 0 ? "Right on time! +$20 tip!" :
+            TipEligible ? "Thanks for switching! +$20 tip!" : "Delicious! Thank you!");
         RPC_HideFoodImage();
         StartCoroutine(EatingRoutine());
         return true;
@@ -650,6 +825,9 @@ public class Customer : NetworkBehaviour, IInteractable
 
     private void Leave()
     {
+        if (CurrentState != CustomerState.Eating) GameManager.Instance.ResolveCall(this, false);
+        GameManager.Instance.FinishReservation(this, false, false);
+        CloseChoice();
         if (assignedTable != null)
         {
             assignedTable.currentOccupant = null;
@@ -819,7 +997,9 @@ public class Customer : NetworkBehaviour, IInteractable
         EnsurePatienceBar();
         if (patienceBar == null) return;
 
-        if (CurrentState == CustomerState.WaitingForFood && maxPatience > 0)
+        if (InLine && StartedWaiting)
+            patienceBar.SetProgress(LineRemaining / Mathf.Max(1f, LineBudget));
+        else if (CurrentState == CustomerState.WaitingForFood && maxPatience > 0)
         {
             float norm = Mathf.Clamp01(currentPatience / maxPatience);
             patienceBar.SetProgress(norm);

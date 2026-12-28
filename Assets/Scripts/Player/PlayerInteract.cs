@@ -13,7 +13,7 @@ public class PlayerInteract : NetworkBehaviour
 
     // A request describes the state the player saw. Only the host decides what
     // the interaction does, using its own player, station and physics state.
-    public enum Command { Use, Designate, Ping, Signal, Emote, Call, Repeat, Priority, Next, Out, WindowFirst, PassFirst, RoutePass, RouteHands, Recall }
+    public enum Command { Use, Designate, Ping, Signal, Emote, Call, Repeat, Priority, Next, Out, WindowFirst, PassFirst, RoutePass, RouteHands, Recall, KeepOrder, AcceptChange, Late }
 
     public struct Request : INetworkStruct
     {
@@ -38,6 +38,7 @@ public class PlayerInteract : NetworkBehaviour
             Game = game.Object.Id, Shift = game.ShiftNumber, DispatchVersion = game.DispatchVersion,
             Hands = heldItem ? heldItem.Object.Id : default
         };
+        if (target is RestockStation) request.Revision = game.DeliveryRevision;
         if (target is Appliance station)
         {
             request.Revision = station.Revision;
@@ -73,6 +74,11 @@ public class PlayerInteract : NetworkBehaviour
         if (!HasInputAuthority || !GameManager.Instance || !GameManager.ActionsAllowed || !target ||
             !target.Object || !target.Object.IsValid || recipe == null || recipe.Length > 32) return;
         var request = Capture(target, kind);
+        if (kind == Command.AcceptChange || kind == Command.KeepOrder)
+        {
+            if (target is not Customer choice || !choice.ChoiceOpen || string.IsNullOrEmpty(choice.Proposal)) return;
+            recipe = choice.Proposal;
+        }
         request.Recipe = recipe;
         request.Position = position;
         request.Color = color;
@@ -123,6 +129,8 @@ public class PlayerInteract : NetworkBehaviour
         {
             if (!guest.Open || guest.Object.Id != request.Customer || guest.Ticket != request.Ticket ||
                 guest.Revision != request.OrderRevision) return;
+            if ((request.Kind == Command.AcceptChange || request.Kind == Command.KeepOrder) &&
+                (role != PlayerRole.Mute || !guest.ChoiceOpen || request.Recipe.ToString() != guest.Proposal)) return;
             if (request.Kind == Command.Recall && role == PlayerRole.Blind)
                 guest.SendPrivateRequest();
             else if (request.Kind == Command.RoutePass || request.Kind == Command.RouteHands)
@@ -150,7 +158,7 @@ public class PlayerInteract : NetworkBehaviour
 
             if (target is Appliance appliance && Matches(appliance, request))
                 appliance.ApplyInteraction(this);
-            else if (target is RestockStation restock)
+            else if (target is RestockStation restock && request.Revision == game.DeliveryRevision)
                 restock.ProcessOrder(this);
             else if (target is OrderWindow window && (role == PlayerRole.Blind || Runner.GameMode == GameMode.Single))
                 window.TakeOrder(request.Customer);
@@ -197,6 +205,37 @@ public class PlayerInteract : NetworkBehaviour
     {
         Vector3 center = transform.position + Vector3.up * 0.5f + transform.forward * 0.6f;
         return Physics.OverlapSphere(center, 1.8f);
+    }
+
+    [Networked] private NetworkString<_64> supplyMessage { get; set; }
+    [Networked] private TickTimer messageEnd { get; set; }
+
+    public string SupplyStatus => messageEnd.ExpiredOrNotRunning(Runner) ? "" : supplyMessage.ToString();
+
+    // The Waiter cannot see world-space labels. Mirror only the local interaction.
+    public string SupplyPrompt
+    {
+        get
+        {
+            if (RestockStation.OpenPanel) return RestockStation.OpenPanel.Prompt;
+            var crate = IngredientCrate.OpenCrate;
+            if (crate && crate.Object && crate.Object.IsValid && crate.ingredientPrefab && heldItem && heldItem.isRestockBox)
+                return crate.isInfiniteStock || crate.currentStock >= crate.maxStock
+                    ? "No refill needed" : $"[SPACE] Refill {crate.ingredientPrefab.name} / {crate.currentStock} left";
+            return SupplyStatus;
+        }
+    }
+
+    internal void ResetSupplyFeedback()
+    {
+        messageEnd = default;
+        supplyMessage = "";
+    }
+
+    internal void SupplyMessage(string text)
+    {
+        supplyMessage = text;
+        messageEnd = TickTimer.CreateFromSeconds(Runner, 3);
     }
 
     private bool InReach(NetworkBehaviour target)

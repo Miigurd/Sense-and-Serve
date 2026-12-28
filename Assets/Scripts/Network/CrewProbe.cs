@@ -101,9 +101,55 @@ public class CrewProbe : MonoBehaviour
             state += " local=" + local.Role + " avatars=" + FindObjectsByType<NetworkPlayerController>(FindObjectsSortMode.None).Length;
         var voice = VivoxManager.Instance;
         if (local && voice) state += $" micMuted={voice.IsMuted} speakersMuted={voice.SpeakersMuted}";
-        if (game && game.Object && game.Object.IsValid && game.currentLevel == 1)
+        if (game && game.Object && game.Object.IsValid && (game.currentLevel == 1 || MaintenanceTrial))
         {
             state += $" shift={game.ShiftNumber} phase={game.Phase} days={game.daysRemaining} score={game.teamScore}";
+            state += game.DoorsClosed ? " doors=closed" : game.LastCall ? " doors=last" : " doors=open";
+            var window = FindFirstObjectByType<OrderWindow>();
+            if (window && window.Object && window.Object.IsValid)
+            {
+                var guests = FindObjectsByType<Customer>(FindObjectsSortMode.None)
+                    .Where(c => c.Object && c.Object.IsValid).ToArray();
+                var front = guests.FirstOrDefault(c => c.CurrentState == Customer.CustomerState.WaitingToOrder);
+                state += $" queue={window.WaitingCount} front={(front ? front.Object.Id.Raw : 0)} open={guests.Count(c => c.Open)} hold={window.AtCapacity} left={window.Walkouts}";
+                state += " line=" + string.Join("/", guests.Where(c => c.InLine).OrderBy(c => c.LinePosition).Select(c => c.Object.Id.Raw));
+                if (LunchTrial)
+                {
+                    var plan = game.Today;
+                    float elapsed = DinerRhythm.Duration - game.timeRemaining;
+                    string stage = plan.Kind != RestaurantEventKind.Lunch ? "normal" :
+                        elapsed < plan.Start ? "before" : plan.Active(elapsed) ? "rush" :
+                        elapsed < RestaurantEvent.Resume ? "quiet" : "after";
+                    state += $" lunch={stage} short={guests.Count(c => c.InLine && c.StartedWaiting && c.LineBudget < Customer.LinePatience)}";
+                }
+            }
+            if (EventTrial)
+            {
+                var hud = FindFirstObjectByType<GameHUD>();
+                var plan = game.isGameOver ? game.Tomorrow : game.Today;
+                bool shown = hud && (game.isGameOver
+                    ? hud.finalScoreText.text.Contains(plan.Title) && hud.finalScoreText.text.Contains(plan.Briefing)
+                    : hud.timerText.text.Contains(plan.Reminder(DinerRhythm.Duration - game.timeRemaining)));
+                var crate = game.PrepCrate;
+                state += $" prep={game.Selection} buffer={game.BufferAvailable} supply=[{(crate ? crate.SupplyName : "-")}] count={(crate ? crate.currentStock : -1)} plan={game.CanPlan}";
+                state += $" today={game.Today.Kind} tomorrow={game.Tomorrow.Kind} eventDay={plan.Day} dish=[{plan.Dish}] shown={shown} portions={plan.OpeningPortions} beef={BeefShelf().currentStock}";
+            }
+            if (MaintenanceTrial)
+            {
+                var desk = FindFirstObjectByType<RestockStation>();
+                var first = FindObjectsByType<Hob>(FindObjectsSortMode.None).First(h=>h.IsFirst);
+                state += $" current={game.Today.Kind} next={game.Tomorrow.Kind} down={game.HobDown} fixed={game.Repaired} paid={game.DeliveryPaid} wait={game.DeliveryWait} rev={game.DeliveryRevision}";
+                state += $" prompt=[{desk.Prompt}] busy={first.currentItem != null}";
+                state += $" party={game.Party} pairCount={FindObjectsByType<Customer>(FindObjectsSortMode.None).Count(c=>c.Object && c.Object.IsValid && c.PartyMember)} hint=[{TicketHUD.ChallengeLine(game)}]";
+                if (local) state += $" cue={game.CurrentCue} panel=[{local.GetComponent<PlayerInteract>().SupplyPrompt}] boxes={FindObjectsByType<HoldableItem>(FindObjectsSortMode.None).Count(item=>item.isRestockBox)}";
+                if (local) state += $" feedback=[{local.GetComponent<PlayerInteract>().SupplyStatus}]";
+            }
+            if (SupplyTrial)
+            {
+                var shelf = BeefShelf();
+                state += $" beef={shelf.currentStock}";
+                if (local) state += $" supply=[{local.GetComponent<PlayerInteract>().SupplyStatus}]";
+            }
             var seat = Seat();
             state += " stock=" + Crate().currentStock + " hands=" + string.Join("/", Players()
                 .Select(p => p.GetComponent<NetworkPlayerController>().Role + "=" + (p.heldItem ? p.heldItem.itemName : "-")));
@@ -130,6 +176,14 @@ public class CrewProbe : MonoBehaviour
     }
 
     private string scheduled;
+
+    internal static readonly bool MaintenanceTrial = Application.isBatchMode && Environment.GetCommandLineArgs().Contains("-maintenanceTrial");
+    internal static readonly bool FaultFirst = Environment.GetCommandLineArgs().Contains("-faultFirst");
+    internal static readonly bool LunchTrial = Environment.GetCommandLineArgs().Contains("-lunchTrial");
+    private static readonly bool EventTrial = Environment.GetCommandLineArgs().Contains("-eventTrial");
+    private static readonly bool SupplyTrial = Environment.GetCommandLineArgs().Contains("-supplyTrial");
+    private static IngredientCrate BeefShelf() => FindObjectsByType<IngredientCrate>(FindObjectsSortMode.None)
+        .First(c => c.ingredientPrefab && c.ingredientPrefab.name == "BeefStrips");
 
     private static IngredientCrate Crate() => FindObjectsByType<IngredientCrate>(FindObjectsSortMode.None)
         .Where(c => !c.isInfiniteStock && c.ingredientPrefab).OrderBy(c => c.Object.Id.Raw).First();
@@ -220,10 +274,12 @@ public class CrewProbe : MonoBehaviour
         var game = GameManager.Instance;
         var hand = PlateRoutes.Source(game.Runner, PlayerInteract.Command.RouteHands);
         int Route(HoldableItem item) => item ? Tickets().FirstOrDefault(c => c.RoutedPlate == item.Object.Id)?.Ticket ?? 0 : 0;
-        string result = $" priority={game.DispatchPriority} routes={Route(pass.currentItem)}/{Route(hand)} pass=" +
+        string result = $" booking={game.Booking} notice={TicketHUD.ReservationLine(game)} priority={game.DispatchPriority} routes={Route(pass.currentItem)}/{Route(hand)} pass=" +
             (plate ? plate.recipeName : "-");
         foreach (var c in Tickets())
-            result += $" [{TicketHUD.Slip(c, role)};v{c.Revision};{c.CurrentState};" +
+            result += (c.ChoiceOpen ? $" offer{c.Ticket}={c.Proposal ?? "pending"}" : "") +
+                (c.TipEligible ? $" bonus{c.Ticket}={Customer.ChangeTip}" : "") +
+                $" [{TicketHUD.Slip(c, role)};v{c.Revision};{c.CurrentState};" +
                 (c.assignedTable && c.assignedTable.currentItem ? "plate" : "-") + "]";
         return result;
     }
@@ -248,6 +304,27 @@ public class CrewProbe : MonoBehaviour
         }
         switch (args[1])
         {
+            case "shelf":
+                BeefShelf().SetBoxOpen(true);
+                BeefShelf().Interact(actor);
+                return;
+            case "repair":
+                FindObjectsByType<Hob>(FindObjectsSortMode.None).First(h=>h.IsFirst).Interact(actor);
+                return;
+            case "shopPress":
+                FindFirstObjectByType<RestockStation>().Interact(actor);
+                return;
+            case "oldShop":
+                var desk = FindFirstObjectByType<RestockStation>();
+                var old = actor.Capture(desk, PlayerInteract.Command.Use);
+                old.Revision--;
+                actor.RPC_Perform(desk, old);
+                return;
+            case "buy":
+                var terminal = FindFirstObjectByType<RestockStation>();
+                terminal.SetTerminalOpen(true);
+                terminal.Interact(actor);
+                return;
             case "take": window.Interact(actor); return;
             case "close":
                 if (game.HasStateAuthority) game.timeRemaining = 2;
@@ -289,16 +366,49 @@ public class CrewProbe : MonoBehaviour
         var chef = Owner(PlayerRole.Deaf);
         switch (args[1])
         {
+            case "atShelf": Move(chef, BeefShelf().transform, Vector3.back); break;
+            case "atHob": Move(chef, FindObjectsByType<Hob>(FindObjectsSortMode.None).First(h=>h.IsFirst).transform, Vector3.forward); break;
+            case "bothShop":
+                var terminalLocation = FindFirstObjectByType<RestockStation>().transform;
+                Move(chef, terminalLocation, Vector3.left);
+                Move(waiter, terminalLocation, Vector3.back);
+                break;
+            case "atShop": Move(chef, FindFirstObjectByType<RestockStation>().transform, Vector3.left); break;
+            case "discard":
+                if (chef.heldItem && chef.heldItem.itemName == "BeefStrips")
+                {
+                    var discarded = chef.heldItem;
+                    chef.heldItem = null;
+                    runner.Despawn(discarded.Object);
+                }
+                break;
+            case "fund": game.AddScore(20); break;
+            case "sample":
+            case "admit":
+            case "offer":
             case "guest":
                 var c = runner.Spawn(manager.customerPrefab, window.customerStandPoint.position, Quaternion.identity)
                     .GetComponent<Customer>();
-                c.customerType = Customer.CustomerType.Standard;
-                c.myOrder = args[2];
-                c.currentPatience = 165;
+                if (args[1] == "sample")
+                {
+                    c.SetCustomerType(Customer.CustomerType.Standard);
+                    c.myOrder = "Lumpia";
+                    game.Admit(c, .1f);
+                }
+                else if (args[1] == "admit")
+                {
+                    c.SetCustomerType(game.NextGuest(args[3] == "vip" ? .3f : .8f));
+                    game.Admit(c);
+                }
+                else c.SetCustomerType(args[1] == "offer" ? Customer.CustomerType.Karen : Customer.CustomerType.Standard);
+                if (args[1] != "sample") c.myOrder = args[2];
+                if (args[1] == "guest") c.currentPatience = 165;
                 c.CurrentState = Customer.CustomerState.WaitingToOrder;
                 window.TryAssignCustomer(c);
                 Move(waiter, window.transform, Vector3.forward);
                 break;
+            case "late": Guest().currentPatience = Guest().maxPatience - Customer.ReservationSeconds; break;
+            case "age": Guest().currentPatience = .5f; break;
             case "change":
                 var changed = Guest();
                 changed.myOrder = args[3];
@@ -333,6 +443,9 @@ public class CrewProbe : MonoBehaviour
         }
         switch (command)
         {
+            case "window":
+                FindFirstObjectByType<OrderWindow>().Interact(actor);
+                break;
             case "stock":
             case "dish":
                 Prepare(command, GameManager.Instance);
@@ -384,6 +497,13 @@ public class CrewProbe : MonoBehaviour
         Trial(command);
         if (command == "start") RoleManager.Instance.TryStartLevel();
         var game = GameManager.Instance;
+        if (command == "portion" || command == "buffer")
+        {
+            var choice = command == "portion" ? PrepChoice.Portion : PrepChoice.BurnBuffer;
+            if (game.HasStateAuthority && game.CanPlan)
+                GameObject.Find(choice.ToString()).GetComponent<Button>().onClick.Invoke();
+            else game.TogglePrep(choice, game.ShiftNumber);
+        }
         if (command == "expire" && game.HasStateAuthority) game.timeRemaining = 0.25f;
         if (command == "next") game.RequestRestart(game.ShiftNumber);
         if (command == "return") game.ReturnToLobby();

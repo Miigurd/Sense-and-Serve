@@ -55,10 +55,11 @@ public sealed partial class TicketHUD : MonoBehaviour
     private bool Visible => game && game.Object && game.Object.IsValid && game.IsServing &&
         NetworkPlayerController.Local && !PauseMenuUI.IsPaused;
 
-    public static void Notify(int ticket, bool success)
+    public static void Notify(int ticket, bool success, int tip = 0)
     {
         if (!active || !active.Visible) return;
         active.message = $"#{ticket}  " + (success ? "Served" : "Not served. Plate still on table.");
+        if (tip > 0) active.message += $"   /   Team tip +${tip}";
         active.until = Time.unscaledTime + 4;
         if (!success && NetworkPlayerController.Local.Role == PlayerRole.Blind && !Application.isBatchMode)
         {

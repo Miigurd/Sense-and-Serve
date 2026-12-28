@@ -6,6 +6,8 @@ public class CookingPot : Appliance
 {
     [Header("Cooking Times")]
     public float timeToCook = 6f;
+    [Networked] public float ExtraWarning { get; private set; }
+    public float BurnWindow => timeToBurn + ExtraWarning;
     public float timeToBurn = 8f;
 
     [Header("Visual Progress for Deaf Chef")]
@@ -27,7 +29,7 @@ public class CookingPot : Appliance
     [Networked] private NetworkString<_32> resultDishName { get; set; }
 
     internal string QueueStatus => isCooking ? $"{resultDishName} ready in {Mathf.CeilToInt(Mathf.Max(0, timeToCook - currentTimer))}s" :
-        isBurning ? $"Ready / burns in {Mathf.CeilToInt(Mathf.Max(0, timeToBurn - currentTimer))}s" :
+        isBurning ? $"Ready / burns in {Mathf.CeilToInt(Mathf.Max(0, BurnWindow - currentTimer))}s" :
         isBurnt ? "Burnt" : firstIngredientName.ToString();
 
     private void Start()
@@ -62,7 +64,7 @@ public class CookingPot : Appliance
         {
             progressBar.ShowPotIngredientBadge(false);
             progressBar.barType = CookingProgressBar.BarType.Cooking;
-            float burnProgress = timeToBurn > 0 ? Mathf.Clamp01(currentTimer / timeToBurn) : 1f;
+            float burnProgress = BurnWindow > 0 ? Mathf.Clamp01(currentTimer / BurnWindow) : 1f;
             progressBar.SetColor(CookingProgressBar.RedColor);
             progressBar.SetProgress(burnProgress);
         }
@@ -100,12 +102,14 @@ public class CookingPot : Appliance
                 isBurnt = false;
                 currentTimer = 0f;
                 FinishCookingDish();
+                if (currentItem && currentItem.platedPrefab && GameManager.Instance)
+                    ExtraWarning = GameManager.Instance.ClaimBuffer();
             }
         }
         else if (isBurning && currentItem != null)
         {
             currentTimer += Runner.DeltaTime;
-            if (currentTimer >= timeToBurn)
+            if (currentTimer >= BurnWindow)
             {
                 isBurning = false;
                 isBurnt = true;
@@ -267,6 +271,7 @@ public class CookingPot : Appliance
 
     public void ResetPotState()
     {
+        ExtraWarning = 0;
         firstIngredientName = "";
         secondIngredientName = "";
         resultDishName = "";
