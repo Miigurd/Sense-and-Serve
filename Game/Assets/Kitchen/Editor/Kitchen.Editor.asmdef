@@ -1,0 +1,5 @@
+{
+  "name": "Kitchen.Editor",
+  "rootNamespace": "Kitchen.Editor",
+  "includePlatforms": ["Editor"]
+}
