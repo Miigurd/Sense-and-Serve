@@ -13,6 +13,13 @@
 .vs/
 .plastic/
 
+# Unity may recreate these folders if the repository root is opened instead of Game.
+/Assets/
+/Packages/
+/ProjectSettings/
+/Game/.agents/
+/Game/.vsconfig
+
 # Local playtest archives and editor diagnostics
 /LocalArchive~/
 /batchmode*.log
@@ -38,6 +45,11 @@
 /Assets/Photon/Fusion/Resources/PhotonAppSettings.asset
 /Assets/Photon/Fusion/Resources/PhotonAppSettings.asset.meta
 /ProjectSettings/Packages/com.unity.services.vivox/
+/Game/ProjectSettings/Packages/com.unity.services.vivox/
+/Game/Assets/Photon/Fusion/Resources/PhotonAppSettings.asset*
+/Game/Build/
+/Game/MemoryCaptures/
+/Game/Recordings/
 .env
 .env.*
 *.keystore
