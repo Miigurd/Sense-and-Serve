@@ -1,0 +1,57 @@
+using System;
+
+namespace Kitchen.Cooking
+{
+    public static class StoveSounds
+    {
+        public const int Rate = 44100;
+        const double Tau = 2 * Math.PI;
+
+        public static float[] Make(string name)
+        {
+            bool loop = name == "Sizzle";
+            var noise = new Random(141);
+            var data = new float[(int)(Rate * (loop ? 3 : name == "Firm" ? .86 :
+                name == "Crackle" ? .74 : name == "Burnt" ? .68 : .42))];
+            double last = 0, burst = 0;
+            for (int i = 0; i < data.Length; i++)
+            {
+                double t = i / (double)Rate;
+                double white = noise.NextDouble() * 2 - 1;
+                double hiss = (white - last) * .5;
+                last = white;
+                if (loop || name == "Crackle")
+                {
+                    if (noise.NextDouble() < (loop ? .002 : .004)) burst = noise.NextDouble();
+                    burst *= .992;
+                }
+                double u = t - .085;
+                double x = loop ? 0 : .54 * Math.Sin(164 * Tau * t) * Math.Exp(-53 * t);
+                if (loop) x = hiss * (.19 + .73 * burst);
+                else if (u >= 0)
+                {
+                    switch (name)
+                    {
+                        case "FlipDue":
+                            double p = u < .155 ? u : u - .155;
+                            x += (.58 * Math.Sin(Tau * (660 - 2500 * p) * p) + .2 * white) * Math.Exp(-42 * p);
+                            break;
+                        case "Soft":
+                        case "Firm":
+                            double f = name == "Soft" ? 1210 : 740;
+                            x += (.34 * Math.Sin(Tau * f * u) + .12 * Math.Sin(Tau * f * 2.65 * u))
+                                * Math.Exp(-(name == "Soft" ? 15 : 3.2) * u);
+                            break;
+                        case "Crackle": x += white * (.19 + .72 * burst); break;
+                        case "Burnt": x += .35 * Math.Tanh(4 * Math.Sin(Tau * 205 * u)) * (.6 + .4 * Math.Cos(17 * u)); break;
+                        case "Flipped": x += hiss * .57 * Math.Sin(3.14 * u / .34); break;
+                        case "Released": x += Math.Sin(Tau * 460 * u) * .58 * Math.Exp(-25 * u); break;
+                        default: throw new ArgumentException(name);
+                    }
+                }
+                data[i] = (float)(x * Math.Min(1, (data.Length - i) / 450.0));
+            }
+            return data;
+        }
+    }
+}
