@@ -1,6 +1,6 @@
 # Sense and Serve
 
-Open **Game** in Unity 6000.3.21f1. The repository root is retired as a Unity project. The reboot starts with a single practice scene for sound-based cooking. Launch Play-OnePan.cmd from this folder after building, or open Assets/Kitchen/Scenes/Practice.unity and press Play. See [controls and listening trial](Reboot/Listening-Trial.md).
+On a fresh checkout, [restore the Photon Fusion SDK](Reboot/Fusion.md) before launching the editor. Open **Game** in Unity 6000.3.21f1. The repository root is retired as a Unity project. The reboot starts with a single practice scene for sound-based cooking. Launch Play-OnePan.cmd from this folder after building, or open Assets/Kitchen/Scenes/Practice.unity and press Play. See [controls and listening trial](Reboot/Listening-Trial.md).
 
 [Game design](Reboot/Game-Design.md) | [Milestones and test cases](Reboot/Roadmap.md)
 
@@ -8,7 +8,7 @@ Open **Game** in Unity 6000.3.21f1. The repository root is retired as a Unity pr
 
 - **1A passed.** On 29 December 2026 the archive digest and all 2,100 snapshot files matched. No differences were found in the six live project directories before retirement. The original project source, build and supporting files are in the private local archive. A locked old cache remains outside Game.
 - **1B passed.** Unity Hub opened Game with the licensed 6000.3.19f1 desktop editor. The editor loaded Practice additively and verified the single startup scene, camera and listener. The previous sandboxed batch run stalled on licensing and compiler IPC. Use the desktop editor here. Its incomplete batch cache was moved to LocalArchive~/IncompleteImport-0242.
-- **2A passed.** The same 1,094 checks passed on standalone source and the Unity-built runtime assembly at 30, 60 and 120 Hz on 29 December 2026. The one-pan Phase 2B simulation passed automated testing. The [Windows shutdown regression](Reboot/Roadmap.md#windows-shutdown-regression--phase-2b) passed all six runs on 6000.3.21f1. The formal listening trial is pending.
+- **2A passed.** The same 1,094 checks passed on standalone source and the Unity-built runtime assembly at 30, 60 and 120 Hz on 29 December 2026. The one-pan Phase 2B simulation passed automated testing. The [Windows shutdown regression](Reboot/Roadmap.md#windows-shutdown-regression--phase-2b) passed all six runs on 6000.3.21f1. The assisted listening trial received positive feedback. Solo and mono measurements remain open.
 
 ## Repeat verification
 
@@ -22,6 +22,22 @@ From the repository root in PowerShell, run the first two commands without launc
 ~~~
 
 The desktop check uses a single-use request ID in the local Library folder. The editor can only run the fixed scene check. Alternatively choose **Kitchen > Verify Foundation** in Unity. A successful run logs **PASS Kitchen foundation**. The separate -OpenUnity switch is for environments with working batch licensing and a closed project.
+
+## Local cooperative prototype
+
+Open **Play-Crew.cmd** or press **C** at the practice menu. Use the same Windows build on each computer. The default LAN option runs full shifts on a trusted local network. Press **Tab** for an [online lobby](Reboot/Fusion.md) with an eight-digit code and reserved roles. Once the three stations are filled, Cook presses Enter to start the online shift. If a guest loses connection, keep the game open for automatic recovery. Cook holds the kitchen for up to 60 seconds. If Cook disconnects, start a new room. Cook hosts and navigates by sound. Prep plays silently and Finish hears the kitchen. The [first-person kitchen](Reboot/Art/Kitchen/README.md) includes [physical tray handoffs](Reboot/Art/Handoffs/README.md), [interactive cooking and plating](Reboot/Art/Surfaces/README.md), player-chosen messages, gestures, pan warnings and a sketch pad. See the [crew setup and controls](Reboot/Crew.md), [visual identity](Reboot/Visual-Identity.md) and [review checklist](Reboot/Art-Review.md). The next human playtest is Phase 3I.
+
+## Five-minute breakfast service
+
+Press **S** for a shift with two overlapping tickets. **Q** switches the selected ticket and **1 / 2** select burners as Cook. Use **F1 / F2 / F3** to switch stations on one computer. See the [service guide](Reboot/Service.md) for deadlines, scoring, leftovers and verification.
+
+## Complete breakfast plate
+
+Press **B** at the menu for one untimed order. Switch between Prep, Cook and Finish with **F1 / F2 / F3**. See the [station guide](Reboot/Plate.md). The single-computer view switch is for development.
+
+## Two-pan prototype
+
+Launch Play-OnePan.cmd and press **T** at the menu, then **Enter**. Both orders begin cold. **1** selects the left pan (one low knock) and **2** selects the right (two high knocks). Each keeps cooking independently. Use **Backspace** to report a wrong-pan action. See the [two-pan guide](Reboot/Listening-Trial.md#two-pan-prototype) for teammate keys and trial logs.
 
 ## One pan with a teammate
 

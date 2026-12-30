@@ -107,7 +107,7 @@ Clear the first shift with at least four paid plates and an average of 75 across
 
 ## 8. What to prove before expanding
 
-These are proposed test thresholds. No gameplay has been built or tested for this reboot. Keep the shared kitchen, three exclusive stations and imperfect communication fixed for the first trial. Treat timings, weights, menu size and shift targets as tuning values.
+These are proposed test thresholds. See the roadmap for prototype evidence and outstanding human trials. Keep the shared kitchen, three exclusive stations and imperfect communication fixed for the first trial. Treat timings, weights, menu size and shift targets as tuning values.
 
 1. **Audio first.** Test ten randomized single-pan calls per player after practice. Aim for eight correct egg finishes within two cooking units and eight flips within two units without visual help. Repeat in mono, then with two active pans and speech. Record wrong-pan actions separately from timing misses. If identification fails, change cue spacing and timbre before adding time.
 2. **One complete plate.** Try each role alone with the full recipe revealed. No role should earn a sale. Then have a trio complete a ticket, deliberately send the wrong main to the stove and recover before service. Confirm the game never silently fixes the mistake.
