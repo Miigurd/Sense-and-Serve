@@ -1,4 +1,5 @@
 {
   "name": "Kitchen.Runtime",
+  "references": ["Kitchen.Network"],
   "rootNamespace": "Kitchen"
 }

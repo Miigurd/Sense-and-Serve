@@ -1,0 +1,5 @@
+{
+    "name": "Kitchen.Network",
+    "rootNamespace": "Kitchen.Network",
+    "references": ["Fusion.Unity", "Photon.Realtime"]
+}

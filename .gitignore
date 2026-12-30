@@ -1,4 +1,4 @@
-﻿[Ll]ibrary/
+[Ll]ibrary/
 [Tt]emp/
 [Oo]bj/
 [Bb]uilds/
@@ -54,3 +54,17 @@
 .env.*
 *.keystore
 *.pfx
+
+# Restore the Photon SDK locally with Reboot/Install-Fusion.ps1
+/Game/Assets/Photon/*
+!/Game/Assets/Photon/Fusion/
+/Game/Assets/Photon/Fusion/*
+!/Game/Assets/Photon/Fusion/Resources/
+/Game/Assets/Photon/Fusion/Resources/*
+!/Game/Assets/Photon/Fusion/Resources/NetworkProjectConfig.fusion
+!/Game/Assets/Photon/Fusion/Resources/NetworkProjectConfig.fusion.meta
+
+# Local Unity recovery scenes and default editor preferences
+/Game/Assets/_Recovery/
+/Game/Assets/_Recovery.meta
+/Game/ProjectSettings/SceneTemplateSettings.json

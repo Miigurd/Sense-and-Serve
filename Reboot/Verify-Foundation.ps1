@@ -15,16 +15,19 @@ try {
     }
     $packages = (Get-Content Packages/manifest.json -Raw | ConvertFrom-Json).dependencies
     foreach ($name in $packages.PSObject.Properties.Name) {
-        if ($name -notlike 'com.unity.modules.*') { throw "Unexpected dependency: $name" }
+        if ($name -notlike 'com.unity.modules.*' -and $name -notin 'com.unity.ugui','com.unity.nuget.mono-cecil') { throw "Unexpected dependency: $name" }
     }
     if (!$packages.'com.unity.modules.audio') { throw 'Missing audio' }
     $locked = (Get-Content Packages/packages-lock.json -Raw | ConvertFrom-Json).dependencies
     foreach ($entry in $locked.PSObject.Properties) {
+        if ($entry.Name -eq 'com.unity.nuget.mono-cecil' -and $entry.Value.source -eq 'registry' -and $entry.Value.url -eq 'https://packages.unity.com' -and $entry.Value.version -eq '1.11.6') { continue }
         if ($entry.Value.source -ne 'builtin') { throw "Non-builtin package: $($entry.Name)" }
     }
     foreach ($name in $packages.PSObject.Properties.Name) {
         if ($locked.$name.version -ne $packages.$name) { throw "Unresolved module $name" }
     }
+    if ($packages.'com.unity.ugui' -ne '2.0.0' -or $packages.'com.unity.nuget.mono-cecil' -ne '1.11.6') { throw 'Missing Fusion dependencies' }
+    if (!(Test-Path Assets/Photon/Fusion/Assemblies/Fusion.Runtime.dll)) { throw 'Run Reboot/Install-Fusion.ps1 before opening Unity.' }
     $guids = @{}
     foreach ($item in Get-ChildItem Assets -Recurse -Force) {
         if ($item.Extension -eq '.meta') { continue }
