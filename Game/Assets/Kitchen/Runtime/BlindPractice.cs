@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Kitchen.Cooking
 {
-    public sealed class BlindPractice : MonoBehaviour
+    public sealed partial class BlindPractice : MonoBehaviour
     {
         readonly PracticeSession session = new PracticeSession(Environment.TickCount);
         static readonly string[] demos = { "FlipDue", "Soft", "Firm", "Crackle", "Burnt" };
@@ -19,6 +19,44 @@ namespace Kitchen.Cooking
         double previous;
         bool showHelp;
         bool testing;
+        StationPreview artPreview;
+        static void CheckTicketPixels(Camera lens)
+        {
+            if(SystemInfo.graphicsDeviceType==UnityEngine.Rendering.GraphicsDeviceType.Null) return;
+            var prev=RenderTexture.active;
+            var target=RenderTexture.GetTemporary(1080,640,24);
+            var image=new Texture2D(1080,640,TextureFormat.RGB24,false);
+            try
+            {
+                lens.targetTexture=target;
+                lens.Render();
+                RenderTexture.active=target;
+                image.ReadPixels(new Rect(0,0,1080,640),0,0);
+                var pixels=image.GetPixels32();
+                int ink=0,type=0;
+                foreach(var c in pixels)
+                {
+                    if(c.r==23 && c.g==37 && c.b==53) ink++;
+                    if(c.r==255 && c.g==245 && c.b==217) type++;
+                }
+                if(ink<600000 || type<100) throw new InvalidOperationException("Cook interface failed to render");
+                Debug.Log("PASS player interface pixels");
+            }
+            finally
+            {
+                lens.targetTexture=null;
+                RenderTexture.active=prev;
+                RenderTexture.ReleaseTemporary(target);
+                Destroy(image);
+            }
+        }
+
+        void OpenReference()
+        {
+            sound.Clear();
+            artPreview=Instantiate(Resources.Load<GameObject>("Morning")).GetComponent<StationPreview>();
+        }
+        ScreenMode Mode => paired ? pair.Mode : session.Mode;
 
         void Start()
         {
@@ -26,6 +64,7 @@ namespace Kitchen.Cooking
             try { sound = new PanAudio(gameObject); }
             catch { enabled = false; throw; }
             previous = Time.unscaledTimeAsDouble;
+            if (OpenCrew()) return;
             sound.Say("intro");
             testing = Array.IndexOf(Environment.GetCommandLineArgs(), "-practiceCheck") >= 0;
             if (testing)
@@ -36,28 +75,52 @@ namespace Kitchen.Cooking
             }
         }
 
-        void OnDestroy() { RecordAttempt("closed"); sound?.Dispose(); }
+        void OnDestroy() { CloseCrew(); RecordAttempt("closed"); sound?.Dispose(); }
 
         void OnApplicationFocus(bool focus)
         {
-            if (!focus && !testing && sound != null && session.Mode == ScreenMode.Live) TogglePause();
+            if (crew) return;
+            if (!focus && !testing && (shift!=null ? !shift.Closed : plate!=null && !plate.Done) && !pausedPlate) PausePlate();
+            if (!focus && !testing && sound != null && Mode == ScreenMode.Live) TogglePause();
             previous = Time.unscaledTimeAsDouble;
         }
 
         void Update()
         {
             if (testing) return;
+            if (artPreview)
+            {
+                if (Input.GetKeyDown(KeyCode.Escape)) Destroy(artPreview.gameObject);
+                previous=Time.unscaledTimeAsDouble;
+                return;
+            }
             double now = Time.unscaledTimeAsDouble;
-            session.Advance(Math.Max(0, now - previous));
+            double dt = Math.Max(0, now - previous);
+            if (crew) { previous=now; UpdateCrew(now,dt); PresentKitchen(dt); return; }
+            if (shift!=null)
+            {
+                previous=now;
+                UpdateService(dt);
+                return;
+            }
+            if (plate!=null)
+            {
+                previous = now;
+                UpdatePlate(dt);
+                return;
+            }
+            if (paired) pair.Advance(dt); else session.Advance(dt);
             previous = now;
             Dispatch();
             HandleKeys();
             Dispatch();
-            sound.Pump(session.Mode == ScreenMode.Live ? session.Pan : null);
+            if (paired) sound.Pump(pair[0].Pan, pair[1].Pan);
+            else sound.Pump(session.Mode == ScreenMode.Live ? session.Pan : null);
         }
 
         void Dispatch()
         {
+            if (paired) { pair.Dispatch((side,id) => sound.Signal(id,side)); return; }
             var pan = session.Pan;
             while (pan != null && cursor < pan.Events.Count)
             {
@@ -68,6 +131,12 @@ namespace Kitchen.Cooking
 
         void TogglePause()
         {
+            if (paired)
+            {
+                pair.TogglePause();
+                sound.Suspend(Mode == ScreenMode.Paused);
+                return;
+            }
             session.TogglePause();
             sound.Clear();
             sound.Say(session.Mode == ScreenMode.Paused ? "paused" : "resume");
@@ -76,6 +145,7 @@ namespace Kitchen.Cooking
         void Begin(bool retry)
         {
             sound.Clear();
+            if (paired) { BeginPair(retry); return; }
             session.Start(retry);
             nextWarning = 0;
             if (!testing)
@@ -93,21 +163,27 @@ namespace Kitchen.Cooking
             preview = index;
             showHelp = false;
             sound.Clear();
-            sound.Signal(demos[index]);
+            sound.Signal(demos[index], paired ? index % 2 : 0);
             sound.Say("demo" + (index + 1));
         }
 
         void HandleKeys()
         {
-            var mode = session.Mode;
+            var mode = Mode;
+            if (mode==ScreenMode.Menu && Key(KeyCode.G)) { OpenReference(); return; }
+            if (mode==ScreenMode.Menu && Key(KeyCode.I)) { OpenReference(); artPreview.ToggleStudy(); return; }
+            if (mode==ScreenMode.Menu && Key(KeyCode.C)) { EnterLobby(); return; }
+            if (mode==ScreenMode.Menu && Key(KeyCode.S)) { StartService(); return; }
+            if (mode==ScreenMode.Menu && Key(KeyCode.B)) { StartPlate(); return; }
             if (Input.GetKeyDown(KeyCode.Escape))
             {
                 RecordAttempt("abandoned");
+                pair.Home();
                 session.Home();
                 preview = -1;
                 showHelp = false;
                 sound.Clear();
-                sound.Say("intro",session.Partner ? "partner" : "solo");
+                sound.Say(paired ? "pair" : "intro",session.Partner ? "partner" : "solo");
                 return;
             }
             if (Input.GetKeyDown(KeyCode.LeftBracket)) sound.Adjust(true, -1);
@@ -118,19 +194,30 @@ namespace Kitchen.Cooking
             {
                 if (mode == ScreenMode.Live) TogglePause();
                 showHelp = true;
-                sound.Say("help");
+                if (paired && Mode == ScreenMode.Paused) sound.Suspend(true,true);
+                else if (paired) sound.Say("pairHelp","help");
+                else sound.Say("help");
                 return;
             }
             if (mode == ScreenMode.Menu || mode == ScreenMode.Results)
             {
-                if (mode == ScreenMode.Menu && Input.GetKeyDown(KeyCode.Tab))
+                if (mode == ScreenMode.Menu && Input.GetKeyDown(KeyCode.T))
+                {
+                    paired = !paired;
+                    preview = -1;
+                    sound.Clear();
+                    sound.Say(paired ? "pair" : "intro");
+                }
+                else if (mode == ScreenMode.Menu && Input.GetKeyDown(KeyCode.Tab))
                 {
                     session.TogglePartner();
-                    sound.Say(session.Partner ? "partner" : "solo");
+                    if (paired && session.Partner) sound.Say("partner","pairHelp");
+                    else sound.Say(session.Partner ? "partner" : "solo");
                 }
                 else if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter)) Begin(true);
                 else if (Input.GetKeyDown(KeyCode.N)) Begin(false);
-                else if (mode == ScreenMode.Results && Input.GetKeyDown(KeyCode.R)) sound.Say(session.Summary());
+                else if (mode == ScreenMode.Results && Input.GetKeyDown(KeyCode.R)) sound.Say(paired ? pair.Results() : session.Summary());
+                else if (paired && mode == ScreenMode.Results && Input.GetKeyDown(KeyCode.Backspace)) FlagWrong();
                 else if (mode == ScreenMode.Menu && Input.GetKeyDown(KeyCode.Q)) StartCoroutine(QuitPlayer());
                 else if (mode == ScreenMode.Menu)
                     for (int i = 0; i < demos.Length; i++)
@@ -139,6 +226,7 @@ namespace Kitchen.Cooking
             }
             if (Input.GetKeyDown(KeyCode.P)) { TogglePause(); return; }
             if (mode == ScreenMode.Paused) return;
+            if (paired) { PairKeys(); return; }
             if (session.Partner && Time.unscaledTimeAsDouble >= nextWarning &&
                 (Input.GetKeyDown(KeyCode.J) || Input.GetKeyDown(KeyCode.K)))
             {
@@ -161,6 +249,13 @@ namespace Kitchen.Cooking
         void RecordAttempt(string status)
         {
             if (attempt == null || testing) return;
+            if (paired)
+            {
+                for (int i=0; i<2; i++)
+                    if (!pair[i].Pan.Released) PairRow(i,status);
+                attempt = null;
+                return;
+            }
             try
             {
                 string path = Path.Combine(Application.persistentDataPath, "one-pan-v2.csv");
@@ -200,21 +295,29 @@ namespace Kitchen.Cooking
 
         void OnGUI()
         {
-            if (sound == null || Event.current.type != EventType.Repaint) return;
-            Box(0,0,Screen.width,Screen.height,new Color32(14,27,32,255));
+            if (artPreview || crew && overlay || sound == null || Event.current.type != EventType.Repaint) return;
+            Box(0,0,Screen.width,Screen.height,crew?new Color32(23,37,53,255):new Color32(14,27,32,255));
             float scale = Mathf.Min(Screen.width/1080f, Screen.height/640f);
             Matrix4x4 save = GUI.matrix;
             GUI.matrix = Matrix4x4.TRS(new Vector3((Screen.width-1080*scale)/2,
                 (Screen.height-640*scale)/2,0), Quaternion.identity,Vector3.one*scale);
+            if (crew) { DrawCrew(); GUI.matrix=save; return; }
+            if (plate!=null || shift!=null)
+            {
+                DrawStation();
+                GUI.matrix = save;
+                return;
+            }
             Text(54,35,"SENSE  /  SERVE      +      BREAKFAST COUNTER",16,mint,true);
             Text(730,35,logError ? "ATTEMPT LOG UNAVAILABLE" :
-                session.Partner ? "01    /    SHARED KEYBOARD" : "01    /    SOLO PRACTICE",16,dim,true);
+                (paired ? "02" : "01") + (session.Partner ? "    /    SHARED KEYBOARD" : "    /    SOLO PRACTICE"),16,dim,true);
             Box(56,78,968,2,panel);
-            switch (session.Mode)
+            if (paired && Mode != ScreenMode.Menu) PairScreen();
+            else switch (Mode)
             {
                 case ScreenMode.Menu:
-                    Text(54,103,"Cook by ear",54,cream,true);
-                    Text(55,183,"Listen to the order. Flip at the double pop. Serve at the requested bell.",23,dim);
+                    Text(54,103,paired ? "Two pans by ear" : "Cook by ear",54,cream,true);
+                    Text(55,183,paired ? "1    Left, one low knock          2    Right, two high knocks" : "Listen to the order. Flip at the double pop. Serve at the requested bell.",23,dim);
                     for (int i=0; i<5; i++)
                     {
                         int x=56+i*196;
@@ -224,9 +327,14 @@ namespace Kitchen.Cooking
                         Text(x+14,314,labels[i],22,cream,true);
                         Text(x+14,353,meanings[i],18,dim);
                     }
-                    Text(54,445,"ENTER    Start an order",28,mint,true);
+                    Text(370,411,"B    Prepare one plate",20,mint,true);
+                    Text(650,411,"S    Service",20,gold,true);
+                    Text(840,411,"C    Crew lobby",20,mint,true);
+                    Text(54,411,paired ? "T    Switch to one pan" : "T    Try two pans",19,dim,true);
+                    Text(54,445,paired ? "ENTER    Start both orders" : "ENTER    Start an order",28,mint,true);
                     Text(490,450,"TAB    "+(session.Partner ? "Switch to solo" : "Add a teammate"),23,gold,true);
                     Text(55,500,showHelp ? "A / V   Heat     F   Flip     Space   Serve     R   Replay     E   Inspect     P   Pause" :
+                        paired ? "1 - 5   Preview sounds       J / K   Left warnings       U / I   Right warnings       Q   Quit" :
                         "1 - 5   Preview sounds       J / K   Teammate warnings only       Q   Quit",20,cream);
                     break;
                 case ScreenMode.Results:
@@ -252,6 +360,7 @@ namespace Kitchen.Cooking
             }
             Box(56,555,968,2,panel);
             Text(54,577,$"[  ]   Voice  {sound.VoiceLevel}/10         -  =   Stove  {sound.StoveLevel}/10",17,dim);
+            Text(496,577,"G    3D station     I    Interface",17,dim);
             Text(810,577,"H    Spoken controls",17,dim);
             GUI.matrix = save;
         }
@@ -322,6 +431,106 @@ namespace Kitchen.Cooking
             }
             Debug.Log("PASS manual teammate warnings");
             Debug.Log("PASS one-pan player");
+            session.Home();
+            paired = true;
+            Begin(false);
+            for (int i=0; i<2; i++)
+            {
+                pair.Select(i);
+                Cook("up"); Cook("up");
+            }
+            sound.Pump(pair[0].Pan,pair[1].Pan);
+            yield return new WaitForSecondsRealtime(.1f);
+            var sources = GetComponents<AudioSource>();
+            if (!Array.Exists(sources,a=>a.isPlaying && a.clip.name=="left"))
+                throw new InvalidOperationException("Missing first ticket");
+            pair.Advance(8);
+            Dispatch();
+            sound.Pump(pair[0].Pan,pair[1].Pan);
+            yield return new WaitForSecondsRealtime(.1f);
+            TogglePause();
+            pair.Advance(10);
+            yield return new WaitForSecondsRealtime(.1f);
+            TogglePause();
+            bool low=false, high=false, resumed=false, first=false, label=false, second=false, bothBeds=false;
+            double until = Time.realtimeSinceStartupAsDouble + 16;
+            while (!second && Time.realtimeSinceStartupAsDouble < until)
+            {
+                sound.Pump(pair[0].Pan,pair[1].Pan);
+                int beds=0;
+                foreach (var source in sources)
+                {
+                    if (!source.isPlaying) continue;
+                    string id=source.clip.name;
+                    if (id=="fxSizzle") beds++;
+                    if (id=="fxFlipDue") low=true;
+                    if (id=="rightFlipDue" && low) high=true;
+                    if (id=="left" && high) resumed=true;
+                    if (id==pair[0].Call && resumed) first=true;
+                    if (id=="right" && first) label=true;
+                    if (id==pair[1].Call && label) second=true;
+                }
+                bothBeds |= beds==2;
+                yield return null;
+            }
+            if (!bothBeds || !second || pair[0].Pan.Units!=8 || pair[1].Pan.Units!=8)
+                throw new InvalidOperationException($"Pair audio failed {bothBeds} {low} {high} {resumed} {first} {second}");
+            Cook("flip");
+            Cook("serve");
+            FocusPan(0);
+            FlagWrong();
+            Cook("flip");
+            Cook("serve");
+            Dispatch();
+            if (Mode!=ScreenMode.Results || pair.WrongCount!=1 || pair.LastSide!=0)
+                throw new InvalidOperationException("Pair results failed");
+            Begin(true);
+            if (pair.Focus!=0 || pair[1].Pan.Released || pair.WrongCount!=0)
+                throw new InvalidOperationException("Pair retry failed");
+            Debug.Log("PASS two-pan player");
+            yield return CheckPlate();
+            yield return CheckService();
+            OpenReference();
+            yield return null;
+            artPreview.Ring();
+            artPreview.Pose(StationPreview.View.Finish,true,true,true);
+            yield return null;
+            artPreview.Pose(StationPreview.View.Cook);
+            if (artPreview.lens.cullingMask!=0) throw new InvalidOperationException("Station privacy");
+            artPreview.ToggleStudy();
+            var ui=artPreview.Study;
+            yield return null;
+            ui.InputKey(KeyCode.Return);
+            ui.InputKey(KeyCode.Q);
+            if(ui.Confirming || ui.Slot!=1) throw new InvalidOperationException("Ticket focus");
+            ui.ChangeSeat(Station.Cook);
+            artPreview.Pose(ui.Angle);
+            ui.InputKey(KeyCode.Alpha2);
+            ui.InputKey(KeyCode.Alpha3);
+            yield return null;
+            if(artPreview.lens.cullingMask!=0 || ui.Side!=1 || ui.Message!="")
+                throw new InvalidOperationException("Cook preview");
+            CheckTicketPixels(artPreview.lens);
+            ui.ChangeSeat(Station.Finish);
+            if(ui.Message!="Tapa") throw new InvalidOperationException("Manual relay");
+            artPreview.ToggleStudy();
+            Debug.Log("PASS ticket interface");
+            Destroy(artPreview.gameObject);
+            yield return null;
+            Debug.Log("PASS reference station");
+            EnterLobby();
+            yield return null;
+            checkKey=KeyCode.Alpha1;
+            LobbyInput();
+            yield return null;
+            if (!Host || roomCode.Length!=6 || choosing) throw new InvalidOperationException("Crew host setup");
+            EnterLobby();
+            checkKey=KeyCode.Alpha2;
+            LobbyInput();
+            checkKey=KeyCode.None;
+            yield return null;
+            if (station!=Station.Prep || roomCode!="") throw new InvalidOperationException("Crew seat setup");
+            Debug.Log("PASS local lobby");
             yield return QuitPlayer();
         }
 

@@ -5,8 +5,10 @@ $build = Join-Path $root 'Game/Builds/Practice'
 $version = (Get-Content "$root/Game/ProjectSettings/ProjectVersion.txt" -First 1).Split(' ')[-1]
 $engine = (Get-Item "$build/UnityPlayer.dll").VersionInfo.ProductVersion
 if (!$engine.StartsWith($version)) { throw "Player $engine does not match project $version" }
-$output = Join-Path $root "Game/Builds/OnePan-Teammate-$version.zip"
-$files = @(Get-ChildItem -LiteralPath $build -File -Recurse) + @(Get-Item "$root/Play-OnePan.cmd","$root/Reboot/Listening-Trial.md")
+$output = Join-Path $root "Game/Builds/Breakfast-Resilience-$version.zip"
+$filesForStation = Get-Item "$root/Reboot/Station.md"
+$files = @(Get-ChildItem -LiteralPath $build -File -Recurse) + @(Get-Item "$root/Play-Crew.cmd","$root/Reboot/Crew.md","$root/Play-OnePan.cmd","$root/Reboot/Listening-Trial.md","$root/Reboot/Plate.md","$root/Reboot/Service.md")
+$files += $filesForStation
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $archive = [IO.Compression.ZipFile]::Open($output,'Create')
 try {
