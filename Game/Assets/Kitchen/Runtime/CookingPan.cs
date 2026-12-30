@@ -110,11 +110,13 @@ namespace Kitchen.Cooking
             return true;
         }
 
-        public decimal Score(bool eggPresent = true)
+        public decimal Score(bool eggPresent = true) => ScoreFor(Requested,eggPresent);
+
+        public decimal ScoreFor(Egg finish,bool eggPresent)
         {
             if (!Released) throw new InvalidOperationException("Release the batch before scoring.");
             decimal flip = FlipAt.HasValue ? Accuracy(FlipAt.Value, FlipTarget) : 0;
-            decimal release = eggPresent ? Accuracy(Units, ReleaseTarget) : 0;
+            decimal release = eggPresent ? Accuracy(Units, thresholds[finish==Egg.Soft ? 1 : 2]) : 0;
             return (flip + release) / 2;
         }
 

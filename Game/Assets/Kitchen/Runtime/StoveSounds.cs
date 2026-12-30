@@ -7,12 +7,13 @@ namespace Kitchen.Cooking
         public const int Rate = 44100;
         const double Tau = 2 * Math.PI;
 
-        public static float[] Make(string name)
+        public static float[] Make(string name, bool right = false)
         {
             bool loop = name == "Sizzle";
             var noise = new Random(141);
-            var data = new float[(int)(Rate * (loop ? 3 : name == "Firm" ? .86 :
-                name == "Crackle" ? .74 : name == "Burnt" ? .68 : .42))];
+            double lead = right ? .115 : 0;
+            var data = new float[(int)(Rate * (lead + (name == "Knock" ? .11 : loop ? 3 : name == "Firm" ? .86 :
+                name == "Crackle" ? .74 : name == "Burnt" ? .68 : .42))) ];
             double last = 0, burst = 0;
             for (int i = 0; i < data.Length; i++)
             {
@@ -25,13 +26,19 @@ namespace Kitchen.Cooking
                     if (noise.NextDouble() < (loop ? .002 : .004)) burst = noise.NextDouble();
                     burst *= .992;
                 }
-                double u = t - .085;
+                double u = t - lead - .085;
                 double x = loop ? 0 : .54 * Math.Sin(164 * Tau * t) * Math.Exp(-53 * t);
+                if (right)
+                {
+                    double hit = t < lead ? t : t - lead;
+                    x = .54 * Math.Sin(365 * Tau * hit) * Math.Exp(-53 * hit);
+                }
                 if (loop) x = hiss * (.19 + .73 * burst);
                 else if (u >= 0)
                 {
                     switch (name)
                     {
+                        case "Knock": break;
                         case "FlipDue":
                             double p = u < .155 ? u : u - .155;
                             x += (.58 * Math.Sin(Tau * (660 - 2500 * p) * p) + .2 * white) * Math.Exp(-42 * p);
@@ -45,6 +52,7 @@ namespace Kitchen.Cooking
                         case "Crackle": x += white * (.19 + .72 * burst); break;
                         case "Burnt": x += .35 * Math.Tanh(4 * Math.Sin(Tau * 205 * u)) * (.6 + .4 * Math.Cos(17 * u)); break;
                         case "Flipped": x += hiss * .57 * Math.Sin(3.14 * u / .34); break;
+                        case "Blocked": x += .7*Math.Sin(Tau*96*u)*Math.Exp(-17*u); break;
                         case "Released": x += Math.Sin(Tau * 460 * u) * .58 * Math.Exp(-25 * u); break;
                         default: throw new ArgumentException(name);
                     }
