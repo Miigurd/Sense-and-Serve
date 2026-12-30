@@ -80,6 +80,67 @@ static class PracticeTests
         Check(team.Release() && team.Warn(true)==null, "no post-release warnings");
         team.Start(true);
         Check(team.Warnings==0 && team.Partner && team.FirstWarning==null, "reset signals only");
+        foreach (string id in new[]{"pair","pairHelp","left","right","Tapa","Tocino","empty","flagged"})
+            Check(files.Contains(id),id);
+        foreach (string id in new[]{"Knock","FlipDue","Soft","Firm","Crackle","Burnt","Flipped","Released"})
+        {
+            var left = StoveSounds.Make(id);
+            var right = StoveSounds.Make(id,true);
+            Check(right.Length > left.Length && right.Max(x=>Math.Abs(x)) < 1, "right cue length and peak");
+            Check(right.Skip(5100).Take(500).Max(x=>Math.Abs(x))>.3, "second knock");
+            Check(!left.Take(3000).SequenceEqual(right.Take(3000)), "distinct mono knock");
+        }
+        var combinations = new HashSet<string>();
+        foreach (int hz in new[]{30,60,120})
+        for (int seed=0; seed<64; seed++)
+        {
+            var pair = new TwoPanSession(seed);
+            pair.Start(false,true);
+            string combo = pair[0].Call+pair[1].Call;
+            combinations.Add(combo);
+            Check(pair.Focus==0 && pair[1].Partner && !pair.MarkWrong(), "pair start");
+            pair.Act("up"); pair.Act("up");
+            pair.Select(1);
+            Check(pair.Act("flip")=="cold" && pair[0].ColdAttempts==0, "isolated inputs");
+            pair.Select(0);
+            Check(pair.MarkWrong() && !pair.MarkWrong() && pair.LastSide==1, "flag once after switch");
+            pair.Select(1);
+            pair.Act("up");
+            for(int j=0;j<hz*2;j++) pair.Advance(1.0/hz);
+            pair.TogglePause();
+            pair.Advance(20);
+            Check(pair.Act("up")==null && pair[0].Pan.Units==2 && pair[1].Pan.Units==1, "independent heat and pause");
+            pair.TogglePause();
+            pair.Act("up");
+            pair.Advance(4);
+            var cues = new List<string>();
+            Action<int,string> emit = (side,id)=>cues.Add(side+id);
+            pair.Dispatch(emit);
+            Check(pair.Inspect().SequenceEqual(new[]{"right",pair[1].Pan.Main.ToString(),"Medium","unflipped"}), "inspection");
+            pair.Select(0);
+            pair.Advance(pair.Selected.Pan.FlipTarget-6);
+            pair.Act("flip");
+            pair.Advance(pair.Selected.Pan.ReleaseTarget-pair.Selected.Pan.FlipTarget);
+            pair.Act("serve");
+            Check(pair.Mode==ScreenMode.Live && pair.Selected.Points==100 && pair.Act("up")=="empty", "first served");
+            Check(pair.Inspect().SequenceEqual(new[]{"left","empty"}), "empty inspection");
+            decimal before = pair[1].Pan.Units;
+            pair.TogglePause(); pair.TogglePause();
+            pair.Advance(10);
+            Check(pair[1].Pan.Units==before+10 && pair[0].Mode==ScreenMode.Results, "remaining pan keeps cooking");
+            pair.Select(1);
+            pair.Act("serve");
+            pair.Dispatch(emit); pair.Dispatch(emit);
+            Check(pair.Mode==ScreenMode.Results && pair.Results().Last()=="retry", "combined results");
+            Check(cues.Count(x=>x=="0FlipDue")==1 && cues.Count(x=>x=="1FlipDue")==1 &&
+                cues.Count(x=>x.EndsWith("Released"))==2 && !cues.Any(x=>x.EndsWith("Burnt")), "event delivery");
+            pair.Start(true,true);
+            Check(combo==pair[0].Call+pair[1].Call && pair.WrongCount==0 && pair[1].Pan.Units==0, "retry pair");
+            pair.Home();
+            pair.Start(false,false);
+            Check(pair[0].Warn(true)==null && pair[1].Warn(false)==null, "no solo signals");
+        }
+        Check(combinations.Count==16,"all pair combinations");
         var hashes = new HashSet<string>();
         foreach(string name in new[]{"FlipDue","Soft","Firm","Crackle","Burnt","Flipped","Released","Sizzle"})
         {

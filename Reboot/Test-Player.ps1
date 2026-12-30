@@ -97,6 +97,12 @@ $version = (Get-Content "$game/ProjectSettings/ProjectVersion.txt" -First 1).Spl
 if (!$output.Contains("Initialize engine version: $version ")) { throw "Expected Unity $version in $log" }
 if (!$output.Contains('Input System module state changed to: Shutdown.')) { throw "Incomplete Unity shutdown. See $log" }
 if ($output -notmatch 'PASS stove previews' -or $output -notmatch 'PASS one-pan player' -or
+    $output -notmatch 'PASS two-pan player' -or
+    $output -notmatch 'PASS complete plate player' -or
+    $output -notmatch 'PASS full service player' -or
+    $output -notmatch 'PASS reference station' -or
+    $output -notmatch 'PASS ticket interface' -or
+    $output -notmatch 'PASS local lobby' -or
     $output -notmatch 'PASS manual teammate warnings' -or
     $output -match 'Exception:|Cannot get data|Error loading|NullReference|missing script') {
     throw "Player verification failed. See $log"
