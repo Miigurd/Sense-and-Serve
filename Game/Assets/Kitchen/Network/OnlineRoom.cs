@@ -40,7 +40,7 @@ namespace Kitchen.Network
         public static bool HasActiveRunner => NetworkRunner.Instances.Count>0;
         public bool Ready => Phase == RoomPhase.Waiting && Mask == 7;
         const int Roster = 73102;
-        const byte Protocol = 4;
+        const byte Protocol = 5;
         readonly CancellationTokenSource stop = new CancellationTokenSource();
         NetworkRunner runner;
         CrewSeats seats;
@@ -78,7 +78,7 @@ namespace Kitchen.Network
                 runner.AddCallbacks(this);
                 var settings = PhotonAppSettings.Global.AppSettings.GetCopy();
                 settings.FixedRegion=Regions[RegionOf(Code)];
-                settings.AppVersion=Array.IndexOf(Environment.GetCommandLineArgs(),"-checkShift")>=0?(Stress?"kitchen-stress-4":"kitchen-verify-4"):"kitchen-service-4";
+                settings.AppVersion=Array.IndexOf(Environment.GetCommandLineArgs(),"-checkShift")>=0?(Stress?"kitchen-stress-5":"kitchen-verify-5"):"kitchen-service-5";
                 var args = new StartGameArgs {
                     GameMode = Seat==LobbySeat.Cook ? GameMode.Host : GameMode.Client,
                     PlayerCount=KitchenSession.Capacity,
@@ -123,6 +123,7 @@ namespace Kitchen.Network
         public Task Leave()
         {
             if (closing!=null) return closing;
+            MuteVoice();
             Phase=RoomPhase.Closing;
             return closing=Close();
         }
@@ -199,7 +200,10 @@ namespace Kitchen.Network
                 runner.SessionInfo.IsOpen=Mask!=7;
             }
             var key=ReliableKey.FromInts(Roster,++revision,InService?1:0,0);
-            byte[] state={(byte)Mask};
+            if(!InService) channel=Guid.NewGuid();
+            var state=new byte[17];
+            state[0]=(byte)Mask;
+            channel.ToByteArray().CopyTo(state,1);
             if (!Free(1)) runner.SendReliableDataToPlayer(seats.Prep,key,state);
             if (!Free(2)) runner.SendReliableDataToPlayer(seats.Finish,key,state);
         }
@@ -207,10 +211,11 @@ namespace Kitchen.Network
         {
             key.GetInts(out int tag,out int version,out int cycle,out int generation);
             if(tag!=Roster) { if(generation==revision) KitchenPacket(r,player,tag,version,cycle,data); return; }
-            if (r.IsServer || version<=revision || data.Length!=1 ||
+            if (r.IsServer || version<=revision || data.Length!=17 ||
                 data[0]>7 || (data[0]&1)==0 || (data[0]&(1<<(int)Seat))==0) return;
             revision=version;
             Mask=data[0];
+            channel=new Guid(data.Slice(1));
             if(cycle==1)
             {
                 ResetStreams();
