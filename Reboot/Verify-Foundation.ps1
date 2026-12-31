@@ -15,11 +15,14 @@ try {
     }
     $packages = (Get-Content Packages/manifest.json -Raw | ConvertFrom-Json).dependencies
     foreach ($name in $packages.PSObject.Properties.Name) {
-        if ($name -notlike 'com.unity.modules.*' -and $name -notin 'com.unity.ugui','com.unity.nuget.mono-cecil') { throw "Unexpected dependency: $name" }
+        if ($name -notlike 'com.unity.modules.*' -and $name -notin 'com.unity.ugui','com.unity.nuget.mono-cecil','com.photonengine.voice-fusion') { throw "Unexpected dependency: $name" }
     }
     if (!$packages.'com.unity.modules.audio') { throw 'Missing audio' }
     $locked = (Get-Content Packages/packages-lock.json -Raw | ConvertFrom-Json).dependencies
+    $voiceHash='1b93daae7984009cedc51f761a198d145fcf44ad'
+    if ($packages.'com.photonengine.voice-fusion' -ne "https://github.com/Photon-Server/Photon-UPM.git#$voiceHash") { throw "Unexpected Voice SDK" }
     foreach ($entry in $locked.PSObject.Properties) {
+        if ($entry.Name -eq 'com.photonengine.voice-fusion' -and $entry.Value.source -eq 'git' -and $entry.Value.hash -eq $voiceHash) { continue }
         if ($entry.Name -eq 'com.unity.nuget.mono-cecil' -and $entry.Value.source -eq 'registry' -and $entry.Value.url -eq 'https://packages.unity.com' -and $entry.Value.version -eq '1.11.6') { continue }
         if ($entry.Value.source -ne 'builtin') { throw "Non-builtin package: $($entry.Name)" }
     }

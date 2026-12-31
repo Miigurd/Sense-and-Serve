@@ -62,7 +62,9 @@
     "Network": {
         "ConnectionTimeout": 10.0,
         "ConnectionShutdownTime": 1.0,
-        "ReliableDataTransferModes": 3
+        "ReliableDataTransferModes": 3,
+        "GameChannelSendCount": 2,
+        "GameReliableChannelSendCount": 1
     },
     "HostMigration": {
         "EnableAutoUpdate": false,
@@ -94,7 +96,8 @@
     "AssembliesToWeave": [
         "Assembly-CSharp",
         "Assembly-CSharp-firstpass",
-        "Kitchen.Network"
+        "Kitchen.Network",
+        "PhotonVoice.Fusion"
     ],
     "UseSerializableDictionary": true,
     "NullChecksForNetworkedProperties": true,

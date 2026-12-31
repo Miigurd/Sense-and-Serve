@@ -1,6 +1,6 @@
 {
   "name": "Kitchen.Editor",
   "rootNamespace": "Kitchen.Editor",
-  "references": ["Kitchen.Runtime", "Kitchen.Network"],
+  "references": ["Kitchen.Runtime", "Kitchen.Network", "PhotonVoice.Fusion", "PhotonVoice", "PhotonVoice.API", "Photon.Realtime"],
   "includePlatforms": ["Editor"]
 }
