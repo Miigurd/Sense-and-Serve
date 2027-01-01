@@ -26,6 +26,9 @@ namespace Kitchen.Cooking
             bed = Source(host);
             secondBed = Source(host);
             guide = Source(host);
+            detent=Source(host);
+            for(int i=0;i<3;i++) Add("detent"+i,StoveSounds.Detent(i),StoveSounds.Rate);
+            detent.clip=clips["detent0"];
             foreach (var raw in Resources.LoadAll<AudioClip>("Voice"))
             {
                 // Strip the synthesizer's trailing pause so separate words stay intelligible.
@@ -36,7 +39,7 @@ namespace Kitchen.Cooking
                 Array.Resize(ref samples, Math.Min(last + raw.frequency / 12, samples.Length));
                 Add(raw.name, samples, raw.frequency);
             }
-            foreach (string id in new[]{"FlipDue","Soft","Firm","Crackle","Burnt","Flipped","Released","Blocked","Knock","Sizzle"})
+            foreach (string id in new[]{"FlipDue","Soft","Firm","Crackle","Burnt","Flipped","Released","Blocked","Bell","Urgent","Knock","Sizzle"})
             {
                 Add("fx" + id, StoveSounds.Make(id), StoveSounds.Rate);
                 if (id != "Sizzle") Add("right" + id, StoveSounds.Make(id,true), StoveSounds.Rate);
@@ -45,6 +48,13 @@ namespace Kitchen.Cooking
             secondBed.clip = clips["fxSizzle"];
             bed.loop = true;
             bed.clip = clips["fxSizzle"];
+        }
+
+        readonly AudioSource detent;
+
+        public void Detent(int step)
+        {
+            if(!suspended) detent.PlayOneShot(clips["detent"+step],StoveLevel*.045f);
         }
 
         static AudioSource Source(GameObject host)
@@ -88,6 +98,8 @@ namespace Kitchen.Cooking
             if (pending) words.Enqueue(order);
             words.Enqueue(level);
         }
+
+        public bool CuePlaying => stove.isPlaying || milestones.Count>0 || signals.Count>0;
 
         public void Signal(string id, int side = 0)
         {
@@ -139,6 +151,7 @@ namespace Kitchen.Cooking
         public void Suspend(bool pause, bool help = false)
         {
             guide.Stop();
+            detent.Stop();
             instructions.Clear();
             if (pause && !suspended)
             {
@@ -167,6 +180,7 @@ namespace Kitchen.Cooking
             Say();
             suspended = false;
             instructions.Clear();
+            detent.Stop();
             guide.Stop();
             secondBed.Stop();
             stove.Stop();
