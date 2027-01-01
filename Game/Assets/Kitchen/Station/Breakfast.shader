@@ -8,7 +8,7 @@ Shader "Kitchen/Morning Service"
  #pragma fragment frag
  #include "UnityCG.cginc"
  struct vout { float4 pos:SV_POSITION; float3 world:TEXCOORD0; float3 n:TEXCOORD1; float4 c:COLOR; };
- float _Morning,_Ink;
+ float _Morning,_Ink,_Service;
  vout vert(appdata_full v) {
     vout o;
     o.pos=UnityObjectToClipPos(v.vertex);
@@ -25,6 +25,17 @@ Shader "Kitchen/Morning Service"
     float3 sun=lerp(.331,float3(1,.878,.686),_Morning);
     float beam=i.world.y+.7*i.world.x-.22*i.world.z;
     float mask=lerp(1,.55+.45*step(-.6,beam)*step(beam,1.86),_Morning*step(.99,i.world.z));
+    if(_Service>.5) {
+        // Trace back to the west shutters, including the two intermediate mullions.
+        float2 pane=i.world.yz+float2(.755,-.401)*(i.world.x+4.23);
+        float across=abs(pane.y-.1);
+        float rim=min(min(pane.x-1.4,2.48-pane.x),2.37-across);
+        rim=min(rim,abs(frac((pane.y-.1)/1.2+.5)-.5)*1.2-.035);
+        float light=smoothstep(-.035,.035,rim);
+        float slat=smoothstep(.07,.28,abs(frac((pane.x-1.45)/.178+.5)-.5));
+        mask=lerp(mask,.53+light*(.18+.63*slat),_Morning);
+        fill+=float3(.056,.038,.013)*light*_Morning;
+    }
     float3 color=i.c.rgb*(fill+sun*d*.69*mask+N.y*.018);
     float3 H=normalize(L+normalize(_WorldSpaceCameraPos-i.world));
     color+=sun*pow(saturate(dot(N,H)),25)*i.c.a*.44;

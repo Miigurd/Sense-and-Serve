@@ -10,6 +10,9 @@ namespace Kitchen.Editor
             var service=Node(root,"Service");
             service.gameObject.SetActive(false);
             SurfaceModels(service);
+            Street(service,-1);
+            Street(service,1);
+            BackBar(service);
             Begin(service,"Terrazzo");
             Block(Pine,0,-.054f,.1f,8.8f,.1f,6.6f);
             for(int x=-9;x<=9;x++)
@@ -35,8 +38,7 @@ namespace Kitchen.Editor
                 Block(Mint,4.44f*k,2.03f,.1f,.16f,2.1f,6.65f);
                 Block(Pine,4.337f*k,1.94f,.1f,.06f,1.21f,4.86f);
                 Block(Cream,4.30f*k,1.94f,.1f,.025f,1.08f,4.74f);
-                for(int j=0;j<6;j++) Block(Jade,4.269f*k,1.44f+j*.178f,.1f,.078f,.068f,4.74f);
-                for(int j=-1;j<=1;j++) Block(Teal,4.22f*k,1.94f,.1f+j*1.2f,.055f,1.17f,.075f);
+                if(k<0) for(int j=-1;j<=1;j++) Block(Teal,4.15f*k,1.94f,.1f+j*1.2f,.055f,1.17f,.075f);
                 Block(Beef,0,2.994f,1.56f*k,8.8f,.15f,.14f);
                 Block(Steel,k*1.5f,3.015f,0,.43f,.12f,1.53f);
                 Block(White,k*1.5f,2.947f,0,.39f,.025f,1.49f);
@@ -46,14 +48,12 @@ namespace Kitchen.Editor
             }
             for(int x=-5;x<=5;x++) for(int y=0;y<4;y++)
                 Block(Paper,x*.26f,1.27f+y*.26f,3.36f,.256f,.256f,.04f);
-            Block(Steel,0,2.53f,3.03f,2.55f,.27f,.63f,18);
-            Block(Navy,0,2.42f,2.68f,2.59f,.118f,.08f);
-            Block(Sun,0,2.41f,2.632f,2.06f,.029f,.01f);
             End();
             for(int i=0;i<4;i++)
             {
                 var p=KitchenFloor.Counters[i];
                 Begin(service,"Counter "+i,V(p.x,0,p.y));
+                Cabinet(i);
                 Block(Pine,0,.43f,0,1.87f,.86f,.62f);
                 for(int x=-5;x<=5;x++) for(int y=0;y<4;y++)
                     Block(y==3?Jade:Teal,x*.168f,.16f+y*.176f,-.312f,.164f,.172f,.01f);
@@ -82,6 +82,11 @@ namespace Kitchen.Editor
             for(int k=0;k<2;k++)
             {
                 float x=-.715f+k*.36f;
+                for(int j=-1;j<=1;j+=2)
+                {
+                    Block(Navy,x+j*.14f,.98f,0,.022f,.051f,.354f);
+                    Block(Mist,x+j*.14f,1.008f,0,.025f,.012f,.361f);
+                }
                 Block(Blue,x,.936f,0,.32f,.112f,.36f);
                 Block(Paper,x,.998f,0,.331f,.021f,.37f);
                 Block(k==0?Beef:Coral,x,.955f,.184f,.165f,.046f,.012f);

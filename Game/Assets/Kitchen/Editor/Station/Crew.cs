@@ -16,6 +16,8 @@ namespace Kitchen.Editor
                 float hip=h-.86f;
                 Begin(person,k<0?"Left leg":"Right leg",V(k*.11f,hip));
                 Band(Ink,V(k*.036f,.085f-hip),V(0,0),.165f,.184f,.213f,.266f);
+                Oval(Navy,k*.036f,.096f-hip,0,.179f,.195f,.049f);
+                Oval(Sear,k*.036f,.001f-hip,-.036f,.182f,.323f,.024f);
                 Oval(Dark,k*.036f,.002f-hip,-.036f,.178f,.319f,.102f,8,.82f);
                 End();
             }
@@ -28,11 +30,20 @@ namespace Kitchen.Editor
             Block(cook?Blue:Navy,0,h-.838f,-.205f,.236f,.123f,.016f);
             Block(prep?Red:cook?Steel:Pine,0,h-.783f,-.216f,.238f,.014f,.012f);
             foreach(int k in new[]{-1,1}) Block(apron,k*.119f,h-.464f,-.146f,.048f,.16f,.048f,22,0,k*7);
+            foreach(int k in new[]{-1,1})
+            {
+                Block(apron,k*.073f,h-.589f,.164f,.045f,.412f,.026f,-3,0,k*-23);
+                Block(apron,k*.045f,h-.805f,.191f,.048f,.155f,.034f,9,0,k*29);
+                Block(cook?Steel:Teal,k*.078f,h-.762f,.181f,.164f,.044f,.02f);
+            }
+            Block(apron,0,h-.765f,.201f,.07f,.052f,.05f);
             if(cook)
             {
-                Block(Cream,-.165f,h-.521f,-.175f,.086f,.238f,.045f,13,0,-6);
-                Block(Paper,-.174f,h-.399f,-.044f,.091f,.049f,.217f,9);
-                for(int i=0;i<2;i++) Block(Red,-.158f,h-.614f+i*.022f,-.222f+i*.005f,.087f,.012f,.011f,13,0,-6);
+                End();
+                Begin(person,"Towel",V(-.174f,h-.399f,-.044f));
+                Block(Cream,.009f,-.122f,-.131f,.086f,.238f,.045f,13,0,-6);
+                Block(Paper,0,0,0,.091f,.049f,.217f,9);
+                for(int i=0;i<2;i++) Block(Red,.016f,-.215f+i*.022f,-.178f+i*.005f,.087f,.012f,.011f,13,0,-6);
             }
             if(role==2) Block(White,.076f,h-.755f,-.222f,.014f,.122f,.014f,0,0,-9);
             End();
@@ -76,11 +87,16 @@ namespace Kitchen.Editor
             {
                 Oval(Dark,0,.342f,.092f,.206f,.202f,.151f,8,.73f);
                 Oval(Coral,0,.238f,0,.394f,.404f,.075f,8,.97f);
+                Block(Paper,-.025f,.258f,-.201f,.118f,.011f,.01f);
+                Block(Coral,-.198f,.203f,.122f,.071f,.152f,.051f,-18,0,-28);
                 Block(Red,-.18f,.26f,.073f,.143f,.072f,.087f,0,0,-35);
             }
             else
             {
                 Oval(Teal,0,.236f,0,.387f,.407f,.139f,8,.8f);
+                Disk(Pine,0,.374f,0,.055f,.016f);
+                Block(Pine,0,.266f,-.203f,.166f,.041f,.015f);
+                for(int i=-1;i<=1;i++) Block(Mint,i*.032f,.267f,-.212f,.012f,.012f,.007f);
                 Oval(Pine,0,.232f,.21f,.36f,.227f,.031f);
             }
             End();

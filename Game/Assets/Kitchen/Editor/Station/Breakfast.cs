@@ -57,6 +57,11 @@ namespace Kitchen.Editor
                 float x=-.046f+k*.092f;
                 Disk(Rice,x,.013f,.052f,.085f,.034f,10,.84f);
                 Disk(Paper,x,.047f,.052f,.0714f,.012f,10,.61f);
+                for(int i=0;i<6;i++)
+                {
+                    float a=i*1.0472f+k;
+                    Block(i%3==0?Rice:White,x+.023f*Mathf.Cos(a),.058f,.052f+.023f*Mathf.Sin(a),.007f,.005f,.011f,0,37*i);
+                }
                 for(int j=-1;j<=1;j++) Block(j==0?Beef:Crust,x+j*.008f,.06f,.052f+j*j*.008f,.005f,.002f,.009f,0,j*34);
                 End();
             }
@@ -70,7 +75,10 @@ namespace Kitchen.Editor
             Meat(plate,true,V(.054f,.014f,-.039f),.91f);
             Meat(plate,false,V(.054f,.014f,-.039f),.91f).gameObject.SetActive(false);
             Begin(room,"Board");
-            Block(Crust,-1.215f,.899f,0,.349f,.038f,.49f);
+            for(int j=-2;j<=2;j++)
+                Block(j%2==0?Crust:Beef,-1.215f+j*.069f,.913f,0,.069f,.01f,.486f);
+            Block(Sear,-1.215f,.898f,.246f,.122f,.017f,.006f);
+            Block(Crust,-1.215f,.894f,0,.349f,.028f,.49f);
             for(int i=0;i<3;i++) Block(Beef,-1.28f+i*.063f,.919f,.13f,.006f,.002f,.082f);
             End();
             Begin(room,"Paddle");
@@ -82,7 +90,16 @@ namespace Kitchen.Editor
             Disk(Paper,1.26f,.931f,0,.307f,.185f);
             Disk(Steel,1.26f,1.116f,0,.323f,.031f,12,.78f);
             Block(Ink,1.26f,1.16f,0,.108f,.027f,.036f);
+            foreach(int k in new[]{-1,1})
+            {
+                Block(Navy,1.26f+.163f*k,1.077f,0,.06f,.034f,.107f);
+                Disk(Blue,1.26f,1.058f+k*.011f,0,.311f,k==1?.012f:.005f);
+            }
+            Disk(Ink,1.313f,1.147f,-.069f,.027f,.004f);
             Block(Blue,1.26f,.989f,-.15f,.09f,.079f,.018f);
+            Block(Navy,1.26f,.997f,.15f,.091f,.081f,.02f);
+            Block(Gold,1.26f,1.018f,.163f,.021f,.012f,.01f);
+            Block(Mist,1.26f,.986f,.171f,.06f,.018f,.027f);
             Block(Coral,1.26f,.989f,-.165f,.055f,.021f,.015f);
             End();
         }
@@ -95,6 +112,7 @@ namespace Kitchen.Editor
                 float z=i*.032f,x=i==0?.006f:-.005f,y=.011f-.003f*i;
                 if(pork)
                 {
+                    Oval(raw?Paper:Gold,x+.006f,y+.002f,z+.014f,.055f,.009f,.005f,6);
                     Oval(raw?Coral:Wine,x,0,z,.091f,.039f,y,7);
                     Oval(raw?Peach:Red,x,y,z,.088f,.036f,.006f,7,.79f);
                     Block(raw?Rice:Coral,x-.009f,y+.006f,z,.027f,.002f,.006f,0,i*12);

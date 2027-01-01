@@ -4,7 +4,7 @@ using Kitchen.Cooking;
 
 namespace Kitchen.Editor
 {
-    [ScriptedImporter(7,"counter")]
+    [ScriptedImporter(9,"counter")]
     public sealed class CounterImporter : ScriptedImporter
     {
         public override void OnImportAsset(AssetImportContext context)
@@ -68,14 +68,17 @@ namespace Kitchen.Editor
                 float x=.26f*side;
                 Disk(Ink,x,.898f,0,.36f,.002f);
                 Disk(Blue,x,.9f,0,.194f,.012f);
-                for(int i=0;i<12;i++)
-                {
-                    float a=Mathf.PI*i/6;
-                    Disk(Flame,x+.095f*Mathf.Cos(a),.908f,.095f*Mathf.Sin(a),.023f,.019f,5,.27f);
-                }
                 for(int i=0;i<3;i++) Block(Ink,x,.914f,0,.339f,.028f,.016f,0,60*i);
                 for(int i=0;i<(side>0?2:1);i++) Block(Sun,x+.026f*i,.901f,.215f,.011f,.006f,.039f);
             }
+            End();
+            Begin(r,"Study flames");
+            foreach(int side in new[]{-1,1})
+                for(int i=0;i<12;i++)
+                {
+                    float a=Mathf.PI*i/6;
+                    Disk(Flame,.26f*side+.095f*Mathf.Cos(a),.908f,.095f*Mathf.Sin(a),.023f,.019f,5,.27f);
+                }
             End();
             Begin(r,"Walls");
             Block(Mint,0,1.6f,1.64f,8,3.2f,.08f);

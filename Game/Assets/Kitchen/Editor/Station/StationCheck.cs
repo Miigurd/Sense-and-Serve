@@ -50,7 +50,7 @@ namespace Kitchen.Editor
                 s.Pose(View.Finish,false,false,true,0,1);
                 if(s.room.Find("Bell/Button").localPosition.y>.044f || !s.room.Find("Plate/Tapa").gameObject.activeSelf)
                     throw new System.Exception("Bell or plate");
-                int station=Count(s.room.Find("Green tile"),2500)+Count(s.room.Find("Griddle"),2500);
+                int station=Count(s.room.Find("Green tile"),2500)+Count(s.room.Find("Griddle"),2500)+Count(s.room.Find("Study flames"),500);
                 int shell=s.room.Find("Left").GetComponent<MeshFilter>().sharedMesh.triangles.Length/3;
                 if(station>2500 || shell>400) throw new System.Exception("Station budget");
                 return $"Prep/Cook/Finish {Count(s.prep,4000)}/{Count(s.cook,4000)}/{Count(s.finish,4000)}, "+
