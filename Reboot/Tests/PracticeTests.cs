@@ -82,7 +82,7 @@ static class PracticeTests
         Check(team.Warnings==0 && team.Partner && team.FirstWarning==null, "reset signals only");
         foreach (string id in new[]{"pair","pairHelp","left","right","Tapa","Tocino","empty","flagged"})
             Check(files.Contains(id),id);
-        foreach (string id in new[]{"Knock","FlipDue","Soft","Firm","Crackle","Burnt","Flipped","Released"})
+        foreach (string id in new[]{"Knock","FlipDue","Soft","Firm","Crackle","Burnt","Bell","Urgent","Flipped","Released"})
         {
             var left = StoveSounds.Make(id);
             var right = StoveSounds.Make(id,true);
@@ -142,7 +142,7 @@ static class PracticeTests
         }
         Check(combinations.Count==16,"all pair combinations");
         var hashes = new HashSet<string>();
-        foreach(string name in new[]{"FlipDue","Soft","Firm","Crackle","Burnt","Flipped","Released","Sizzle"})
+        foreach(string name in new[]{"FlipDue","Soft","Firm","Crackle","Burnt","Bell","Urgent","Flipped","Released","Sizzle"})
         {
             var pcm = StoveSounds.Make(name);
             Check(pcm.Max(x=>Math.Abs(x))<1 && pcm.Average(x=>x*x)>.0001, "level "+name);

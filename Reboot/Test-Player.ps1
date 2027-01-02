@@ -103,6 +103,7 @@ if ($output -notmatch 'PASS stove previews' -or $output -notmatch 'PASS one-pan 
     $output -notmatch 'PASS reference station' -or
     $output -notmatch 'PASS ticket interface' -or
     $output -notmatch 'PASS local lobby' -or
+    $output -notmatch 'PASS simultaneous mono bells and resumed call' -or
     $output -notmatch 'PASS manual teammate warnings' -or
     $output -match 'Exception:|Cannot get data|Error loading|NullReference|missing script') {
     throw "Player verification failed. See $log"

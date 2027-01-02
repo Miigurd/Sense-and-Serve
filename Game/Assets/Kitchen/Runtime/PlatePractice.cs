@@ -55,8 +55,9 @@ namespace Kitchen.Cooking
         // In the standalone check, drive the same station handlers without global input.
         KeyCode checkKey;
         Vector2 checkPointer;
-        bool Key(KeyCode key) => testing ? key==checkKey : Input.GetKeyDown(key);
-        bool Clicked => testing ? checkKey==KeyCode.Mouse0 : Input.GetMouseButtonDown(0);
+        bool Key(KeyCode key) => testing ? key==checkKey :
+            crew && !lobby ? !Modal && key!=KeyCode.Escape && Input.GetKeyDown(Controls[key]) : Input.GetKeyDown(key);
+        bool Clicked => testing ? checkKey==KeyCode.Mouse0 : (!crew || !Modal) && Input.GetMouseButtonDown(0);
         Vector2 Pointer()
         {
             if (testing) return checkPointer;

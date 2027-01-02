@@ -8,7 +8,7 @@ namespace Kitchen.Cooking
         {
             if (lobby) return;
             Text(54,19,"BREAKFAST    /    "+station.ToString().ToUpperInvariant(),20,mint,true);
-            Text(908,20,online?"ESC   Leave":"ESC   Exit",16,dim);
+            Text(908,20,"ESC   Menu",16,dim);
             if (problem!="") { Text(55,211,problem+"    B   Setup",20,gold); return; }
             if(recovering)
             {
@@ -16,7 +16,7 @@ namespace Kitchen.Cooking
                 Text(55,172,Host?"Shift on hold":"Reconnecting crew",40,cream,true);
                 Text(55,263,"Waiting for all three stations    /    "+left+" s",25,gold);
                 Text(55,327,"Keep this window open. Your station will resume automatically.",20,mint);
-                Text(55,411,Host?"ESC    End this room":"ESC    Leave this shift",18,dim);
+                Text(55,411,"ESC    Session options",18,dim);
                 return;
             }
             bool ended=Host?shift!=null && shift.Closed:frame!=null && frame.closed;
@@ -39,7 +39,7 @@ namespace Kitchen.Cooking
             }
             if (online && (Host?pausedPlate:frame==null || frame.paused))
             {
-                Text(55,220,Host?"Paused. Press P to resume.":"Waiting for Cook to resume.",28,mint);
+                Text(55,220,Host?"Paused. Press "+Controls.Name(KeyCode.P)+" to resume.":"Waiting for Cook to resume.",28,mint);
                 return;
             }
             if (Host ? !full || shift==null || frozen || pausedPlate :
@@ -58,7 +58,6 @@ namespace Kitchen.Cooking
                     !string.IsNullOrEmpty(frame.status)?frame.status:"Waiting for Cook to start.",23,gold);
                 return;
             }
-            if (!Host && Input.GetKey(KeyCode.Tab)) DrawPad();
         }
     }
 }

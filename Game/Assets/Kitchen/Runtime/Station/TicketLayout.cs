@@ -77,6 +77,8 @@ namespace Kitchen.Cooking
             Box(604,488,432,124,Ink);
             Text(620,516,heading,Mint);
             Box(620,538,400,2,Navy);
+            if(controls!=null && key.Length==1 && key[0]>='A' && key[0]<='Z')
+                key=Shortcut(KeyCode.A+(key[0]-'A'));
             int w=key.Length==1?40:key.Length<=5?80:136;
             Key(620,568,w,key);
             Text(636+w,568,action,Cream,label);

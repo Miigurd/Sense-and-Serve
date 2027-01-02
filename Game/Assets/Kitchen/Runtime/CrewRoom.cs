@@ -170,6 +170,17 @@ namespace Kitchen.Cooking
             view.connected=full;
             view.paused=frozen || pausedPlate;
             view.sketch=sketch.ToArray();
+            if(shift!=null && shift.Seconds-gestureStart<2.4 && CrewRules.Find(shift,gestureTicket)!=null)
+            {
+                view.gesture=gesture;
+                view.gestureTicket=gestureTicket;
+                view.gestureStart=gestureStart;
+            }
+            if(shift!=null && shift.Seconds-bellStart<1.65)
+            {
+                view.bell=bell;
+                view.bellStart=bellStart;
+            }
             view.message=notes[(int)role];
             view.status=aborted?"Unranked. A seat was absent for 60 seconds.":replies[(int)role];
             return "view "+JsonUtility.ToJson(view);
@@ -195,7 +206,7 @@ namespace Kitchen.Cooking
             else if (station==Station.Finish && line.StartsWith("fx ",StringComparison.Ordinal))
             {
                 string[] parts=line.Split(' ');
-                if (parts.Length==3 && Array.IndexOf(new[]{"FlipDue","Soft","Firm","Flipped","Released","Blocked","Crackle","Burnt"},parts[2])>=0)
+                if (parts.Length==3 && Array.IndexOf(new[]{"FlipDue","Soft","Firm","Flipped","Released","Blocked","Crackle","Burnt","Bell","Urgent"},parts[2])>=0)
                 {
                     sound.Signal(parts[2],parts[1]=="1"?1:0);
                     if(shiftCheck && parts[2]=="Released") releasedRound=frame.round;
@@ -213,10 +224,11 @@ namespace Kitchen.Cooking
 
         void UpdateCrew(double now,double dt)
         {
-            if (room==null && Input.GetKeyDown(KeyCode.Escape)) { Application.Quit(); return; }
+            SharedInput();
+            if (lobby && room==null && Input.GetKeyDown(KeyCode.Escape)) { Application.Quit(); return; }
             if (crewCheck && now-checkStart>85) { Debug.LogError("Crew check timeout "+station); Application.Quit(1); return; }
             if (lobby) { LobbyInput(); return; }
-            if (Key(KeyCode.Slash)) { helpOpen=!helpOpen; hideControls=false; }
+            if (Key(KeyCode.Slash)) { ClearTransient(); helpOpen=!helpOpen; hideControls=false; }
             if (online) { UpdateOnline(now,dt); return; }
             if (problem!="" || !Host && server==null && Key(KeyCode.B))
             {
@@ -233,7 +245,7 @@ namespace Kitchen.Cooking
             {
                 if (server==null)
                 {
-                    if (Input.GetKeyDown(KeyCode.Return) || crewCheck && now>heartbeat) ConnectSeat(now);
+                    if (!Modal && Input.GetKeyDown(KeyCode.Return) || crewCheck && now>heartbeat) ConnectSeat(now);
                     return;
                 }
                 if (!server.Pump(now,ReadHost))
@@ -247,8 +259,7 @@ namespace Kitchen.Cooking
                 if (now>=heartbeat) { server.Send("ping"); heartbeat=now+1; }
                 if (Serving)
                 {
-                    RemoteWalk(now);
-                    if(!helpOpen && !Key(KeyCode.C)) RemoteInput(dt);
+                    GuestControls(now,dt);
                 }
                 if (station==Station.Finish && frame!=null && frame.connected && !frame.paused && !frame.closed) sound.Pump(null,null,frame.rail);
             }

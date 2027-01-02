@@ -295,6 +295,7 @@ namespace Kitchen.Cooking
 
         void OnGUI()
         {
+            if(crew && options!=Panel.Closed && Event.current.type==EventType.Repaint) { OptionsView(); return; }
             if (artPreview || crew && overlay || sound == null || Event.current.type != EventType.Repaint) return;
             Box(0,0,Screen.width,Screen.height,crew?new Color32(23,37,53,255):new Color32(14,27,32,255));
             float scale = Mathf.Min(Screen.width/1080f, Screen.height/640f);
@@ -404,6 +405,22 @@ namespace Kitchen.Cooking
             sound.Pump(session.Pan);
             if (!Array.Exists(GetComponents<AudioSource>(), a => a.isPlaying && a.clip.name==session.Call))
                 throw new InvalidOperationException("Call did not resume after cue");
+            sound.Signal("Bell",0);
+            sound.Signal("Urgent",1);
+            sound.Pump(session.Pan);
+            yield return new WaitForSecondsRealtime(.08f);
+            if(!Array.Exists(GetComponents<AudioSource>(),a=>a.isPlaying && a.clip.name=="fxBell" && a.clip.channels==1))
+                throw new InvalidOperationException("Missing left bell");
+            yield return new WaitForSecondsRealtime(.41f);
+            sound.Pump(session.Pan);
+            yield return new WaitForSecondsRealtime(.08f);
+            if(!Array.Exists(GetComponents<AudioSource>(),a=>a.isPlaying && a.clip.name=="rightUrgent" && a.clip.channels==1))
+                throw new InvalidOperationException("Missing urgent bell");
+            yield return new WaitForSecondsRealtime(.52f);
+            sound.Pump(session.Pan);
+            if(!Array.Exists(GetComponents<AudioSource>(),a=>a.isPlaying && a.clip.name==session.Call))
+                throw new InvalidOperationException("Interrupted call lost");
+            Debug.Log("PASS simultaneous mono bells and resumed call");
             session.Flip();
             session.Advance(session.Pan.ReleaseTarget-session.Pan.FlipTarget);
             if (!session.Release() || session.Points != 100) throw new InvalidOperationException("Bad plate");

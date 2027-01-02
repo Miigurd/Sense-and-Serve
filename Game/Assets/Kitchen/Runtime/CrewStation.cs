@@ -44,9 +44,9 @@ namespace Kitchen.Cooking
 
         void RemoteInput(double dt)
         {
-            bool marking=Input.GetKey(KeyCode.L);
+            bool marking=Held(KeyCode.L);
             if (marking!=markingWait) { SendSeat("wait",marking?1:0); markingWait=marking; }
-            if (Input.GetKey(KeyCode.Tab))
+            if (SketchOpen)
             {
                 charging=false;
                 if (station==Station.Finish) DrawInput();
@@ -54,7 +54,7 @@ namespace Kitchen.Cooking
             }
             lastPoint=-1;
             if (Seat==null) return;
-            if (Key(KeyCode.Q) && frame.rail[1-slot]!=null)
+            if (TicketChange && frame.rail[1-slot]!=null)
             {
                 if (station==Station.Finish) SendSeat("cancel");
                 slot=1-slot;
@@ -112,7 +112,9 @@ namespace Kitchen.Cooking
                             SendSeat("cut",Mathf.RoundToInt(100*knife));
                         break;
                     case Tray.Measuring:
-                        if(Key(KeyCode.E) || Clicked && hit.OnBoard)
+                        bool start=Key(KeyCode.E) || Clicked && hit.OnBoard;
+                        bool completing=charging && start;
+                        if(start && !charging)
                         {
                             mouseFill=Clicked && hit.OnBoard;
                             charging=true;
@@ -123,7 +125,8 @@ namespace Kitchen.Cooking
                         {
                             charge+=(float)dt;
                             fill=WorkSurface.Portion(charge);
-                            if(!(mouseFill?Input.GetMouseButton(0):Input.GetKey(KeyCode.E)))
+                            if(Controls.toggleScale ? completing :
+                                !(mouseFill?Input.GetMouseButton(0):Held(KeyCode.E)))
                             {
                                 charging=false;
                                 SendSeat("fill",fill);
@@ -179,6 +182,12 @@ namespace Kitchen.Cooking
         }
         void FinishSignals()
         {
+            if(!testing && Input.GetMouseButtonDown(1) && frame.bodies[11]==0 &&
+                frame.rail[0]?.Owner!=2 && frame.rail[1]?.Owner!=2)
+            {
+                int target=ServiceStage.PointTarget(frame.bodies,kitchen.yaw);
+                if(target>=0) SendSeat("point",target);
+            }
             if (Key(KeyCode.Y)) SendSeat("note",8);
             if (Key(KeyCode.N)) SendSeat("note",9);
             if (Key(KeyCode.J)) SendSeat("bell",0);

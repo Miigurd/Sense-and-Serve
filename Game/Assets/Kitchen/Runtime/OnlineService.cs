@@ -145,8 +145,7 @@ namespace Kitchen.Cooking
             ReceiveOnline();
             if(Serving && !testing)
             {
-                RemoteWalk(now);
-                if(!helpOpen && !Key(KeyCode.C)) RemoteInput(dt);
+                GuestControls(now,dt);
             }
             if(station==Station.Finish && Serving) sound.Pump(null,null,frame.rail);
         }

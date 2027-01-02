@@ -25,21 +25,22 @@ namespace Kitchen.Cooking
 
         void PresentKitchen(double dt)
         {
-            if(!Host && (!Serving || helpOpen || !Application.isFocused || Input.GetKey(KeyCode.Tab) ||
+            if(!Host && (!Serving || Modal || helpOpen || !Application.isFocused || SketchOpen ||
                 frame.bodies[4*(int)station+3]==0 || Seat?.Location!=Tray.Measuring))
             {
                 charging=false;
                 fill=0;
             }
-            bool sketchOpen=!Host && Input.GetKey(KeyCode.Tab);
-            bool capture=Serving && !Host && !crewCheck && !testing && !sketchOpen && !helpOpen &&
+            bool sketchOpen=!Host && SketchOpen;
+            bool capture=Serving && !Host && !crewCheck && !testing && !sketchOpen && !Modal && !helpOpen &&
                 Application.isFocused && frame.bodies[4*(int)station+3]==0;
             if(capture!=(Cursor.lockState==CursorLockMode.Locked) || Cursor.visible==capture)
             {
                 Cursor.lockState=capture?CursorLockMode.Locked:CursorLockMode.None;
                 Cursor.visible=!capture;
             }
-            overlay=Serving && !sketchOpen || lobby;
+            overlay=Serving || lobby;
+            if(!overlay || !online) room?.MuteVoice();
             if(!overlay)
             {
                 if(kitchen!=null) kitchen.camera.enabled=false;
@@ -61,6 +62,11 @@ namespace Kitchen.Cooking
                 return;
             }
             var hud=kitchen.hud;
+            hud.controls=Controls;
+            hud.touch=stoveHand;
+            hud.hover=target;
+            hud.wheelOpen=signals;
+            hud.wheelChoice=wheelIndex;
             hud.item=selected;
             hud.fill=fill;
             hud.knife=knife;
@@ -70,7 +76,7 @@ namespace Kitchen.Cooking
             {
                 hud.notice=discard?"X again to discard. Backspace cancels.":
                     discardSaved?"Delete again to discard saved food.":
-                    Input.GetKey(KeyCode.L)?"Recording wait":
+                    Held(KeyCode.L)?"Recording wait":
                     !string.IsNullOrEmpty(frame.status)?frame.status:
                     !string.IsNullOrEmpty(frame.receipt)?frame.receipt:
                     frame.savedNumber>0?"Saved tray "+frame.savedNumber+"   G to reuse":"";
@@ -78,16 +84,21 @@ namespace Kitchen.Cooking
             var view=Host?CrewRules.View(shift,Station.Cook):frame;
             if(Host) view.bodies=floor.state;
             var local=online && !Host?prediction.Project(view,station,Time.unscaledTimeAsDouble):null;
+            hud.padOpen=sketchOpen;
+            hud.voiceStatus=online && !testing ? room.Speak(Serving,Application.isFocused && !Modal && !helpOpen && talking,
+                view.bodies,sound.CuePlaying) : "";
+            if(hud.voiceStatus=="Hold T   /   Talk")
+                hud.voiceStatus=(Controls.toggleTalk?"Toggle ":"Hold ")+Controls.Name(KeyCode.T)+"   /   Talk";
             kitchen.Show(station,view,slot,burner,(float)dt,local);
         }
 
-        static int DriveCode()
+        int DriveCode()
         {
-            if(!Application.isFocused) return 4;
-            int x=(Input.GetKey(KeyCode.RightArrow)||Input.GetKey(KeyCode.V)||Input.GetKey(KeyCode.D)?1:0)
-                 -(Input.GetKey(KeyCode.LeftArrow)||Input.GetKey(KeyCode.A)?1:0);
-            int y=(Input.GetKey(KeyCode.UpArrow)||Input.GetKey(KeyCode.W)?1:0)
-                 -(Input.GetKey(KeyCode.DownArrow)||Input.GetKey(KeyCode.S)?1:0);
+            if(!Application.isFocused || Modal) return 4;
+            int x=(Input.GetKey(KeyCode.RightArrow)||Held(KeyCode.V)||Held(KeyCode.D)?1:0)
+                 -(Input.GetKey(KeyCode.LeftArrow)||Held(KeyCode.A)?1:0);
+            int y=(Input.GetKey(KeyCode.UpArrow)||Held(KeyCode.W)?1:0)
+                 -(Input.GetKey(KeyCode.DownArrow)||Held(KeyCode.S)?1:0);
             return 4+x+3*y;
         }
 
@@ -95,7 +106,7 @@ namespace Kitchen.Cooking
         {
             if(crewCheck) return;
             bool focused=frame.bodies[4*(int)station+3]>0;
-            if(Key(KeyCode.C) && !helpOpen && !Input.GetKey(KeyCode.Tab))
+            if(Key(KeyCode.C) && !helpOpen && !SketchOpen)
             {
                 SendSeat("focus",focused?0:1);
                 ResetStationInput();
@@ -103,7 +114,7 @@ namespace Kitchen.Cooking
                 return;
             }
             if(focused || kitchen==null) return;
-            bool walk=!helpOpen && !Input.GetKey(KeyCode.Tab) && Application.isFocused;
+            bool walk=!Modal && !helpOpen && !SketchOpen && Application.isFocused;
             if(walk && Cursor.lockState==CursorLockMode.Locked)
                 kitchen.Look(Input.GetAxisRaw("Mouse X")*2.3f,Input.GetAxisRaw("Mouse Y")*2.3f);
             int code=walk?DriveCode():4;
@@ -125,7 +136,7 @@ namespace Kitchen.Cooking
 
         void HostWalk()
         {
-            if(crewCheck || helpOpen) return;
+            if(crewCheck || helpOpen || Modal) { floor.Drive(station,4); return; }
             if(Key(KeyCode.F2)) hideControls=!hideControls;
             if(Key(KeyCode.Home)) { PanHome(); return; }
             if(Key(KeyCode.C))

@@ -12,9 +12,15 @@ namespace Kitchen.Cooking
         int blocked,remakes;
         readonly string[,] board=new string[3,2];
 
+        int gesture,gestureTicket,bell;
+        double gestureStart,bellStart;
+
         void BeginCrew()
         {
+            CancelTouch();
             round++;
+            gesture=gestureTicket=bell=0;
+            lastPoint=-1;
             floor.Reset();
             hideControls=helpOpen=false;
             frozen=aborted=false;
@@ -72,10 +78,26 @@ namespace Kitchen.Cooking
                 return;
             }
             if (CrewRules.Find(shift,id)==null) return;
+            if(role==Station.Finish && a[2]=="point" && n>=0 && n<4)
+            {
+                gesture=5+n;
+                gestureTicket=id;
+                gestureStart=shift.Seconds;
+                return;
+            }
+            if(role==Station.Finish && a[2]=="note" && n>=0 && n<=9)
+            {
+                gesture=n==8?1:n==9?2:n==2?3:n==3?4:0;
+                gestureTicket=id;
+                gestureStart=shift.Seconds;
+            }
             if (a[2]=="note") { Message(role,id,n); return; }
             if (role==Station.Finish && a[2]=="bell" && n>=0 && n<4)
             {
-                CrewCue(n/2,n%2==0?"Crackle":"Burnt");
+                if(bell!=0 && shift.Seconds-bellStart<.22) return;
+                bell=n+1;
+                bellStart=shift.Seconds;
+                CrewCue(n/2,n%2==0?"Bell":"Urgent");
                 return;
             }
             if(a[2]=="carry") { HandleFood(role,id,(Transfer)n); return; }
@@ -137,7 +159,7 @@ namespace Kitchen.Cooking
             HostWalk();
             floor.Advance(dt);
             int before=shift.Admitted, missed=shift.Missed;
-            waiting[(int)Station.Cook]=Input.GetKey(KeyCode.L);
+            waiting[(int)Station.Cook]=Held(KeyCode.L);
             for(int i=0;i<3;i++)
             {
                 if (!waiting[i]) { stretch[i]=0; continue; }
@@ -180,9 +202,10 @@ namespace Kitchen.Cooking
                 Command(action.Key,action.Value);
             }
             if (plate!=shift[slot]) { SelectTicket(1-slot); replaced=true; }
-            if (!replaced && plate!=null && !helpOpen)
+            bool used=PointStove(dt);
+            if (!used && !replaced && plate!=null && !helpOpen && !Modal)
             {
-                if (Key(KeyCode.Q) && shift[1-slot]!=null)
+                if (TicketChange && shift[1-slot]!=null)
                 {
                     SelectTicket(1-slot);
                     sound.Feedback(new System.Collections.Generic.List<string>(PanAudio.Label(plate.Number)).ToArray());

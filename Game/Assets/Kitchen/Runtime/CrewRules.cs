@@ -55,6 +55,8 @@ namespace Kitchen.Cooking
         public string[] messages;
         public int[] sketch;
         public double seconds;
+        public int gesture, gestureTicket, bell;
+        public double gestureStart, bellStart;
         public int savedNumber;
         public int ack, round, paid, earnings, missed, admitted, served, best, bestId;
         public float average, prep, cook, finish;

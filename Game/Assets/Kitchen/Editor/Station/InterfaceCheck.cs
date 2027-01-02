@@ -88,7 +88,10 @@ namespace Kitchen.Editor
                 if(dark) Require(data.All(c=>c.r+c.g+c.b==0),"Hidden view");
                 else
                 {
-                    Require(data.Count(c=>c.r==23 && c.g==37 && c.b==53)>w*h/30,"Missing Ink "+name);
+                    var ui=lens.GetComponent<TicketInk>();
+                    if(ui!=null && ui.live!=null && ui.screen!=null && ui.role==Station.Cook && !ui.wheelOpen && !ui.showHelp)
+                        Require(data.Count(c=>c.r+c.g+c.b==0)>w*h*.8f,"Cook background "+name);
+                    else Require(data.Count(c=>c.r==23 && c.g==37 && c.b==53)>w*h/30,"Missing Ink "+name);
                     Require(data.Count(c=>c.r==255 && c.g==245 && c.b==217)>100,"Missing type "+name);
                 }
             }

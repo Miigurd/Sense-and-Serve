@@ -51,6 +51,7 @@ namespace Kitchen.Cooking
             Move("Hatch",1.20f,1.80f);
             Move("Sawsawan",1.20f,1.80f);
             Move("Stack",1.20f,1.80f);
+            room.Find("Study flames").gameObject.SetActive(false);
             Move("Griddle",0,1.58f);
             Move("Left",-.26f,1.58f);
             Move("Right",.26f,1.58f);
@@ -192,13 +193,17 @@ namespace Kitchen.Cooking
             var target=Point(KitchenFloor.Position(state,id));
             var delta=target-t.localPosition;
             bool moving=!first && delta.sqrMagnitude>.0004f;
-            if(moving) gait[id]+=dt*13;
+            float blend=first || delta.sqrMagnitude>1 ? 1 : 1-Mathf.Exp(-dt*23);
+            moving &= delta.sqrMagnitude<1;
+            // One full stride per 1.22 metres, independent of snapshot cadence.
+            if(moving) gait[id]=Mathf.Repeat(gait[id]+delta.magnitude*blend*5.15f,Mathf.PI*2);
             float swing=moving?Mathf.Sin(gait[id])*19:0;
             t.Find("Left leg").localRotation=Quaternion.Euler(swing,0,0);
             t.Find("Right leg").localRotation=Quaternion.Euler(-swing,0,0);
             t.Find("A").localRotation=Quaternion.Euler(-swing,0,0);
             t.Find("B").localRotation=Quaternion.Euler(swing,0,0);
-            float blend=first || delta.sqrMagnitude>1 ? 1 : 1-Mathf.Exp(-dt*23);
+            if(id==1)
+                t.Find("Towel").localRotation=Quaternion.Euler(moving?4+Mathf.Cos(gait[id])*4:0,0,-swing*.42f);
             t.localPosition+=delta*blend;
             t.localRotation=Quaternion.Slerp(t.localRotation,Quaternion.Euler(0,state[4*id+2],0),blend);
         }
@@ -229,6 +234,9 @@ namespace Kitchen.Cooking
             camera.fieldOfView=close?2*Mathf.Rad2Deg*Mathf.Atan(.6745f*Mathf.Max(1,width/camera.aspect)):74;
             camera.transform.localRotation=Quaternion.Euler(close?(role==Station.Prep?34:38):pitch,close?180:yaw,0);
             FoodState(frame,slot,role,dt);
+            PoseFinish(frame);
+            float strike=frame.bell==0?1:Mathf.Clamp01((float)(frame.seconds-frame.bellStart)*4);
+            room.Find("Bell/Button").localPosition=Vector3.up*(.054f-.011f*Mathf.Sin(strike*Mathf.PI));
             // Keep the local head and any overlapping teammate out of the near plane.
             for(int i=0;i<people.Length;i++)
                 people[i].gameObject.SetActive(i!=id && (people[i].localPosition-feet).sqrMagnitude>.16f);

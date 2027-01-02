@@ -108,15 +108,23 @@ namespace Kitchen.Cooking
             else sound.Signal(id,burner);
         }
 
-        void ServiceStove()
+        void ServiceStove(StoveAction action=StoveAction.None)
         {
-            if (Key(KeyCode.R)) { sound.ServiceCall(plate); return; }
-            if (Key(KeyCode.H)) { sound.Feedback("serviceHelp","plateHelp"); return; }
-            bool change=Key(KeyCode.Alpha1) || Key(KeyCode.Alpha2);
+            if (action==StoveAction.None && Key(KeyCode.R)) { sound.ServiceCall(plate); return; }
+            if (action==StoveAction.None && Key(KeyCode.H)) { sound.Feedback("serviceHelp","plateHelp"); return; }
+            bool change=action==StoveAction.None && (Key(KeyCode.Alpha1) || Key(KeyCode.Alpha2));
             if (change) burner=Key(KeyCode.Alpha1)?0:1;
             var p=shift.Burner(burner);
-            if (change || Key(KeyCode.E) || (p==null &&
-                (Key(KeyCode.V)||Key(KeyCode.A)||Clicked||Key(KeyCode.F)||Key(KeyCode.Space))))
+            bool mouse=action!=StoveAction.None;
+            bool clickFlip=!crew && Clicked || action==StoveAction.Flip;
+            if(action==StoveAction.Select && p!=null)
+            {
+                sound.Signal("Knock",burner);
+                sound.Feedback(burner==0?"panLeft":"panRight",p.Power.ToString());
+                return;
+            }
+            if (change || action==StoveAction.Inspect || !mouse && Key(KeyCode.E) || (p==null &&
+                (Key(KeyCode.V)||Key(KeyCode.A)||mouse||clickFlip||Key(KeyCode.F)||Key(KeyCode.Space))))
             {
                 sound.Signal("Knock",burner);
                 var words=new List<string> {burner==0?"panLeft":"panRight"};
@@ -133,17 +141,21 @@ namespace Kitchen.Cooking
                 return;
             }
             if (p==null) return;
-            if (Key(KeyCode.V)||Key(KeyCode.A))
+            if (!mouse && (Key(KeyCode.V)||Key(KeyCode.A)))
             {
-                p.HeatStep(station,burner,Key(KeyCode.V)?1:-1);
-                sound.Feedback(p.Power.ToString());
+                AdjustHeat(p,Key(KeyCode.V)?1:-1);
             }
-            if (Key(KeyCode.F)||Clicked)
+            else if(action==StoveAction.Adjust)
+            {
+                AdjustHeat(p,stoveHand.Steps);
+                return;
+            }
+            if (!mouse && Key(KeyCode.F) || clickFlip)
             {
                 if (p.Flip(station,burner)) StoveCue("Flipped");
                 else sound.Feedback(p.Flipped?"again":"cold");
             }
-            if (Key(KeyCode.Space))
+            if (!mouse && Key(KeyCode.Space) || action==StoveAction.Release)
             {
                 if (p.Release(station,burner)) StoveCue("Released");
                 else if (shift.Output(burner)!=null)
@@ -154,6 +166,17 @@ namespace Kitchen.Cooking
                 }
                 else sound.Feedback("cold");
             }
+        }
+
+        void AdjustHeat(PlateSession p,int steps)
+        {
+            for(int i=0;i<Mathf.Abs(steps);i++)
+            {
+                var old=p.Power;
+                if(!p.HeatStep(station,burner,steps>0?1:-1) || old==p.Power) break;
+                if(crew) sound.Detent(i);
+            }
+            sound.Feedback(p.Power.ToString());
         }
 
         void ServiceFinish()
