@@ -12,6 +12,22 @@ namespace Kitchen.Cooking
             new Vector2(side==0?-.70f:.70f,output?1.748f:1.412f);
         public static Vector2 Pass(int bay) => new Vector2(bay==0?-.48f:.48f,-1.56f);
         public static bool Reach(Vector2 a,Vector2 b) => (a-b).sqrMagnitude<=1.16f*1.16f;
+        public static bool CanPass(float[] state,int from,int to)
+        {
+            if(from==to || (uint)from>2 || (uint)to>2) return false;
+            var a=KitchenFloor.Position(state,from);
+            var b=KitchenFloor.Position(state,to);
+            if(!Reach(a,b)) return false;
+            var direction=new Vector3(b.x-a.x,0,b.y-a.y);
+            if(direction.sqrMagnitude<.000001f) return true;
+            var ray=new Ray(new Vector3(a.x,0,a.y),direction);
+            foreach(var p in KitchenFloor.Counters)
+            {
+                var counter=new Bounds(new Vector3(p.x,0,p.y),new Vector3(1.9f,1,.65f));
+                if(counter.IntersectRay(ray,out float d) && d<direction.magnitude) return false;
+            }
+            return true;
+        }
         public static int Closest(float[] bodies,int id)
         {
             var p=KitchenFloor.Position(bodies,id);
@@ -21,7 +37,7 @@ namespace Kitchen.Cooking
             {
                 if(j==id) continue;
                 float r=(KitchenFloor.Position(bodies,j)-p).sqrMagnitude;
-                if(r<=d) { best=j; d=r; }
+                if(r<=d && CanPass(bodies,id,j)) { best=j; d=r; }
             }
             return best;
         }
@@ -101,7 +117,7 @@ namespace Kitchen.Cooking
                 case Transfer.GiveFinish:
                     int target=(int)action-(int)Transfer.GivePrep;
                     if(p.Owner!=id || target==id || Held(s,(Station)target)!=null ||
-                        !Reach(pos,KitchenFloor.Position(floor.state,target))) return false;
+                        !CanPass(floor.state,id,target)) return false;
                     p.MoveTo(p.Location,target);
                     return true;
                 case Transfer.Change:
